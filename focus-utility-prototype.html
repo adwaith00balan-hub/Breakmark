@@ -1,10 +1,3 @@
-<!--
-================================================================================
-FocusUtility - Production-Grade Desktop Ergonomic Intervention Prototype
-Single Self-Contained HTML File Architecture
-Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
-================================================================================
--->
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
@@ -12,6 +5,8 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FocusUtility - Ergonomic Break Companion</title>
   <meta name="description" content="Production-grade desktop ergonomic break reminder prototype adhering to shadcn/ui Zinc design system and specification." />
+  <meta property="og:title" content="FocusUtility" />
+  <meta property="og:description" content="Desktop Ergonomic Intervention Prototype" />
 
   <!-- Google Fonts: Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -54,6 +49,7 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
   <!-- Lucide Icons via CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
+
   <style>
     /* Custom Scrollbar for tab contents */
     ::-webkit-scrollbar {
@@ -71,24 +67,41 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
       background: #52525b;
     }
 
-    /* Subtle dot grid pattern on desktop canvas */
-    .desktop-canvas {
-      background-color: #09090b;
-      background-image: radial-gradient(rgba(63, 63, 70, 0.4) 1px, transparent 1px);
-      background-size: 28px 28px;
+    /* Windows 11 Dark Bloom Wallpaper Aesthetic */
+    .win11-bloom-desktop {
+      background-color: #0b0f19;
+      background-image: 
+        radial-gradient(ellipse 65% 55% at 50% 55%, rgba(29, 78, 216, 0.22) 0%, rgba(30, 27, 75, 0.3) 45%, transparent 75%),
+        radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.12) 0%, transparent 60%),
+        radial-gradient(circle at 85% 15%, rgba(99, 102, 241, 0.15) 0%, transparent 45%),
+        radial-gradient(circle at 15% 85%, rgba(14, 165, 233, 0.12) 0%, transparent 45%);
+      background-attachment: fixed;
     }
 
-    /* Ambient Tier Edge Breathing Animation */
+    /* Ambient Tier Edge Breathing Animation (1-second subtle peripheral pulse) */
     @keyframes edgePulse {
       0%, 100% {
         box-shadow: inset 0 0 0px 0px rgba(56, 189, 248, 0);
       }
       50% {
-        box-shadow: inset 0 0 48px 12px rgba(56, 189, 248, 0.45);
+        box-shadow: inset 0 0 54px 14px rgba(56, 189, 248, 0.5);
       }
     }
     .ambient-screen-pulse {
-      animation: edgePulse 1.2s ease-in-out infinite;
+      animation: edgePulse 1.0s ease-in-out forwards;
+    }
+
+    /* Intervention Tier Hover Tooltip with 350ms Intentional Delay */
+    .tier-tooltip {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 150ms ease;
+      transition-delay: 0ms;
+    }
+    .tier-btn:hover .tier-tooltip,
+    .group:hover .tier-tooltip {
+      opacity: 1;
+      transition-delay: 350ms;
     }
 
     /* Cheating pulse on Timed Break progress bar */
@@ -143,56 +156,80 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
   <!-- Ambient Edge Breathing Indicator Overlay -->
   <div id="ambientEdgeOverlay" class="fixed inset-0 pointer-events-none z-50 transition-opacity duration-300 opacity-0"></div>
 
-  <!-- MAIN DESKTOP ENVIRONMENT CANVAS -->
-  <div id="desktopCanvas" class="desktop-canvas relative flex-1 flex flex-col items-center justify-center p-4">
+  <!-- MAIN DESKTOP ENVIRONMENT CANVAS (Windows 11 Dark Bloom Wallpaper) -->
+  <div id="desktopCanvas" class="win11-bloom-desktop relative flex-1 flex flex-col items-center justify-center p-4 overflow-hidden select-none">
 
-    <!-- DEV / SIMULATION TOOLBAR (Top Floating Pill) -->
-    <header class="fixed top-4 z-40 flex items-center gap-1.5 bg-zinc-900/90 border border-zinc-800 backdrop-blur-md px-3 py-1.5 rounded-full shadow-2xl text-xs text-zinc-300">
+    <!-- DEV / SIMULATION TOOLBAR (Windows 11 Floating Acrylic Capsule) -->
+    <header class="fixed top-3.5 z-40 flex items-center gap-1.5 bg-[#1c1c1f]/85 border border-white/[0.08] backdrop-blur-xl px-3 py-1.5 rounded-full shadow-2xl text-xs text-zinc-300">
       <div class="flex items-center gap-1.5 pr-2 border-r border-zinc-800 text-zinc-400 font-medium">
-        <i data-lucide="flask-conical" class="w-3.5 h-3.5 text-zinc-300"></i>
+        <i data-lucide="flask-conical" class="w-3.5 h-3.5 text-blue-400"></i>
         <span class="tracking-wide text-[11px] uppercase">Simulation Rig</span>
       </div>
-      <button id="btnDevJump" title="Jump to 2 seconds before break trigger" class="px-2.5 py-1 rounded-md hover:bg-zinc-800 text-zinc-200 hover:text-white transition-colors flex items-center gap-1 active:scale-[0.98]">
+      <button id="btnDevJump" title="Jump to 2 seconds before break trigger" class="px-2.5 py-1 rounded-md hover:bg-white/10 text-zinc-200 hover:text-white transition-colors flex items-center gap-1 active:scale-[0.98]">
         <i data-lucide="fast-forward" class="w-3 h-3 text-amber-400"></i>
         <span>Jump to 00:02</span>
       </button>
-      <button id="btnDevAfk" title="Simulate standing up and walking away from desk for 3 minutes" class="px-2.5 py-1 rounded-md hover:bg-zinc-800 text-zinc-200 hover:text-white transition-colors flex items-center gap-1 active:scale-[0.98]">
+      <button id="btnDevAfk" title="Simulate standing up and walking away from desk for 3 minutes" class="px-2.5 py-1 rounded-md hover:bg-white/10 text-zinc-200 hover:text-white transition-colors flex items-center gap-1 active:scale-[0.98]">
         <i data-lucide="coffee" class="w-3 h-3 text-cyan-400"></i>
         <span id="btnDevAfkText">Simulate 3m AFK</span>
       </button>
-      <button id="btnDevReset" title="Reset work countdown to configured duration" class="px-2.5 py-1 rounded-md hover:bg-zinc-800 text-zinc-200 hover:text-white transition-colors flex items-center gap-1 active:scale-[0.98]">
+      <button id="btnDevReset" title="Reset work countdown to configured duration" class="px-2.5 py-1 rounded-md hover:bg-white/10 text-zinc-200 hover:text-white transition-colors flex items-center gap-1 active:scale-[0.98]">
         <i data-lucide="rotate-ccw" class="w-3 h-3 text-zinc-400"></i>
         <span>Reset Timer</span>
       </button>
       <div class="h-3 w-[1px] bg-zinc-800 mx-1"></div>
-      <button id="btnDevToggleHub" title="Toggle Main Control Hub window" class="px-2 py-1 rounded-md hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200 transition-colors flex items-center gap-1">
+      <button id="btnDevToggleHub" title="Toggle Main Control Hub window" class="px-2 py-1 rounded-md hover:bg-white/10 text-zinc-400 hover:text-zinc-200 transition-colors flex items-center gap-1">
         <i data-lucide="app-window" class="w-3 h-3"></i>
         <span>Toggle Hub</span>
       </button>
     </header>
 
-    <!-- DESKTOP MOCK WATERMARK / AMBIENT CANVAS ACCENT -->
-    <div class="absolute inset-0 pointer-events-none flex flex-col items-center justify-center opacity-30 select-none">
-      <div class="w-96 h-96 rounded-full bg-zinc-800/20 blur-3xl"></div>
+    <!-- WINDOWS 11 DARK BLOOM AMBIENT WALLPAPER GRAPHIC MESH -->
+    <div class="absolute inset-0 pointer-events-none overflow-hidden select-none">
+      <!-- Ambient Radial Backlight Glow -->
+      <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-gradient-to-tr from-blue-700/25 via-indigo-600/20 to-sky-500/15 rounded-full blur-[110px] opacity-75"></div>
+      
+      <!-- Windows 11 Abstract Organic Bloom Petals Layer -->
+      <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[720px] h-[720px] opacity-65 pointer-events-none flex items-center justify-center">
+        <svg viewBox="0 0 800 800" class="w-full h-full filter blur-[32px] transform rotate-12 scale-110">
+          <defs>
+            <linearGradient id="bloomPetal1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#1e40af" stop-opacity="0.85"/>
+              <stop offset="45%" stop-color="#2563eb" stop-opacity="0.65"/>
+              <stop offset="100%" stop-color="#0284c7" stop-opacity="0.25"/>
+            </linearGradient>
+            <linearGradient id="bloomPetal2" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#3730a3" stop-opacity="0.8"/>
+              <stop offset="55%" stop-color="#6366f1" stop-opacity="0.55"/>
+              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.15"/>
+            </linearGradient>
+            <linearGradient id="bloomPetal3" x1="40%" y1="0%" x2="60%" y2="100%">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.75"/>
+              <stop offset="60%" stop-color="#1d4ed8" stop-opacity="0.5"/>
+              <stop offset="100%" stop-color="#0f172a" stop-opacity="0.2"/>
+            </linearGradient>
+          </defs>
+          <path d="M400,160 C500,100 640,160 600,320 C560,480 440,560 390,640 C340,720 220,700 200,560 C180,420 260,340 310,260 C360,180 300,220 400,160 Z" fill="url(#bloomPetal1)"/>
+          <path d="M430,200 C560,140 680,240 630,400 C580,560 470,620 360,630 C250,640 230,480 290,370 C350,260 290,260 430,200 Z" fill="url(#bloomPetal2)"/>
+          <path d="M370,240 C460,190 580,270 530,410 C480,550 370,540 310,470 C250,400 280,300 370,240 Z" fill="url(#bloomPetal3)"/>
+        </svg>
+      </div>
+
+      <!-- Vignette Falloff -->
+      <div class="absolute inset-0 bg-radial from-transparent via-[#0b0f19]/30 to-[#070a12]/85 pointer-events-none"></div>
     </div>
 
-    <!-- MAIN CONTROL HUB SPECIFICATION (520 × 440 px Window) -->
-    <main id="mainControlHub" class="relative z-30 w-[520px] h-[440px] bg-zinc-950 border border-zinc-800 rounded-lg shadow-2xl flex flex-col overflow-hidden transition-all duration-200">
+    <!-- MAIN CONTROL HUB SPECIFICATION (Adaptive Window - Windows 11 Acrylic & Drop Shadow) -->
+    <main id="mainControlHub" class="relative z-30 w-[520px] h-[530px] min-h-[530px] bg-zinc-950/95 backdrop-blur-2xl border border-white/10 ring-1 ring-white/5 rounded-xl shadow-2xl shadow-black/80 flex flex-col justify-between overflow-hidden transition-[height,min-height,transform,opacity] duration-200 ease-out">
       
       <!-- 2.1 Window Header Bar -->
-      <div class="h-10 border-b border-zinc-800 bg-zinc-900/60 px-3.5 flex items-center justify-between shrink-0 cursor-default">
+      <div class="h-10 border-b border-zinc-800/80 bg-zinc-900/80 px-3.5 flex items-center justify-between shrink-0 cursor-default select-none">
         <!-- Brand & App Identity -->
         <div class="flex items-center gap-2">
           <div class="w-5 h-5 rounded bg-zinc-800 border border-zinc-700/80 flex items-center justify-center text-zinc-100">
             <i data-lucide="timer" class="w-3.5 h-3.5"></i>
           </div>
           <span class="font-semibold text-xs text-zinc-100 tracking-tight">FocusUtility</span>
-          
-          <!-- Live Status Pill -->
-          <div id="headerStatusPill" class="ml-2 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-mono tabular-nums bg-emerald-950/60 border border-emerald-800/60 text-emerald-400">
-            <span id="headerStatusDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span id="headerStatusText">Focusing: 30m left</span>
-          </div>
         </div>
 
         <!-- Window Controls: Minimize, Maximize, Close -->
@@ -200,7 +237,7 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
           <button id="btnWinMinimize" title="Minimize to Tray" class="w-6 h-6 rounded flex items-center justify-center text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 transition-colors">
             <i data-lucide="minus" class="w-3 h-3"></i>
           </button>
-          <button id="btnWinMaximize" title="Native Fixed Dimensions (520×440px)" class="w-6 h-6 rounded flex items-center justify-center text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 transition-colors">
+          <button id="btnWinMaximize" title="Native Adaptive Dimensions (520px)" class="w-6 h-6 rounded flex items-center justify-center text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 transition-colors">
             <i data-lucide="square" class="w-2.5 h-2.5"></i>
           </button>
           <button id="btnWinClose" title="Close to Tray" class="w-6 h-6 rounded flex items-center justify-center text-zinc-400 hover:text-zinc-100 hover:bg-red-950/50 hover:text-red-400 transition-colors">
@@ -213,7 +250,7 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
       <nav class="p-1.5 bg-zinc-900 border-b border-zinc-800 grid grid-cols-3 gap-1 shrink-0" aria-label="Tabs">
         <button id="tabBtnTimer" data-tab="tabTimer" class="tab-btn px-3 py-1.5 text-xs font-medium rounded-md transition-all flex items-center justify-center gap-1.5 bg-zinc-800 text-zinc-100 shadow-sm">
           <i data-lucide="clock" class="w-3.5 h-3.5 text-zinc-400"></i>
-          <span>Timer Setup</span>
+          <span>Timer</span>
         </button>
         <button id="tabBtnSounds" data-tab="tabSounds" class="tab-btn px-3 py-1.5 text-xs font-medium rounded-md transition-all flex items-center justify-center gap-1.5 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-850">
           <i data-lucide="volume-2" class="w-3.5 h-3.5 text-zinc-400"></i>
@@ -225,30 +262,68 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
         </button>
       </nav>
 
-      <!-- TAB CONTENTS (Scrollable interior) -->
-      <div class="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+      <!-- TAB CONTENTS (Scrollable interior with flex layout) -->
+      <div class="flex-1 overflow-y-auto px-5 py-4">
         
         <!-- ==================== TAB 1: TIMER SETUP ==================== -->
-        <div id="tabTimer" class="tab-panel space-y-4">
+        <div id="tabTimer" class="tab-panel flex flex-col space-y-3.5 pb-3">
+          <!-- Surface 2: Hero Live Countdown Readout -->
+          <div id="heroCountdownCard" class="py-3 px-4 bg-zinc-900/60 border border-zinc-800 rounded-lg text-center flex flex-col items-center justify-center space-y-0.5 select-none transition-colors">
+            <div id="heroCountdown" class="font-mono text-3xl font-bold tracking-tight text-zinc-100 tabular-nums">
+              30 : 00
+            </div>
+            <div id="heroCountdownLabel" class="text-zinc-500 text-xs font-semibold tracking-wider uppercase">
+              READY TO FOCUS
+            </div>
+          </div>
+
           <!-- Intervention Tier Selector -->
           <div>
             <div class="flex items-center justify-between mb-1.5">
               <label class="text-zinc-500 font-medium text-xs tracking-wider uppercase">Intervention Tier</label>
-              <span id="tierBadgeDescription" class="text-[11px] text-zinc-400">Paced countdown modal with dual chimes</span>
             </div>
             <div class="grid grid-cols-4 gap-1 p-1 bg-zinc-900 border border-zinc-800 rounded-lg">
-              <button data-tier="1" class="tier-btn py-1.5 px-2 rounded-md text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200 text-center">
-                Ambient
+              
+              <!-- Tier 1: Ambient -->
+              <button data-tier="1" class="tier-btn relative group py-1.5 px-2 rounded-md text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200 text-center">
+                <span>Ambient</span>
+                <!-- Floating Info Card (Hover Tooltip with 350ms delay) -->
+                <div class="tier-tooltip absolute bottom-full mb-2 left-0 w-56 p-2.5 bg-zinc-900/95 border border-zinc-700/60 shadow-xl backdrop-blur-md rounded-lg text-xs font-normal text-zinc-300 text-left z-50">
+                  <div class="font-semibold text-zinc-100 text-xs mb-0.5">Ambient</div>
+                  <div class="leading-relaxed text-[11px] text-zinc-300">Zero popups. Peripheral screen-edge glow and soft chime. Keeps flow state intact.</div>
+                </div>
               </button>
-              <button data-tier="2" class="tier-btn py-1.5 px-2 rounded-md text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200 text-center">
-                Popup
+
+              <!-- Tier 2: Popup -->
+              <button data-tier="2" class="tier-btn relative group py-1.5 px-2 rounded-md text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200 text-center">
+                <span>Popup</span>
+                <!-- Floating Info Card (Hover Tooltip with 350ms delay) -->
+                <div class="tier-tooltip absolute bottom-full mb-2 left-1/2 -translate-x-1/2 w-56 p-2.5 bg-zinc-900/95 border border-zinc-700/60 shadow-xl backdrop-blur-md rounded-lg text-xs font-normal text-zinc-300 text-left z-50">
+                  <div class="font-semibold text-zinc-100 text-xs mb-0.5">Popup</div>
+                  <div class="leading-relaxed text-[11px] text-zinc-300">Centered card requiring manual acknowledgment. 300ms anti-twitch guard active.</div>
+                </div>
               </button>
-              <button data-tier="3" class="tier-btn py-1.5 px-2 rounded-md text-xs font-medium transition-all bg-zinc-800 text-zinc-100 shadow-sm text-center">
-                Timed <span class="text-[10px] text-zinc-400">(Def)</span>
+
+              <!-- Tier 3: Timed -->
+              <button data-tier="3" class="tier-btn relative group py-1.5 px-2 rounded-md text-xs font-medium transition-all bg-zinc-800 text-zinc-100 shadow-sm text-center">
+                <span>Timed</span>
+                <!-- Floating Info Card (Hover Tooltip with 350ms delay) -->
+                <div class="tier-tooltip absolute bottom-full mb-2 left-1/2 -translate-x-1/2 w-56 p-2.5 bg-zinc-900/95 border border-zinc-700/60 shadow-xl backdrop-blur-md rounded-lg text-xs font-normal text-zinc-300 text-left z-50">
+                  <div class="font-semibold text-zinc-100 text-xs mb-0.5">Timed</div>
+                  <div class="leading-relaxed text-[11px] text-zinc-300">Centered countdown card with progress bar. Auto-closes when break finishes.</div>
+                </div>
               </button>
-              <button data-tier="4" class="tier-btn py-1.5 px-2 rounded-md text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200 text-center">
-                Strict
+
+              <!-- Tier 4: Strict -->
+              <button data-tier="4" class="tier-btn relative group py-1.5 px-2 rounded-md text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200 text-center">
+                <span>Strict</span>
+                <!-- Floating Info Card (Hover Tooltip with 350ms delay) -->
+                <div class="tier-tooltip absolute bottom-full mb-2 right-0 w-56 p-2.5 bg-zinc-900/95 border border-zinc-700/60 shadow-xl backdrop-blur-md rounded-lg text-xs font-normal text-zinc-300 text-left z-50">
+                  <div class="font-semibold text-zinc-100 text-xs mb-0.5">Strict</div>
+                  <div class="leading-relaxed text-[11px] text-zinc-300">Dims all displays 80% with click blocking. Hold Esc for 5s for emergency bypass.</div>
+                </div>
               </button>
+
             </div>
           </div>
 
@@ -257,10 +332,10 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
             <div class="flex items-center justify-between">
               <label class="text-zinc-500 font-medium text-xs tracking-wider uppercase">Work Duration</label>
               <div class="flex items-center gap-1">
-                <button type="button" class="preset-work px-1.5 py-0.5 rounded text-[10px] font-mono text-zinc-400 hover:text-zinc-200 bg-zinc-800 border border-zinc-700/60" data-h="0" data-m="20">20m</button>
-                <button type="button" class="preset-work px-1.5 py-0.5 rounded text-[10px] font-mono text-zinc-400 hover:text-zinc-200 bg-zinc-800 border border-zinc-700/60" data-h="0" data-m="30">30m</button>
-                <button type="button" class="preset-work px-1.5 py-0.5 rounded text-[10px] font-mono text-zinc-400 hover:text-zinc-200 bg-zinc-800 border border-zinc-700/60" data-h="0" data-m="45">45m</button>
-                <button type="button" class="preset-work px-1.5 py-0.5 rounded text-[10px] font-mono text-zinc-400 hover:text-zinc-200 bg-zinc-800 border border-zinc-700/60" data-h="1" data-m="0">1h</button>
+                <button type="button" class="preset-work px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors text-zinc-400 hover:text-zinc-200 bg-zinc-800 border border-zinc-700/60" data-h="0" data-m="20">20m</button>
+                <button type="button" class="preset-work preset-work-active px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors text-zinc-100 bg-zinc-750 border border-zinc-600 font-semibold" data-h="0" data-m="30">30m</button>
+                <button type="button" class="preset-work px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors text-zinc-400 hover:text-zinc-200 bg-zinc-800 border border-zinc-700/60" data-h="0" data-m="45">45m</button>
+                <button type="button" class="preset-work px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors text-zinc-400 hover:text-zinc-200 bg-zinc-800 border border-zinc-700/60" data-h="1" data-m="0">60m</button>
               </div>
             </div>
 
@@ -277,46 +352,44 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
             </div>
 
             <!-- Inline Validation Guard (< 5m) -->
-            <div id="workValidationAlert" class="hidden flex items-center gap-1.5 text-xs text-red-400 bg-red-950/30 border border-red-900/50 px-2.5 py-1.5 rounded-md">
-              <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i>
-              <span>Minimum session is 5 minutes.</span>
+            <div id="workValidationAlert" class="hidden flex items-center gap-1.5 text-xs text-amber-300 bg-amber-950/30 border border-amber-800/50 px-2.5 py-1.5 rounded-md">
+              <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0 text-amber-400"></i>
+              <span>Minimum session is 5m</span>
             </div>
           </div>
 
           <!-- Break Length Input [MM : SS] (Dynamic Visibility: Hidden for Ambient & Popup) -->
-          <div id="breakLengthContainer" class="p-3 bg-zinc-900/60 border border-zinc-800 rounded-lg space-y-2 transition-all duration-200">
+          <div id="breakLengthContainer" class="p-3 bg-zinc-900/60 border border-zinc-800 rounded-lg space-y-2 transition-all duration-200 opacity-100 translate-y-0">
             <div class="flex items-center justify-between">
-              <div class="flex items-center gap-1.5">
-                <label class="text-zinc-500 font-medium text-xs tracking-wider uppercase">Break Length</label>
-                <span class="text-[10px] text-zinc-500">(20-20-20 Eye Rest)</span>
-              </div>
+              <label class="text-zinc-500 font-medium text-xs tracking-wider uppercase">Break Duration</label>
               <div class="flex items-center gap-1">
-                <button type="button" class="preset-break px-1.5 py-0.5 rounded text-[10px] font-mono text-zinc-400 hover:text-zinc-200 bg-zinc-800 border border-zinc-700/60" data-m="0" data-s="20">20s (Eyes)</button>
-                <button type="button" class="preset-break px-1.5 py-0.5 rounded text-[10px] font-mono text-zinc-400 hover:text-zinc-200 bg-zinc-800 border border-zinc-700/60" data-m="1" data-s="0">1m</button>
-                <button type="button" class="preset-break px-1.5 py-0.5 rounded text-[10px] font-mono text-zinc-400 hover:text-zinc-200 bg-zinc-800 border border-zinc-700/60" data-m="5" data-s="0">5m (Posture)</button>
+                <button type="button" class="preset-break px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors text-zinc-400 hover:text-zinc-200 bg-zinc-800 border border-zinc-700/60" data-m="0" data-s="20">20s</button>
+                <button type="button" class="preset-break px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors text-zinc-400 hover:text-zinc-200 bg-zinc-800 border border-zinc-700/60" data-m="3" data-s="0">03m</button>
+                <button type="button" class="preset-break preset-break-active px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors text-zinc-100 bg-zinc-750 border border-zinc-600 font-semibold" data-m="5" data-s="0">05m</button>
+                <button type="button" class="preset-break px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors text-zinc-400 hover:text-zinc-200 bg-zinc-800 border border-zinc-700/60" data-m="10" data-s="0">10m</button>
               </div>
             </div>
 
             <div class="flex items-center gap-2 p-2 bg-zinc-950 border border-zinc-800 rounded-md">
               <div class="flex items-center gap-1.5 flex-1">
-                <input id="inputBreakM" type="number" min="0" max="60" value="0" class="w-12 bg-zinc-900 border border-zinc-800 text-zinc-100 rounded px-2 py-1 text-center font-mono tabular-nums text-sm focus:outline-none focus:border-zinc-500" />
+                <input id="inputBreakM" type="number" min="0" max="60" value="5" class="w-12 bg-zinc-900 border border-zinc-800 text-zinc-100 rounded px-2 py-1 text-center font-mono tabular-nums text-sm focus:outline-none focus:border-zinc-500" />
                 <span class="text-xs text-zinc-400 font-medium">mins</span>
               </div>
               <span class="text-zinc-600 font-mono font-bold">:</span>
               <div class="flex items-center gap-1.5 flex-1">
-                <input id="inputBreakS" type="number" min="0" max="59" value="20" class="w-12 bg-zinc-900 border border-zinc-800 text-zinc-100 rounded px-2 py-1 text-center font-mono tabular-nums text-sm focus:outline-none focus:border-zinc-500" />
+                <input id="inputBreakS" type="number" min="0" max="59" value="0" class="w-12 bg-zinc-900 border border-zinc-800 text-zinc-100 rounded px-2 py-1 text-center font-mono tabular-nums text-sm focus:outline-none focus:border-zinc-500" />
                 <span class="text-xs text-zinc-400 font-medium">secs</span>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- ==================== TAB 2: SOUNDS & ALERTS ==================== -->
+        <!-- ==================== TAB 2: SOUNDS & PROMPTS ==================== -->
         <div id="tabSounds" class="tab-panel hidden space-y-3.5">
-          <!-- Start Alert Sound -->
+          <!-- Start Alert Chime -->
           <div class="p-3 bg-zinc-900/60 border border-zinc-800 rounded-lg space-y-2">
             <div class="flex items-center justify-between">
-              <label class="text-zinc-500 font-medium text-xs tracking-wider uppercase">Start Alert Sound</label>
+              <label class="text-zinc-500 font-medium text-xs tracking-wider uppercase">Start Chime</label>
               <button id="btnTestStartSound" type="button" class="px-2 py-1 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded text-xs flex items-center gap-1 transition-colors active:scale-95">
                 <i data-lucide="play" class="w-3 h-3 text-zinc-300"></i>
                 <span>Play Test</span>
@@ -325,10 +398,9 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
             
             <div class="grid grid-cols-2 gap-2 items-center">
               <select id="selectStartSound" class="bg-zinc-950 border border-zinc-800 text-zinc-200 text-xs rounded-md px-2.5 py-1.5 focus:outline-none focus:border-zinc-600">
-                <option value="bell">Subtle Bell (Default)</option>
-                <option value="zen">Zen Chime</option>
-                <option value="marimba">Soft Marimba</option>
-                <option value="gong">Crystal Gong</option>
+                <option value="bell">Subtle Bell</option>
+                <option value="gong">Gentle Gong</option>
+                <option value="pip">Digital Pip</option>
               </select>
               
               <div class="flex items-center gap-2 px-2">
@@ -339,12 +411,12 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
             </div>
           </div>
 
-          <!-- Break Over Sound (Disabled/Dimmed for Tier 1 & 2) -->
+          <!-- Break-End Chime (Disabled/Dimmed for Tier 1 & 2) -->
           <div id="endSoundPanel" class="p-3 bg-zinc-900/60 border border-zinc-800 rounded-lg space-y-2 transition-opacity">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-1.5">
-                <label class="text-zinc-500 font-medium text-xs tracking-wider uppercase">Break Over Sound</label>
-                <span id="endSoundTierLabel" class="text-[10px] text-zinc-500">(Eyes-Off Chime)</span>
+                <label class="text-zinc-500 font-medium text-xs tracking-wider uppercase">Break-End Chime</label>
+                <span id="endSoundTierLabel" class="text-[10px] text-zinc-500">(Eyes-Off Signal)</span>
               </div>
               <button id="btnTestEndSound" type="button" class="px-2 py-1 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded text-xs flex items-center gap-1 transition-colors active:scale-95">
                 <i data-lucide="play" class="w-3 h-3 text-zinc-300"></i>
@@ -354,10 +426,9 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
 
             <div class="grid grid-cols-2 gap-2 items-center">
               <select id="selectEndSound" class="bg-zinc-950 border border-zinc-800 text-zinc-200 text-xs rounded-md px-2.5 py-1.5 focus:outline-none focus:border-zinc-600">
-                <option value="zen">Zen Chime (Default)</option>
-                <option value="triad">Ascending Triad</option>
-                <option value="bowl">Crystal Bowl</option>
-                <option value="bell">Forest Bell</option>
+                <option value="zen">Zen Chime</option>
+                <option value="ping">Double Ping</option>
+                <option value="resonance">Resonance</option>
               </select>
 
               <div class="flex items-center gap-2 px-2">
@@ -374,6 +445,32 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
             </div>
           </div>
 
+          <!-- Rest Prompts: Curated vs Custom -->
+          <div class="p-3 bg-zinc-900/60 border border-zinc-800 rounded-lg space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label class="text-zinc-500 font-medium text-xs tracking-wider uppercase">Rest Prompts</label>
+            </div>
+
+            <!-- Modern 2-Segment Pill Switcher -->
+            <div class="bg-zinc-950/60 p-1 rounded-lg border border-zinc-800/80 flex gap-1">
+              <button type="button" id="promptBtnCurated" data-source="curated" class="prompt-source-btn flex-1 py-1.5 px-3 rounded-md text-xs font-medium transition-colors bg-zinc-800 text-zinc-100 shadow-sm border border-zinc-700/50 text-center">
+                Curated Ergonomic Tips
+              </button>
+              <button type="button" id="promptBtnCustom" data-source="custom" class="prompt-source-btn flex-1 py-1.5 px-3 rounded-md text-xs font-medium transition-colors text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/50 text-center">
+                Custom Messages
+              </button>
+            </div>
+
+            <!-- Custom Messages Editable Phrases -->
+            <div id="customPromptsContainer" class="hidden space-y-1.5 pt-1">
+              <div class="flex items-center justify-between text-[11px] text-zinc-400">
+                <span>Comma-separated custom phrases:</span>
+                <span class="text-[10px] text-zinc-500">Auto-saved</span>
+              </div>
+              <textarea id="customPromptsInput" rows="2" class="w-full bg-zinc-950/60 border border-zinc-800 text-zinc-200 rounded-lg p-2.5 text-xs focus:ring-1 focus:ring-zinc-400 focus:outline-none resize-none font-sans placeholder-zinc-600" placeholder='"Hydrate", "Look out window", "Stretch shoulders"'>"Hydrate", "Look out window", "Stretch shoulders"</textarea>
+            </div>
+          </div>
+
           <!-- Pre-Break Heads-up -->
           <div class="p-3 bg-zinc-900/60 border border-zinc-800 rounded-lg flex items-center justify-between">
             <div class="pr-2">
@@ -387,13 +484,13 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
           </div>
         </div>
 
-        <!-- ==================== TAB 3: ADVANCED ==================== -->
+        <!-- ==================== TAB 3: SYSTEM HARMONY ==================== -->
         <div id="tabAdvanced" class="tab-panel hidden space-y-3">
           <!-- Natural Desk Break (AFK Awareness) -->
           <div class="p-3 bg-zinc-900/60 border border-zinc-800 rounded-lg space-y-2">
             <div class="flex items-center justify-between">
               <div>
-                <div class="text-xs font-medium text-zinc-200">Natural Desk Break (AFK Awareness)</div>
+                <div class="text-xs font-medium text-zinc-200">Auto-Pause on Away</div>
                 <div class="text-[11px] text-zinc-400">Pauses timer when input is idle; resets if away for full break</div>
               </div>
               <label class="relative inline-flex items-center cursor-pointer shrink-0">
@@ -405,9 +502,9 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
             <div id="afkSettingsSubpanel" class="flex items-center gap-2 pt-1 border-t border-zinc-800/60 text-xs text-zinc-400">
               <span>Pause timer after</span>
               <div class="flex items-center gap-1">
-                <button id="btnAfkDec" type="button" class="w-5 h-5 rounded bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center text-zinc-200 font-mono">-</button>
+                <button id="btnAfkDec" type="button" class="w-5 h-5 rounded bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center text-zinc-200 font-mono transition-colors">-</button>
                 <input id="inputAfkMins" type="number" min="1" max="15" value="3" class="w-8 bg-zinc-950 border border-zinc-800 text-zinc-100 rounded py-0.5 text-center font-mono tabular-nums text-xs" />
-                <button id="btnAfkInc" type="button" class="w-5 h-5 rounded bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center text-zinc-200 font-mono">+</button>
+                <button id="btnAfkInc" type="button" class="w-5 h-5 rounded bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center text-zinc-200 font-mono transition-colors">+</button>
               </div>
               <span>minutes of inactivity</span>
             </div>
@@ -425,10 +522,10 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
             </label>
           </div>
 
-          <!-- System Startup -->
+          <!-- Launch at Startup -->
           <div class="p-3 bg-zinc-900/60 border border-zinc-800 rounded-lg flex items-center justify-between">
             <div class="pr-2">
-              <div class="text-xs font-medium text-zinc-200">System Startup</div>
+              <div class="text-xs font-medium text-zinc-200">Launch at Startup</div>
               <div class="text-[11px] text-zinc-400">Launch automatically when computer turns on</div>
             </div>
             <label class="relative inline-flex items-center cursor-pointer shrink-0">
@@ -445,7 +542,7 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
         <!-- Left: Preview Break UI -->
         <button id="btnPreviewBreak" type="button" class="px-3 py-1.5 rounded-md border border-zinc-800 hover:border-zinc-700 bg-zinc-900/60 hover:bg-zinc-900 text-zinc-300 hover:text-zinc-100 text-xs font-medium transition-all flex items-center gap-1.5 active:scale-[0.98]">
           <i data-lucide="eye" class="w-3.5 h-3.5 text-zinc-400"></i>
-          <span>Preview Break UI</span>
+          <span>Preview Break</span>
         </button>
 
         <!-- Center: Pause / Resume -->
@@ -454,90 +551,75 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
           <span id="pauseResumeLabel">Pause</span>
         </button>
 
-        <!-- Right: Start Session / Save Changes -->
-        <button id="btnStartSave" type="button" class="px-4 py-1.5 rounded-md bg-zinc-100 hover:bg-white text-zinc-950 font-medium text-xs shadow-sm transition-all active:scale-[0.98] flex items-center gap-1.5">
-          <i id="startSaveIcon" data-lucide="check" class="w-3.5 h-3.5"></i>
-          <span id="startSaveLabel">Save Changes</span>
+        <!-- Right: Start Session / Stop Session (Stateful CTA) -->
+        <button id="btnStartStop" type="button" class="px-4 py-1.5 rounded-md bg-zinc-100 hover:bg-white text-zinc-950 font-medium text-xs shadow-sm transition-all active:scale-[0.98] flex items-center gap-1.5">
+          <i id="startStopIcon" data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+          <span id="startStopLabel">Start Session</span>
         </button>
       </footer>
     </main>
 
   </div>
 
-  <!-- INTERVENTION SURFACE 2: TIER 2 POPUP CARD (380 × 220 px) -->
+  <!-- INTERVENTION SURFACE 2: TIER 2 POPUP CARD (360 × ~190 px - Streamlined Single-Focus) -->
   <div id="tier2PopupModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4">
-    <div class="w-[380px] h-[220px] bg-zinc-950 border border-zinc-800 rounded-lg shadow-2xl p-5 flex flex-col justify-between select-none relative animate-in fade-in zoom-in-95 duration-200">
-      <div>
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-zinc-500 font-medium text-[11px] tracking-wider uppercase flex items-center gap-1.5">
-            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i>
-            Conscious Checkpoint
-          </span>
-          <span class="text-[10px] text-zinc-500">Tier 2 Popup</span>
-        </div>
-        <h3 id="tier2TipTitle" class="text-sm font-semibold text-zinc-100 leading-snug">
-          Look 20 feet away to relax ocular muscles
-        </h3>
-        <p id="tier2TipBody" class="text-xs text-zinc-400 mt-2 leading-relaxed">
-          Gaze out of a window or across the room. Let your ciliary focus muscles unclench for twenty seconds.
-        </p>
+    <div class="w-[360px] bg-[#18181b]/95 border border-zinc-800 shadow-2xl backdrop-blur-2xl rounded-2xl pt-11 px-8 pb-7 flex flex-col items-center text-center gap-5 select-none relative animate-in fade-in zoom-in-95 duration-200">
+      
+      <!-- Top Icon in Subtle Rounded Enclosure (Scaled ~20% up: w-14 h-14 with w-7 h-7 icon) -->
+      <div class="w-14 h-14 rounded-full bg-zinc-800/80 border border-zinc-700/50 flex items-center justify-center text-zinc-200 shadow-inner mx-auto">
+        <i data-lucide="coffee" class="w-7 h-7 text-zinc-200" stroke-width="1.75"></i>
       </div>
 
-      <div class="flex items-center justify-between pt-3 border-t border-zinc-800/80">
-        <span id="tier2DebounceHint" class="text-[11px] font-mono text-zinc-500">
-          Hold for 300ms...
-        </span>
-        <button id="btnTier2GotIt" disabled class="px-4 py-1.5 rounded-md bg-zinc-100 text-zinc-950 font-medium text-xs hover:bg-white active:scale-95 transition-all opacity-50 cursor-not-allowed">
-          Got It ↵
-        </button>
-      </div>
+      <!-- Single Focal Prompt (Heading) -->
+      <h3 id="tier2TipTitle" class="text-zinc-100 text-base font-medium leading-relaxed max-w-[280px]">
+        Take 3 deep belly breaths
+      </h3>
+
+      <!-- Centered Dismissal Action with Balanced Footprint and 300ms Anti-Twitch Guard -->
+      <button id="btnTier2GotIt" disabled class="w-auto px-7 py-2 text-xs font-medium rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 transition-all shadow-sm active:scale-95 mx-auto opacity-50 cursor-not-allowed">
+        Got It ↵
+      </button>
+
     </div>
   </div>
 
-  <!-- INTERVENTION SURFACE 3: TIER 3 TIMED BREAK MODAL (420 × 280 px - Default) -->
+  <!-- INTERVENTION SURFACE 3: TIER 3 TIMED BREAK MODAL (~420 × 300 px - Balanced Minimal with Scaled Top Coffee Icon) -->
   <div id="tier3TimedModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4">
-    <div id="tier3Card" class="w-[420px] h-[280px] bg-zinc-950 border border-zinc-800 rounded-lg shadow-2xl p-6 flex flex-col justify-between select-none relative animate-in fade-in zoom-in-95 duration-200">
+    <div id="tier3Card" class="w-[420px] bg-zinc-950 border border-zinc-800 rounded-2xl shadow-2xl pt-12 px-8 pb-7 flex flex-col justify-between gap-4 select-none relative animate-in fade-in zoom-in-95 duration-200">
       
-      <!-- Modal Header -->
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <div class="w-6 h-6 rounded bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-300">
-            <i data-lucide="eye" class="w-3.5 h-3.5 text-emerald-400"></i>
-          </div>
-          <div>
-            <h4 class="text-xs font-semibold text-zinc-200 tracking-tight">Rest Your Eyes</h4>
-            <div class="text-[10px] text-zinc-500">Dual-boundary audio will chime when finished</div>
-          </div>
+      <!-- Top Group: Consistent Scaled Coffee Icon, Countdown Clock, Progress Bar, Focal Prompt -->
+      <div class="flex flex-col items-center text-center gap-3">
+        <!-- 1. Top: Scaled Coffee icon enclosure (w-14 h-14 with w-7 h-7 icon) -->
+        <div class="w-14 h-14 rounded-full bg-zinc-800/80 border border-zinc-700/50 flex items-center justify-center text-zinc-200 shadow-inner mx-auto mb-2">
+          <i data-lucide="coffee" class="w-7 h-7 text-zinc-200" stroke-width="1.75"></i>
         </div>
-        <span id="tier3CheatingNotice" class="text-[11px] font-medium text-amber-400 opacity-0 transition-opacity">
-          Rest your eyes
-        </span>
-      </div>
 
-      <!-- Center Countdown & Animated Progress Bar -->
-      <div class="space-y-3 my-auto">
+        <!-- 2. Countdown Clock -->
         <div class="text-center">
-          <span id="tier3TimeLeft" class="text-4xl font-mono tabular-nums font-semibold tracking-tight text-zinc-100">00:20</span>
+          <span id="tier3TimeLeft" class="font-mono text-4xl font-bold tracking-tight text-zinc-100 tabular-nums">00:20</span>
         </div>
         
-        <!-- Progress Bar Track -->
-        <div class="w-full bg-zinc-900 h-2 rounded-full overflow-hidden border border-zinc-800/80">
+        <!-- 3. Progress Bar -->
+        <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden mt-2 mb-1">
           <div id="tier3ProgressBar" class="h-full bg-zinc-100 transition-all duration-300 ease-linear rounded-full" style="width: 0%"></div>
         </div>
 
-        <!-- Rotating Rest Tip -->
-        <p id="tier3TipText" class="text-center text-xs text-zinc-400 px-2 line-clamp-2">
+        <!-- 4. Focal Prompt: Centered rotating rest tip -->
+        <p id="tier3TipText" class="text-center text-zinc-300 text-sm leading-relaxed max-w-[320px] mx-auto py-1 line-clamp-2">
           Look at an object 20 feet away and let your breathing settle.
         </p>
       </div>
 
-      <!-- Footer Action -->
-      <div class="flex items-center justify-between pt-2 border-t border-zinc-800/60">
-        <span class="text-[10px] text-zinc-500">End chime rings automatically</span>
-        <button id="btnTier3Skip" type="button" class="text-xs text-zinc-400 hover:text-zinc-200 hover:underline transition-colors">
+      <!-- 5. Bottom Row: Adequate top separation (mt-3 pt-1) with right-aligned Skip Action -->
+      <div class="flex items-center justify-between mt-3 pt-1 border-t border-zinc-800/60">
+        <span id="tier3CheatingNotice" class="text-[11px] font-medium text-amber-400 opacity-0 transition-opacity">
+          Rest your eyes
+        </span>
+        <button id="btnTier3Skip" type="button" class="text-xs text-zinc-400 hover:text-zinc-200 hover:underline transition-colors ml-auto">
           Skip Break (Esc)
         </button>
       </div>
+
     </div>
   </div>
 
@@ -572,7 +654,7 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
           <i data-lucide="key" class="w-4 h-4 text-zinc-400 absolute"></i>
         </div>
         <div class="text-xs text-zinc-400">
-          Hold <kbd class="px-1.5 py-0.5 rounded bg-zinc-800 border border-zinc-700 font-mono text-[11px] text-zinc-200">ESC</kbd> for 3s to emergency exit
+          Hold <kbd class="px-1.5 py-0.5 rounded bg-zinc-800 border border-zinc-700 font-mono text-[11px] text-zinc-200">ESC</kbd> for 5s to emergency exit
         </div>
       </div>
     </div>
@@ -581,20 +663,20 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
   <!-- TOAST NOTIFICATION CONTAINER (Bottom-Right OS Style) -->
   <div id="toastContainer" class="fixed bottom-14 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- SYSTEM TRAY CONTEXT MENU (Custom Floating Menu) -->
-  <div id="trayContextMenu" class="fixed bottom-14 right-8 z-50 w-56 bg-zinc-950 border border-zinc-800 rounded-lg shadow-2xl py-1 text-xs text-zinc-200 hidden select-none">
-    <div class="px-3 py-1.5 flex items-center justify-between border-b border-zinc-800 text-[11px] font-mono">
-      <span class="text-zinc-400">FocusUtility</span>
-      <span id="trayMenuStatusPill" class="text-emerald-400">● 30m left</span>
+  <!-- SYSTEM TRAY CONTEXT MENU (Windows 11 Dark Acrylic / Mica) -->
+  <div id="trayContextMenu" class="fixed bottom-14 right-6 z-50 w-56 bg-[#202023]/95 backdrop-blur-2xl border border-white/10 rounded-xl shadow-2xl py-1 text-xs text-zinc-200 hidden select-none animate-in fade-in zoom-in-95 duration-150">
+    <div class="px-3 py-1.5 flex items-center justify-between border-b border-zinc-800/80 text-[11px] font-mono">
+      <span class="text-zinc-400 font-medium">FocusUtility</span>
+      <span id="trayMenuStatusPill" class="text-emerald-400 font-semibold">● 30m left</span>
     </div>
     
-    <button id="menuItemBreakNow" class="w-full px-3 py-2 text-left hover:bg-zinc-800 flex items-center gap-2 transition-colors">
+    <button id="menuItemBreakNow" class="w-full px-3 py-2 text-left hover:bg-white/10 flex items-center gap-2 transition-colors cursor-pointer">
       <i data-lucide="coffee" class="w-3.5 h-3.5 text-zinc-400"></i>
       <span>Take Break Now</span>
     </button>
     
     <div class="relative group">
-      <div class="w-full px-3 py-2 hover:bg-zinc-800 flex items-center justify-between transition-colors cursor-pointer">
+      <div class="w-full px-3 py-2 hover:bg-white/10 flex items-center justify-between transition-colors cursor-pointer">
         <span class="flex items-center gap-2">
           <i data-lucide="pause-circle" class="w-3.5 h-3.5 text-zinc-400"></i>
           <span>Pause Timer</span>
@@ -602,75 +684,170 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
         <i data-lucide="chevron-right" class="w-3 h-3 text-zinc-500"></i>
       </div>
       <!-- Submenu -->
-      <div class="hidden group-hover:block absolute bottom-0 right-full mr-1 w-36 bg-zinc-950 border border-zinc-800 rounded-md shadow-xl py-1">
-        <button id="menuPause30m" class="w-full px-3 py-1.5 text-left hover:bg-zinc-800 text-zinc-300 hover:text-white">30 minutes</button>
-        <button id="menuPause1h" class="w-full px-3 py-1.5 text-left hover:bg-zinc-800 text-zinc-300 hover:text-white">1 hour</button>
-        <button id="menuPauseTomorrow" class="w-full px-3 py-1.5 text-left hover:bg-zinc-800 text-zinc-300 hover:text-white">Until Tomorrow</button>
+      <div class="hidden group-hover:block absolute bottom-0 right-full mr-1 w-36 bg-[#202023]/95 backdrop-blur-2xl border border-white/10 rounded-lg shadow-2xl py-1">
+        <button id="menuPause30m" class="w-full px-3 py-1.5 text-left hover:bg-white/10 text-zinc-300 hover:text-white cursor-pointer">30 minutes</button>
+        <button id="menuPause1h" class="w-full px-3 py-1.5 text-left hover:bg-white/10 text-zinc-300 hover:text-white cursor-pointer">1 hour</button>
+        <button id="menuPauseTomorrow" class="w-full px-3 py-1.5 text-left hover:bg-white/10 text-zinc-300 hover:text-white cursor-pointer">Until Tomorrow</button>
       </div>
     </div>
 
-    <div class="h-[1px] bg-zinc-800 my-1"></div>
+    <div class="h-[1px] bg-zinc-800/80 my-1"></div>
 
-    <button id="menuItemSettings" class="w-full px-3 py-2 text-left hover:bg-zinc-800 flex items-center gap-2 transition-colors">
+    <button id="menuItemSettings" class="w-full px-3 py-2 text-left hover:bg-white/10 flex items-center gap-2 transition-colors cursor-pointer">
       <i data-lucide="settings" class="w-3.5 h-3.5 text-zinc-400"></i>
       <span>Open Settings</span>
     </button>
 
-    <button id="menuItemQuit" class="w-full px-3 py-2 text-left hover:bg-red-950/40 text-red-400 hover:text-red-300 flex items-center gap-2 transition-colors">
+    <button id="menuItemQuit" class="w-full px-3 py-2 text-left hover:bg-red-950/50 text-red-400 hover:text-red-300 flex items-center gap-2 transition-colors cursor-pointer">
       <i data-lucide="power" class="w-3.5 h-3.5 text-red-400"></i>
       <span>Quit FocusUtility</span>
     </button>
   </div>
 
-  <!-- 2. DESKTOP SIMULATION ENVIRONMENT: MOCK WINDOWS/OS TASKBAR -->
-  <footer id="desktopTaskbar" class="h-12 bg-zinc-900/80 border-t border-zinc-800 backdrop-blur-md px-4 flex items-center justify-between shrink-0 z-40 select-none">
+  <!-- 2. DESKTOP SIMULATION ENVIRONMENT: WINDOWS 11 AUTHENTIC TASKBAR -->
+  <footer id="desktopTaskbar" class="h-12 bg-[#1c1c1f]/85 border-t border-white/[0.08] backdrop-blur-2xl px-2.5 flex items-center justify-between shrink-0 z-40 select-none relative">
     
-    <!-- Left Taskbar: Start Icon & Active App Button -->
-    <div class="flex items-center gap-2">
-      <!-- Windows / OS Start Button -->
-      <button class="w-8 h-8 rounded hover:bg-zinc-800/80 flex items-center justify-center text-zinc-300 hover:text-white transition-colors">
-        <i data-lucide="layout-grid" class="w-4 h-4"></i>
-      </button>
-
-      <!-- Active Window Taskbar Pill -->
-      <button id="taskbarAppPill" class="h-8 px-3 rounded bg-zinc-800/90 border border-zinc-700/60 hover:bg-zinc-750 text-zinc-100 flex items-center gap-2 text-xs transition-all relative">
-        <div class="w-3.5 h-3.5 rounded bg-zinc-700 flex items-center justify-center text-zinc-100">
-          <i data-lucide="timer" class="w-2.5 h-2.5"></i>
+    <!-- Left Area: Windows 11 Weather / Widgets Pill -->
+    <div class="flex items-center gap-1 z-10 min-w-[170px]">
+      <button id="taskbarWeatherWidget" title="Widgets" class="flex items-center gap-2 hover:bg-white/5 active:scale-95 px-2.5 py-1.5 rounded-md text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer text-xs">
+        <span class="text-sm">⛅</span>
+        <div class="flex flex-col text-left">
+          <span class="font-normal text-xs text-zinc-300 leading-tight">24°C</span>
+          <span class="text-[10px] text-zinc-400 font-normal leading-tight hidden sm:inline">Partly Cloudy</span>
         </div>
-        <span class="font-medium">FocusUtility</span>
-        <span id="taskbarActiveLine" class="absolute bottom-0 left-2 right-2 h-[2px] bg-zinc-100 rounded-full"></span>
       </button>
     </div>
 
-    <!-- Right Taskbar: System Tray Area -->
-    <div class="flex items-center gap-3 text-zinc-400 text-xs font-mono">
-      <div class="hidden sm:flex items-center gap-2 text-zinc-500">
-        <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
-        <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
-        <i data-lucide="battery-charging" class="w-3.5 h-3.5"></i>
+    <!-- Center App Cluster: Windows 11 Centered Alignment -->
+    <div class="absolute left-1/2 -translate-x-1/2 flex items-center gap-1 z-10">
+      
+      <!-- Windows 11 Start Icon (4-Tile Blue Grid Logo) -->
+      <button id="taskbarStartBtn" title="Start" class="w-10 h-10 rounded-md hover:bg-white/10 active:scale-95 flex items-center justify-center transition-all group cursor-pointer">
+        <svg class="w-4 h-4" viewBox="0 0 16 16" fill="none">
+          <rect x="1" y="1" width="6.2" height="6.2" rx="0.8" class="fill-blue-500 group-hover:fill-blue-400 transition-colors" />
+          <rect x="8.8" y="1" width="6.2" height="6.2" rx="0.8" class="fill-blue-500 group-hover:fill-blue-400 transition-colors" />
+          <rect x="1" y="8.8" width="6.2" height="6.2" rx="0.8" class="fill-blue-500 group-hover:fill-blue-400 transition-colors" />
+          <rect x="8.8" y="8.8" width="6.2" height="6.2" rx="0.8" class="fill-blue-500 group-hover:fill-blue-400 transition-colors" />
+        </svg>
+      </button>
+
+      <!-- Search Icon -->
+      <button title="Search" class="w-10 h-10 rounded-md hover:bg-white/10 active:scale-95 flex items-center justify-center text-zinc-400 hover:text-zinc-200 transition-all cursor-pointer">
+        <i data-lucide="search" class="w-4 h-4"></i>
+      </button>
+
+      <!-- Task View Icon (Overlapping Rectangles) -->
+      <button title="Task View" class="w-10 h-10 rounded-md hover:bg-white/10 active:scale-95 flex items-center justify-center text-zinc-400 hover:text-zinc-200 transition-all cursor-pointer">
+        <svg class="w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+          <rect x="2" y="3" width="7.5" height="9.5" rx="1.2" fill="#27272a" fill-opacity="0.6"/>
+          <rect x="6.5" y="4.5" width="7.5" height="9.5" rx="1.2" fill="#3f3f46" fill-opacity="0.4"/>
+        </svg>
+      </button>
+
+      <!-- File Explorer Icon -->
+      <button title="File Explorer" class="w-10 h-10 rounded-md hover:bg-white/10 active:scale-95 flex items-center justify-center transition-all cursor-pointer">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">
+          <path d="M3 6a2 2 0 012-2h4l2 2h8a2 2 0 012 2v2H3V6z" fill="#d97706"/>
+          <path d="M3 9.5h18v9a2 2 0 01-2 2H5a2 2 0 01-2-2v-9z" fill="#f59e0b"/>
+          <path d="M3 13.5h18v5.5a1.5 1.5 0 01-1.5 1.5h-15A1.5 1.5 0 013 19v-5.5z" fill="#fbbf24" opacity="0.85"/>
+        </svg>
+      </button>
+
+      <!-- Edge / Browser Icon -->
+      <button title="Microsoft Edge" class="w-10 h-10 rounded-md hover:bg-white/10 active:scale-95 flex items-center justify-center transition-all cursor-pointer">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="8.5" stroke="url(#edgeGradA)" stroke-width="2.2"/>
+          <path d="M12 5.5c3.2 0 5.5 2.5 5.5 5.2 0 2.8-3.2 5.3-6.5 5.3s-5.5-2-5.5-4.2c0-3.2 3.6-6.3 6.5-6.3z" fill="url(#edgeGradB)"/>
+          <defs>
+            <linearGradient id="edgeGradA" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#0284c7"/>
+              <stop offset="1" stop-color="#10b981"/>
+            </linearGradient>
+            <linearGradient id="edgeGradB" x1="5" y1="5" x2="19" y2="19" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#38bdf8"/>
+              <stop offset="1" stop-color="#2563eb"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </button>
+
+      <!-- FocusUtility App Item (Windows 11 Active Underline Pill & Live Hover Thumbnail Preview) -->
+      <div class="relative group">
+        <button id="taskbarAppPill" title="FocusUtility" class="w-10 h-10 rounded-md bg-white/[0.08] hover:bg-white/[0.12] active:scale-95 flex flex-col items-center justify-center transition-all relative cursor-pointer">
+          <div class="w-5 h-5 rounded bg-zinc-800 border border-zinc-700/80 flex items-center justify-center text-zinc-100">
+            <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+          </div>
+          <!-- Underline Indicator Pill -->
+          <span id="taskbarActiveLine" class="w-4 h-1 bg-blue-500 rounded-full mx-auto mt-0.5 transition-all"></span>
+        </button>
+
+        <!-- Windows 11 Native Rounded Hover Preview Tile -->
+        <div class="hidden group-hover:flex absolute bottom-full mb-3 left-1/2 -translate-x-1/2 w-52 bg-[#202023]/95 backdrop-blur-2xl border border-white/10 rounded-xl shadow-2xl p-2.5 flex-col gap-2 pointer-events-none z-50 animate-in fade-in zoom-in-95 duration-150">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <div class="w-4 h-4 rounded bg-zinc-800 border border-zinc-700 flex items-center justify-center text-zinc-100">
+                <i data-lucide="timer" class="w-2.5 h-2.5"></i>
+              </div>
+              <span class="text-xs font-medium text-zinc-200">FocusUtility</span>
+            </div>
+            <span class="text-[10px] text-zinc-400 font-mono">520×440</span>
+          </div>
+          <!-- Miniature Live Screen Preview -->
+          <div class="h-24 bg-zinc-950/90 rounded-lg border border-zinc-800 flex flex-col items-center justify-center text-center p-2 space-y-1">
+            <div id="previewTileTime" class="font-mono text-sm font-bold text-zinc-100 tabular-nums">30 : 00</div>
+            <div id="previewTileLabel" class="text-[9px] font-semibold text-zinc-400 tracking-wider uppercase">READY TO FOCUS</div>
+          </div>
+        </div>
       </div>
 
-      <div class="h-4 w-[1px] bg-zinc-800 hidden sm:block"></div>
+    </div>
 
-      <!-- THE FOCUSUTILITY SYSTEM TRAY ICON -->
+    <!-- Right Area: Windows 11 System Tray & Notification Grouped Pills -->
+    <div class="flex items-center gap-1.5 z-10">
+      
+      <!-- Hidden Icons Caret -->
+      <button title="Show hidden icons" class="w-7 h-8 rounded-md hover:bg-white/5 active:scale-95 flex items-center justify-center text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer">
+        <i data-lucide="chevron-up" class="w-4 h-4"></i>
+      </button>
+
+      <!-- FocusUtility Resident System Tray Icon -->
       <div class="relative">
-        <button id="systemTrayIcon" title="FocusUtility: Active (30m left)" class="relative p-1.5 rounded hover:bg-zinc-800 text-zinc-300 hover:text-zinc-100 transition-colors flex items-center justify-center group">
+        <button id="systemTrayIcon" title="FocusUtility: Active (30m left)" class="relative w-8 h-8 rounded-md hover:bg-white/5 active:scale-95 text-zinc-300 hover:text-zinc-100 transition-colors flex items-center justify-center group cursor-pointer">
           <i data-lucide="timer" class="w-4 h-4"></i>
           
           <!-- Running Status Dot -->
-          <span id="trayStatusDot" class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 border border-zinc-950"></span>
+          <span id="trayStatusDot" class="absolute top-1 right-1 w-2 h-2 rounded-full bg-emerald-500 border border-[#1c1c1f]"></span>
           
-          <!-- Custom Tooltip -->
-          <div id="trayTooltip" class="hidden group-hover:block absolute bottom-full mb-2 right-0 whitespace-nowrap bg-zinc-900 border border-zinc-800 text-zinc-200 text-[11px] px-2.5 py-1 rounded shadow-xl pointer-events-none z-50">
+          <!-- Windows 11 Acrylic Tray Tooltip -->
+          <div id="trayTooltip" class="hidden group-hover:block absolute bottom-full mb-2 right-0 whitespace-nowrap bg-[#202023]/95 backdrop-blur-xl border border-white/10 text-zinc-200 text-[11px] px-2.5 py-1 rounded-md shadow-xl pointer-events-none z-50 font-sans">
             FocusUtility: Active (30m left)
           </div>
         </button>
       </div>
 
-      <!-- OS Clock -->
-      <div id="osClock" class="tabular-nums text-zinc-300 font-sans text-xs pl-1">
-        09:42 AM
+      <!-- Network & Audio Unified Pill -->
+      <div class="hover:bg-white/10 px-2 py-1.5 rounded-md cursor-pointer flex items-center gap-2 text-zinc-300 hover:text-white transition-colors" title="Internet, Sound, Battery">
+        <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+        <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+        <i data-lucide="battery" class="w-3.5 h-3.5"></i>
       </div>
+
+      <!-- Date & Time 2-Line Stack -->
+      <div id="osClockContainer" class="hover:bg-white/10 px-2 py-0.5 rounded-md cursor-pointer flex flex-col items-end justify-center select-none transition-colors" title="Date and Time">
+        <span id="osClockTime" class="text-xs font-medium text-zinc-200 tabular-nums leading-tight">04:14 PM</span>
+        <span id="osClockDate" class="text-[10px] text-zinc-400 tabular-nums leading-tight mt-0.5">10/04/2026</span>
+        <!-- Hidden fallback for any legacy query -->
+        <span id="osClock" class="hidden"></span>
+      </div>
+
+      <!-- Notification Center & Bell -->
+      <button title="Notifications" class="relative w-8 h-8 rounded-md hover:bg-white/10 text-zinc-300 hover:text-white transition-colors flex items-center justify-center cursor-pointer">
+        <i data-lucide="bell" class="w-3.5 h-3.5"></i>
+        <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+      </button>
+
+      <!-- Show Desktop Peek Strip (Windows 11 Rightmost Edge) -->
+      <div class="w-[2px] h-7 hover:bg-white/30 rounded-full transition-colors cursor-pointer ml-1" title="Show Desktop"></div>
     </div>
   </footer>
 
@@ -687,13 +864,13 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
       // --- 1. STATE & CONFIGURATION ---
       const state = {
         tier: 3, // 1: Ambient, 2: Popup, 3: Timed (Default), 4: Strict
-        workDurationSec: 30 * 60, // 30 minutes
-        breakDurationSec: 20,     // 20 seconds (20-20-20 rule)
+        workDurationSec: 30 * 60, // 30 minutes (Default)
+        breakDurationSec: 5 * 60,  // 5 minutes (Default)
         
         currentWorkRemaining: 30 * 60,
-        currentBreakRemaining: 20,
+        currentBreakRemaining: 5 * 60,
         
-        status: 'running', // 'running' | 'paused' | 'break' | 'afk'
+        status: 'running', // 'running' | 'paused' | 'stopped' | 'break' | 'afk'
         isWindowOpen: true,
         
         // Sounds
@@ -701,8 +878,12 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
         endSound: 'zen',
         startVolume: 0.7,
         endVolume: 0.85,
+
+        // Rest Prompts
+        promptSource: 'curated', // 'curated' | 'custom'
+        customPrompts: '"Hydrate", "Look out window", "Stretch shoulders"',
         
-        // Advanced
+        // System Harmony / Advanced
         preBreakHeadsUp: true,
         afkDetection: true,
         afkThresholdMins: 3,
@@ -730,6 +911,19 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
         "Drop your hands to your sides and shake out wrist strain."
       ];
 
+      function getActivePrompt() {
+        if (state.promptSource === 'custom' && state.customPrompts && state.customPrompts.trim()) {
+          const phrases = state.customPrompts
+            .split(',')
+            .map(p => p.trim().replace(/^["']|["']$/g, ''))
+            .filter(p => p.length > 0);
+          if (phrases.length > 0) {
+            return phrases[Math.floor(Math.random() * phrases.length)];
+          }
+        }
+        return ergonomicTips[Math.floor(Math.random() * ergonomicTips.length)];
+      }
+
       // --- 2. WEB AUDIO API SYNTHESIZER ---
       let audioCtx = null;
       function getAudioContext() {
@@ -755,8 +949,8 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
         masterGain.gain.setValueAtTime(volume * 0.4, now);
         masterGain.connect(ctx.destination);
 
-        if (type === 'bell' || type === 'subtle-bell') {
-          // Warm double sine bell
+        if (type === 'bell') {
+          // Subtle Bell: Warm dual-harmonic sine bell
           const osc1 = ctx.createOscillator();
           const osc2 = ctx.createOscillator();
           const gainNode = ctx.createGain();
@@ -781,8 +975,44 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
           osc1.stop(now + 1.5);
           osc2.stop(now + 1.5);
 
-        } else if (type === 'zen' || type === 'zen-chime') {
-          // Zen meditation chime: 523.25Hz (C5) + 784Hz (G5) harmonics
+        } else if (type === 'gong') {
+          // Gentle Gong: Crystal 432Hz with gentle beating and shimmer
+          [432, 434, 864].forEach((freq) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+
+            gain.gain.setValueAtTime(0.5, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 2.5);
+
+            osc.connect(gain);
+            gain.connect(masterGain);
+            osc.start(now);
+            osc.stop(now + 2.6);
+          });
+
+        } else if (type === 'pip') {
+          // Digital Pip: Clean modern double electronic pip
+          [1200, 1600].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            const pipStart = now + idx * 0.09;
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, pipStart);
+            osc.frequency.exponentialRampToValueAtTime(freq * 1.1, pipStart + 0.05);
+
+            gain.gain.setValueAtTime(0.7, pipStart);
+            gain.gain.exponentialRampToValueAtTime(0.001, pipStart + 0.08);
+
+            osc.connect(gain);
+            gain.connect(masterGain);
+            osc.start(pipStart);
+            osc.stop(pipStart + 0.09);
+          });
+
+        } else if (type === 'zen') {
+          // Zen Chime: 523.25Hz (C5), 783.99Hz (G5), 1046.5Hz (C6) harmonics
           [523.25, 783.99, 1046.5].forEach((freq, idx) => {
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
@@ -799,56 +1029,39 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
             osc.stop(now + duration + 0.1);
           });
 
-        } else if (type === 'marimba') {
-          // Soft percussive marimba
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(440, now);
-          osc.frequency.exponentialRampToValueAtTime(330, now + 0.35);
+        } else if (type === 'ping') {
+          // Double Ping: 880Hz then 1760Hz clear bell chime
+          [880, 1760].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            const pingStart = now + idx * 0.16;
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, pingStart);
+            gain.gain.setValueAtTime(0.8, pingStart);
+            gain.gain.exponentialRampToValueAtTime(0.001, pingStart + 0.9);
 
-          gain.gain.setValueAtTime(1, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+            osc.connect(gain);
+            gain.connect(masterGain);
+            osc.start(pingStart);
+            osc.stop(pingStart + 1.0);
+          });
 
-          osc.connect(gain);
-          gain.connect(masterGain);
-          osc.start(now);
-          osc.stop(now + 0.6);
-
-        } else if (type === 'gong' || type === 'bowl') {
-          // Crystal gong: 432Hz with gentle beating
-          [432, 434, 864].forEach((freq) => {
+        } else if (type === 'resonance') {
+          // Resonance: Tibetan singing bowl harmonic wash (396Hz root with harmonic series)
+          [396, 594, 792, 1188].forEach((freq, idx) => {
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
             osc.type = 'sine';
             osc.frequency.setValueAtTime(freq, now);
 
-            gain.gain.setValueAtTime(0.5, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 2.5);
+            const duration = 2.8 - idx * 0.35;
+            gain.gain.setValueAtTime(0.6 / (idx + 1), now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
             osc.connect(gain);
             gain.connect(masterGain);
             osc.start(now);
-            osc.stop(now + 2.6);
-          });
-
-        } else if (type === 'triad') {
-          // Ascending triad chime (C5 -> E5 -> G5) signaling completion
-          const notes = [523.25, 659.25, 783.99];
-          notes.forEach((freq, i) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'sine';
-            const noteStart = now + i * 0.15;
-            osc.frequency.setValueAtTime(freq, noteStart);
-
-            gain.gain.setValueAtTime(0.8, noteStart);
-            gain.gain.exponentialRampToValueAtTime(0.001, noteStart + 1.2);
-
-            osc.connect(gain);
-            gain.connect(masterGain);
-            osc.start(noteStart);
-            osc.stop(noteStart + 1.3);
+            osc.stop(now + duration + 0.1);
           });
         }
       }
@@ -861,9 +1074,6 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
         ambientEdgeOverlay: document.getElementById('ambientEdgeOverlay'),
         
         // Header
-        headerStatusPill: document.getElementById('headerStatusPill'),
-        headerStatusDot: document.getElementById('headerStatusDot'),
-        headerStatusText: document.getElementById('headerStatusText'),
         btnWinMinimize: document.getElementById('btnWinMinimize'),
         btnWinMaximize: document.getElementById('btnWinMaximize'),
         btnWinClose: document.getElementById('btnWinClose'),
@@ -876,14 +1086,18 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
         tabSounds: document.getElementById('tabSounds'),
         tabAdvanced: document.getElementById('tabAdvanced'),
         
-        // Tab 1 Inputs
+        // Tab 1 Hero Live Countdown & Inputs
+        heroCountdownCard: document.getElementById('heroCountdownCard'),
+        heroCountdown: document.getElementById('heroCountdown'),
+        heroCountdownLabel: document.getElementById('heroCountdownLabel'),
         tierButtons: document.querySelectorAll('.tier-btn'),
-        tierBadgeDescription: document.getElementById('tierBadgeDescription'),
+        presetWorkButtons: document.querySelectorAll('.preset-work'),
         inputWorkH: document.getElementById('inputWorkH'),
         inputWorkM: document.getElementById('inputWorkM'),
         workInputContainer: document.getElementById('workInputContainer'),
         workValidationAlert: document.getElementById('workValidationAlert'),
         breakLengthContainer: document.getElementById('breakLengthContainer'),
+        presetBreakButtons: document.querySelectorAll('.preset-break'),
         inputBreakM: document.getElementById('inputBreakM'),
         inputBreakS: document.getElementById('inputBreakS'),
 
@@ -898,6 +1112,9 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
         endVolReadout: document.getElementById('endVolReadout'),
         btnTestEndSound: document.getElementById('btnTestEndSound'),
         muteSafeguardAlert: document.getElementById('muteSafeguardAlert'),
+        promptSourceButtons: document.querySelectorAll('.prompt-source-btn'),
+        customPromptsContainer: document.getElementById('customPromptsContainer'),
+        customPromptsInput: document.getElementById('customPromptsInput'),
         togglePreBreak: document.getElementById('togglePreBreak'),
 
         // Tab 3 Inputs
@@ -913,14 +1130,18 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
         btnPauseResume: document.getElementById('btnPauseResume'),
         pauseResumeIcon: document.getElementById('pauseResumeIcon'),
         pauseResumeLabel: document.getElementById('pauseResumeLabel'),
-        btnStartSave: document.getElementById('btnStartSave'),
-        startSaveIcon: document.getElementById('startSaveIcon'),
-        startSaveLabel: document.getElementById('startSaveLabel'),
+        btnStartStop: document.getElementById('btnStartStop'),
+        startStopIcon: document.getElementById('startStopIcon'),
+        startStopLabel: document.getElementById('startStopLabel'),
 
         // Taskbar & Tray
         desktopTaskbar: document.getElementById('desktopTaskbar'),
         taskbarAppPill: document.getElementById('taskbarAppPill'),
         taskbarActiveLine: document.getElementById('taskbarActiveLine'),
+        previewTileTime: document.getElementById('previewTileTime'),
+        previewTileLabel: document.getElementById('previewTileLabel'),
+        taskbarStartBtn: document.getElementById('taskbarStartBtn'),
+        taskbarWeatherWidget: document.getElementById('taskbarWeatherWidget'),
         systemTrayIcon: document.getElementById('systemTrayIcon'),
         trayStatusDot: document.getElementById('trayStatusDot'),
         trayTooltip: document.getElementById('trayTooltip'),
@@ -933,6 +1154,8 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
         menuItemSettings: document.getElementById('menuItemSettings'),
         menuItemQuit: document.getElementById('menuItemQuit'),
         osClock: document.getElementById('osClock'),
+        osClockTime: document.getElementById('osClockTime'),
+        osClockDate: document.getElementById('osClockDate'),
 
         // Dev Rig
         btnDevJump: document.getElementById('btnDevJump'),
@@ -944,9 +1167,7 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
         // Modals & Overlays
         tier2PopupModal: document.getElementById('tier2PopupModal'),
         btnTier2GotIt: document.getElementById('btnTier2GotIt'),
-        tier2DebounceHint: document.getElementById('tier2DebounceHint'),
         tier2TipTitle: document.getElementById('tier2TipTitle'),
-        tier2TipBody: document.getElementById('tier2TipBody'),
 
         tier3TimedModal: document.getElementById('tier3TimedModal'),
         tier3Card: document.getElementById('tier3Card'),
@@ -965,17 +1186,14 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
       };
 
       // --- 4. FORMATTING UTILITIES ---
-      function formatTimeHMS(totalSeconds) {
+      function formatHeroCountdown(totalSeconds) {
         const hrs = Math.floor(totalSeconds / 3600);
         const mins = Math.floor((totalSeconds % 3600) / 60);
         const secs = totalSeconds % 60;
         if (hrs > 0) {
-          return `${hrs}h ${mins}m`;
+          return `${hrs.toString().padStart(2, '0')} : ${mins.toString().padStart(2, '0')} : ${secs.toString().padStart(2, '0')}`;
         }
-        if (mins > 0) {
-          return `${mins}m ${secs.toString().padStart(2, '0')}s`;
-        }
-        return `${secs}s`;
+        return `${mins.toString().padStart(2, '0')} : ${secs.toString().padStart(2, '0')}`;
       }
 
       function formatTimeDigital(totalSeconds) {
@@ -1017,7 +1235,7 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
         }, 3200);
       }
 
-      // --- 6. CORE TIMER STATE ENGINE ---
+      // --- 6. CORE TIMER STATE & AUTO-SAVE ENGINE ---
       function updateInputsFromState() {
         const h = Math.floor(state.workDurationSec / 3600);
         const m = Math.floor((state.workDurationSec % 3600) / 60);
@@ -1028,6 +1246,34 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
         const bs = state.breakDurationSec % 60;
         elements.inputBreakM.value = bm;
         elements.inputBreakS.value = bs;
+
+        updatePresetChipsUI();
+      }
+
+      function updatePresetChipsUI() {
+        // Work preset chips
+        elements.presetWorkButtons.forEach(btn => {
+          const h = parseInt(btn.dataset.h) || 0;
+          const m = parseInt(btn.dataset.m) || 0;
+          const sec = (h * 3600) + (m * 60);
+          if (sec === state.workDurationSec) {
+            btn.className = "preset-work preset-work-active px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors text-zinc-100 bg-zinc-750 border border-zinc-600 font-semibold";
+          } else {
+            btn.className = "preset-work px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors text-zinc-400 hover:text-zinc-200 bg-zinc-800 border border-zinc-700/60";
+          }
+        });
+
+        // Break preset chips
+        elements.presetBreakButtons.forEach(btn => {
+          const m = parseInt(btn.dataset.m) || 0;
+          const s = parseInt(btn.dataset.s) || 0;
+          const sec = (m * 60) + s;
+          if (sec === state.breakDurationSec) {
+            btn.className = "preset-break preset-break-active px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors text-zinc-100 bg-zinc-750 border border-zinc-600 font-semibold";
+          } else {
+            btn.className = "preset-break px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors text-zinc-400 hover:text-zinc-200 bg-zinc-800 border border-zinc-700/60";
+          }
+        });
       }
 
       function readInputsToState() {
@@ -1039,22 +1285,30 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
         const bs = parseInt(elements.inputBreakS.value) || 0;
         const totalBreakSec = (bm * 60) + bs;
 
-        // Validation guard: Minimum 5 minutes
+        // Validation guard: Minimum 5 minutes (300 seconds)
         if (totalWorkSec < 300) {
-          elements.workInputContainer.classList.add('border-red-800', 'bg-red-950/10');
+          elements.workInputContainer.classList.add('border-amber-700/60', 'bg-amber-950/20');
           elements.workValidationAlert.classList.remove('hidden');
-          elements.btnStartSave.disabled = true;
-          elements.btnStartSave.classList.add('opacity-50', 'cursor-not-allowed');
+          elements.btnStartStop.disabled = true;
+          elements.btnStartStop.classList.add('opacity-50', 'cursor-not-allowed');
           return false;
         } else {
-          elements.workInputContainer.classList.remove('border-red-800', 'bg-red-950/10');
+          elements.workInputContainer.classList.remove('border-amber-700/60', 'bg-amber-950/20');
           elements.workValidationAlert.classList.add('hidden');
-          elements.btnStartSave.disabled = false;
-          elements.btnStartSave.classList.remove('opacity-50', 'cursor-not-allowed');
+          elements.btnStartStop.disabled = false;
+          elements.btnStartStop.classList.remove('opacity-50', 'cursor-not-allowed');
         }
 
         state.workDurationSec = totalWorkSec;
-        state.breakDurationSec = totalBreakSec > 0 ? totalBreakSec : 20;
+        state.breakDurationSec = totalBreakSec > 0 ? totalBreakSec : 300;
+
+        // Auto-save: when idle or stopped, target countdown displays updated configured duration
+        if (state.status === 'stopped') {
+          state.currentWorkRemaining = state.workDurationSec;
+          updateStatusDisplay();
+        }
+
+        updatePresetChipsUI();
         return true;
       }
 
@@ -1062,45 +1316,110 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
         const remaining = state.currentWorkRemaining;
         const timeText = formatStatusDisplay(remaining);
 
+        // 1. Hero Live Countdown Readout & Labels
         if (state.status === 'running') {
-          elements.headerStatusPill.className = "ml-2 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-mono tabular-nums bg-emerald-950/60 border border-emerald-800/60 text-emerald-400";
-          elements.headerStatusDot.className = "w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse";
-          elements.headerStatusText.textContent = `Focusing: ${timeText}`;
-          
+          elements.heroCountdown.textContent = formatHeroCountdown(remaining);
+          elements.heroCountdownLabel.className = "text-zinc-500 text-xs font-semibold tracking-wider uppercase";
+          elements.heroCountdownLabel.textContent = "FOCUS SESSION REMAINING";
+
+          const tierNames = { 1: 'Ambient', 2: 'Popup', 3: 'Timed', 4: 'Strict' };
+          const trayDynamicTooltip = `Break in ${timeText} (Tier ${state.tier}: ${tierNames[state.tier]})`;
           elements.trayStatusDot.className = "absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 border border-zinc-950";
-          elements.trayTooltip.textContent = `FocusUtility: Active (${timeText})`;
-          elements.systemTrayIcon.title = `FocusUtility: Active (${timeText})`;
+          elements.trayTooltip.textContent = trayDynamicTooltip;
+          elements.systemTrayIcon.title = trayDynamicTooltip;
           elements.trayMenuStatusPill.textContent = `● Focusing: ${timeText}`;
           elements.trayMenuStatusPill.className = "text-emerald-400";
 
+          // Center: Pause button enabled
+          elements.btnPauseResume.disabled = false;
+          elements.btnPauseResume.classList.remove('opacity-40', 'cursor-not-allowed', 'pointer-events-none');
           elements.pauseResumeIcon.setAttribute('data-lucide', 'pause');
           elements.pauseResumeLabel.textContent = 'Pause';
-          elements.startSaveLabel.textContent = 'Save Changes';
+
+          // Right: Stateful CTA shows Stop Session
+          elements.btnStartStop.className = "px-4 py-1.5 rounded-md bg-red-950/40 text-red-300 border border-red-900/50 hover:bg-red-900/50 hover:text-red-200 font-medium text-xs shadow-sm transition-all active:scale-[0.98] flex items-center gap-1.5";
+          elements.startStopIcon.setAttribute('data-lucide', 'square');
+          elements.startStopLabel.textContent = 'Stop Session';
 
         } else if (state.status === 'paused') {
-          elements.headerStatusPill.className = "ml-2 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-mono tabular-nums bg-amber-950/60 border border-amber-800/60 text-amber-400";
-          elements.headerStatusDot.className = "w-1.5 h-1.5 rounded-full bg-amber-500";
-          elements.headerStatusText.textContent = "⏸ Paused";
-          
+          elements.heroCountdown.textContent = formatHeroCountdown(remaining);
+          elements.heroCountdownLabel.className = "text-amber-400 text-xs font-semibold tracking-wider uppercase";
+          elements.heroCountdownLabel.textContent = "SESSION PAUSED";
+
           elements.trayStatusDot.className = "absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-500 border border-zinc-950";
-          elements.trayTooltip.textContent = "FocusUtility: Paused";
-          elements.systemTrayIcon.title = "FocusUtility: Paused";
-          elements.trayMenuStatusPill.textContent = "⏸ Paused";
+          elements.trayTooltip.textContent = "Paused: Idle";
+          elements.systemTrayIcon.title = "Paused: Idle";
+          elements.trayMenuStatusPill.textContent = `⏸ Paused (${timeText})`;
           elements.trayMenuStatusPill.className = "text-amber-400";
 
+          // Center: Resume button enabled
+          elements.btnPauseResume.disabled = false;
+          elements.btnPauseResume.classList.remove('opacity-40', 'cursor-not-allowed', 'pointer-events-none');
           elements.pauseResumeIcon.setAttribute('data-lucide', 'play');
           elements.pauseResumeLabel.textContent = 'Resume';
 
+          // Right: Stateful CTA shows Stop Session
+          elements.btnStartStop.className = "px-4 py-1.5 rounded-md bg-red-950/40 text-red-300 border border-red-900/50 hover:bg-red-900/50 hover:text-red-200 font-medium text-xs shadow-sm transition-all active:scale-[0.98] flex items-center gap-1.5";
+          elements.startStopIcon.setAttribute('data-lucide', 'square');
+          elements.startStopLabel.textContent = 'Stop Session';
+
+        } else if (state.status === 'stopped') {
+          // Stopped / Idle State: Displays configured target session duration
+          elements.heroCountdown.textContent = formatHeroCountdown(state.workDurationSec);
+          elements.heroCountdownLabel.className = "text-zinc-500 text-xs font-semibold tracking-wider uppercase";
+          elements.heroCountdownLabel.textContent = "READY TO FOCUS";
+
+          elements.trayStatusDot.className = "absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-zinc-500 border border-zinc-950";
+          elements.trayTooltip.textContent = "Paused: Idle";
+          elements.systemTrayIcon.title = "Paused: Idle";
+          elements.trayMenuStatusPill.textContent = `○ Ready (${formatStatusDisplay(state.workDurationSec)})`;
+          elements.trayMenuStatusPill.className = "text-zinc-400";
+
+          // Center: Pause button disabled when session is not active
+          elements.btnPauseResume.disabled = true;
+          elements.btnPauseResume.classList.add('opacity-40', 'cursor-not-allowed', 'pointer-events-none');
+          elements.pauseResumeIcon.setAttribute('data-lucide', 'pause');
+          elements.pauseResumeLabel.textContent = 'Pause';
+
+          // Right: Start Session CTA (Filled primary button)
+          elements.btnStartStop.className = "px-4 py-1.5 rounded-md bg-zinc-100 hover:bg-white text-zinc-950 font-medium text-xs shadow-sm transition-all active:scale-[0.98] flex items-center gap-1.5";
+          elements.startStopIcon.setAttribute('data-lucide', 'play');
+          elements.startStopLabel.textContent = 'Start Session';
+
         } else if (state.status === 'afk') {
-          elements.headerStatusPill.className = "ml-2 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-mono tabular-nums bg-cyan-950/60 border border-cyan-800/60 text-cyan-400";
-          elements.headerStatusDot.className = "w-1.5 h-1.5 rounded-full bg-cyan-400";
-          elements.headerStatusText.textContent = `○ Away (${Math.floor(state.afkAwaySeconds/60)}m idle)`;
-          
+          elements.heroCountdown.textContent = formatHeroCountdown(remaining);
+          elements.heroCountdownLabel.className = "text-cyan-400 text-xs font-semibold tracking-wider uppercase";
+          elements.heroCountdownLabel.textContent = "AWAY FROM KEYBOARD";
+
           elements.trayStatusDot.className = "absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-cyan-400 border border-zinc-950";
-          elements.trayTooltip.textContent = `FocusUtility: Idle (${Math.floor(state.afkAwaySeconds/60)}m AFK)`;
+          elements.trayTooltip.textContent = `Paused: Idle (${Math.floor(state.afkAwaySeconds/60)}m AFK)`;
           elements.systemTrayIcon.title = elements.trayTooltip.textContent;
           elements.trayMenuStatusPill.textContent = `○ Idle (${Math.floor(state.afkAwaySeconds/60)}m)`;
           elements.trayMenuStatusPill.className = "text-cyan-400";
+        }
+
+        // Windows 11 Taskbar Hover Preview Tile Sync
+        if (elements.previewTileTime) {
+          elements.previewTileTime.textContent = (state.status === 'stopped') 
+            ? formatHeroCountdown(state.workDurationSec) 
+            : formatHeroCountdown(remaining);
+        }
+        if (elements.previewTileLabel) {
+          if (state.status === 'running') elements.previewTileLabel.textContent = "FOCUS SESSION REMAINING";
+          else if (state.status === 'paused') elements.previewTileLabel.textContent = "SESSION PAUSED";
+          else if (state.status === 'stopped') elements.previewTileLabel.textContent = "READY TO FOCUS";
+          else if (state.status === 'afk') elements.previewTileLabel.textContent = "AWAY FROM KEYBOARD";
+        }
+
+        // Windows 11 Taskbar App Running Indicator Underline
+        if (elements.taskbarActiveLine) {
+          if (state.status === 'running') {
+            elements.taskbarActiveLine.className = "w-4 h-1 bg-blue-500 rounded-full mx-auto mt-0.5 transition-all shadow-[0_0_8px_rgba(59,130,246,0.7)]";
+          } else if (state.status === 'paused') {
+            elements.taskbarActiveLine.className = "w-2.5 h-1 bg-amber-500 rounded-full mx-auto mt-0.5 transition-all";
+          } else {
+            elements.taskbarActiveLine.className = "w-1.5 h-1 bg-zinc-600 rounded-full mx-auto mt-0.5 transition-all";
+          }
         }
 
         // Pre-break heads-up tray pulse (1 minute before break)
@@ -1143,44 +1462,51 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
         // 1. Play Start Alert chime according to tier
         playTone(state.startSound, state.startVolume);
 
+        const currentPrompt = getActivePrompt();
+
         if (tier === 1) {
           // TIER 1: AMBIENT NUDGE
-          // Tray icon blinks for 2s + 1-second subtle edge breathing pulse on screen.
-          // Zero window popup. Clock resets to fresh session immediately.
+          // True zero-window / zero-card behavior: completely suppress toast / notification cards
+          // Strictly fire only:
+          // 1. 1-second peripheral screen-edge glow
+          // 2. Soft start alert chime (already triggered by playTone above)
+          // 3. 2-second system tray pulse icon
+          // Immediately reset the session loop without requiring clicks or showing dismiss countdowns.
+
+          // 1. 1-second peripheral screen-edge glow
           elements.ambientEdgeOverlay.classList.remove('opacity-0');
           elements.ambientEdgeOverlay.classList.add('ambient-screen-pulse', 'opacity-100');
-          
-          elements.systemTrayIcon.classList.add('animate-bounce', 'ring-2', 'ring-cyan-400');
-          showToast("Ambient Nudge: Take 20 seconds to look 20 feet away", "sparkles", "amber");
-
           setTimeout(() => {
             elements.ambientEdgeOverlay.classList.remove('ambient-screen-pulse', 'opacity-100');
             elements.ambientEdgeOverlay.classList.add('opacity-0');
-            elements.systemTrayIcon.classList.remove('animate-bounce', 'ring-2', 'ring-cyan-400');
-            
-            // Reset to fresh work session immediately
-            state.currentWorkRemaining = state.workDurationSec;
-            startWorkClock();
+          }, 1000);
+
+          // 3. 2-second system tray pulse icon
+          elements.systemTrayIcon.classList.add('animate-pulse', 'ring-2', 'ring-cyan-400');
+          setTimeout(() => {
+            elements.systemTrayIcon.classList.remove('animate-pulse', 'ring-2', 'ring-cyan-400');
           }, 2000);
 
+          // Immediately reset the session loop
+          state.currentWorkRemaining = state.workDurationSec;
+          startWorkClock();
+
         } else if (tier === 2) {
-          // TIER 2: SIMPLE POPUP (380 × 220 px)
+          // TIER 2: STREAMLINED SINGLE-FOCUS POPUP (360 × ~180 px)
           // 300ms Input Debounce to prevent accidental dismissal from typing
-          const randomTip = ergonomicTips[Math.floor(Math.random() * ergonomicTips.length)];
-          elements.tier2TipTitle.textContent = randomTip;
+          elements.tier2TipTitle.textContent = currentPrompt;
           
           elements.tier2PopupModal.classList.remove('hidden');
           elements.tier2PopupModal.classList.add('flex');
+          if (window.lucide) window.lucide.createIcons();
           
           elements.btnTier2GotIt.disabled = true;
           elements.btnTier2GotIt.classList.add('opacity-50', 'cursor-not-allowed');
-          elements.tier2DebounceHint.textContent = "Hold for 300ms...";
 
           // Enforce 300ms debounce
           setTimeout(() => {
             elements.btnTier2GotIt.disabled = false;
             elements.btnTier2GotIt.classList.remove('opacity-50', 'cursor-not-allowed');
-            elements.tier2DebounceHint.textContent = "Press Space, Enter, or Click";
           }, 300);
 
         } else if (tier === 3) {
@@ -1188,11 +1514,12 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
           state.currentBreakRemaining = state.breakDurationSec;
           elements.tier3TimeLeft.textContent = formatTimeDigital(state.currentBreakRemaining);
           elements.tier3ProgressBar.style.width = '0%';
-          elements.tier3TipText.textContent = ergonomicTips[Math.floor(Math.random() * ergonomicTips.length)];
+          elements.tier3TipText.textContent = currentPrompt;
           elements.tier3CheatingNotice.classList.add('opacity-0');
 
           elements.tier3TimedModal.classList.remove('hidden');
           elements.tier3TimedModal.classList.add('flex');
+          if (window.lucide) window.lucide.createIcons();
 
           runTimedBreakCountdown();
 
@@ -1200,7 +1527,7 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
           // TIER 4: STRICT OVERLAY (Fullscreen 80% blackout)
           state.currentBreakRemaining = state.breakDurationSec;
           elements.tier4TimeLeft.textContent = formatTimeDigital(state.currentBreakRemaining);
-          elements.tier4Prompt.textContent = ergonomicTips[Math.floor(Math.random() * ergonomicTips.length)];
+          elements.tier4Prompt.textContent = currentPrompt;
           elements.tier4EscRing.style.strokeDashoffset = '125.6';
 
           elements.tier4StrictOverlay.classList.remove('hidden');
@@ -1292,10 +1619,10 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
         showToast("Break skipped: Work timer reset", "skip-forward", "amber");
       }
 
-      // Tier 4 Emergency Exit Handling (Hold ESC for 3 seconds)
+      // Tier 4 Emergency Exit Handling (Hold ESC for 5 seconds)
       let escHoldInterval = null;
       let escHoldElapsedMs = 0;
-      const ESC_TARGET_MS = 3000;
+      const ESC_TARGET_MS = 5000;
 
       function startEscHold() {
         if (elements.tier4StrictOverlay.classList.contains('hidden')) return;
@@ -1370,7 +1697,7 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
           }
         }
 
-        // Tier 4: Hold Esc for 3s
+        // Tier 4: Hold Esc for 5s
         if (!elements.tier4StrictOverlay.classList.contains('hidden')) {
           if (e.key === 'Escape') {
             startEscHold();
@@ -1404,33 +1731,40 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
       });
 
       // --- 9. TIER SELECTOR & DYNAMIC VISIBILITY ---
-      const tierDescriptions = {
-        1: "Gentle tray pulse + soft chime. Zero popups, uninterrupted flow.",
-        2: "Centered prompt requiring conscious acknowledgment (Got It).",
-        3: "Paced countdown modal with dual chimes (Start + Completion).",
-        4: "Fullscreen 80% dim lockout with emergency 3s Esc release."
-      };
-
       function setTier(newTier) {
         state.tier = parseInt(newTier);
         elements.tierButtons.forEach(btn => {
           const t = parseInt(btn.dataset.tier);
           if (t === state.tier) {
-            btn.className = "tier-btn py-1.5 px-2 rounded-md text-xs font-medium transition-all bg-zinc-800 text-zinc-100 shadow-sm text-center";
+            btn.className = "tier-btn relative group py-1.5 px-2 rounded-md text-xs font-medium transition-all bg-zinc-800 text-zinc-100 shadow-sm text-center";
           } else {
-            btn.className = "tier-btn py-1.5 px-2 rounded-md text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200 text-center";
+            btn.className = "tier-btn relative group py-1.5 px-2 rounded-md text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200 text-center";
           }
         });
 
-        elements.tierBadgeDescription.textContent = tierDescriptions[state.tier];
-
-        // Dynamic Visibility: Hide Break Length for Tier 1 & 2
+        // Dynamic Window Shell Height & Mount Visibility:
+        // Base / Compact Height (Ambient or Popup active): min-h-[440px] h-[440px]
+        // Expanded Height (Timed or Strict active): min-h-[530px] h-[530px]
         if (state.tier === 1 || state.tier === 2) {
-          elements.breakLengthContainer.classList.add('hidden');
+          elements.breakLengthContainer.classList.add('hidden', 'opacity-0', 'translate-y-1');
+          elements.breakLengthContainer.classList.remove('opacity-100', 'translate-y-0');
+          
+          elements.mainHub.classList.remove('h-[530px]', 'min-h-[530px]');
+          elements.mainHub.classList.add('h-[440px]', 'min-h-[440px]');
+          
           elements.endSoundPanel.classList.add('opacity-40', 'pointer-events-none');
           elements.muteSafeguardAlert.classList.add('hidden');
         } else {
           elements.breakLengthContainer.classList.remove('hidden');
+          // Smooth fade/slide-in
+          requestAnimationFrame(() => {
+            elements.breakLengthContainer.classList.remove('opacity-0', 'translate-y-1');
+            elements.breakLengthContainer.classList.add('opacity-100', 'translate-y-0');
+          });
+
+          elements.mainHub.classList.remove('h-[440px]', 'min-h-[440px]');
+          elements.mainHub.classList.add('h-[530px]', 'min-h-[530px]');
+
           elements.endSoundPanel.classList.remove('opacity-40', 'pointer-events-none');
           checkMuteSafeguard();
         }
@@ -1440,21 +1774,23 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
         btn.addEventListener('click', () => setTier(btn.dataset.tier));
       });
 
-      // Presets for Work Session
-      document.querySelectorAll('.preset-work').forEach(btn => {
+      // Presets for Work Duration (20m, 30m, 45m, 60m)
+      elements.presetWorkButtons.forEach(btn => {
         btn.addEventListener('click', () => {
           elements.inputWorkH.value = btn.dataset.h;
           elements.inputWorkM.value = btn.dataset.m;
           readInputsToState();
+          showToast(`Work duration set to ${btn.textContent.trim()}`, "clock");
         });
       });
 
-      // Presets for Break Duration
-      document.querySelectorAll('.preset-break').forEach(btn => {
+      // Presets for Break Duration (20s, 03m, 05m, 10m)
+      elements.presetBreakButtons.forEach(btn => {
         btn.addEventListener('click', () => {
           elements.inputBreakM.value = btn.dataset.m;
           elements.inputBreakS.value = btn.dataset.s;
           readInputsToState();
+          showToast(`Break duration set to ${btn.textContent.trim()}`, "coffee");
         });
       });
 
@@ -1462,7 +1798,7 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
         input.addEventListener('input', readInputsToState);
       });
 
-      // --- 10. SOUNDS & VOLUME HANDLING ---
+      // --- 10. SOUNDS & PROMPTS AUTO-SAVE HANDLING ---
       function checkMuteSafeguard() {
         if ((state.tier === 3 || state.tier === 4) && state.endVolume === 0) {
           elements.muteSafeguardAlert.classList.remove('hidden');
@@ -1498,11 +1834,39 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
         playTone(state.endSound, state.endVolume);
       });
 
+      // Rest Prompts 2-Segment Pill Switcher & Textarea
+      function setPromptSource(source) {
+        state.promptSource = source;
+        elements.promptSourceButtons.forEach(btn => {
+          if (btn.dataset.source === source) {
+            btn.className = "prompt-source-btn flex-1 py-1.5 px-3 rounded-md text-xs font-medium transition-colors bg-zinc-800 text-zinc-100 shadow-sm border border-zinc-700/50 text-center";
+          } else {
+            btn.className = "prompt-source-btn flex-1 py-1.5 px-3 rounded-md text-xs font-medium transition-colors text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/50 text-center";
+          }
+        });
+
+        if (source === 'custom') {
+          elements.customPromptsContainer.classList.remove('hidden');
+        } else {
+          elements.customPromptsContainer.classList.add('hidden');
+        }
+      }
+
+      elements.promptSourceButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          setPromptSource(btn.dataset.source);
+        });
+      });
+
+      elements.customPromptsInput.addEventListener('input', (e) => {
+        state.customPrompts = e.target.value;
+      });
+
       elements.togglePreBreak.addEventListener('change', (e) => {
         state.preBreakHeadsUp = e.target.checked;
       });
 
-      // --- 11. ADVANCED TAB TOGGLES ---
+      // --- 11. ADVANCED / SYSTEM HARMONY TAB TOGGLES ---
       elements.btnAfkDec.addEventListener('click', () => {
         const val = Math.max(1, (parseInt(elements.inputAfkMins.value) || 3) - 1);
         elements.inputAfkMins.value = val;
@@ -1527,11 +1891,13 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
         state.startupLaunch = e.target.checked;
       });
 
-      // --- 12. GLOBAL FOOTER ACTIONS ---
+      // --- 12. PERSISTENT STICKY FOOTER ACTIONS (3-Button Stateful Pattern) ---
+      // Left: Preview Break UI
       elements.btnPreviewBreak.addEventListener('click', () => {
         triggerBreakSession(state.tier);
       });
 
+      // Center: Pause / Resume
       elements.btnPauseResume.addEventListener('click', () => {
         if (state.status === 'running') {
           state.status = 'paused';
@@ -1543,11 +1909,22 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
         }
       });
 
-      elements.btnStartSave.addEventListener('click', () => {
-        if (!readInputsToState()) return;
-        state.currentWorkRemaining = state.workDurationSec;
-        startWorkClock();
-        showToast("Session configuration saved and started!", "check", "default");
+      // Right: Stateful CTA (Start Session / Stop Session)
+      elements.btnStartStop.addEventListener('click', () => {
+        if (state.status === 'running' || state.status === 'paused' || state.status === 'afk') {
+          // Stop running session
+          if (state.workTimerId) clearInterval(state.workTimerId);
+          state.status = 'stopped';
+          state.currentWorkRemaining = state.workDurationSec;
+          updateStatusDisplay();
+          showToast("Focus session stopped. Ready to start.", "square", "amber");
+        } else {
+          // Start fresh session
+          if (!readInputsToState()) return;
+          state.currentWorkRemaining = state.workDurationSec;
+          startWorkClock();
+          showToast("Focus session started!", "timer", "default");
+        }
       });
 
       // --- 13. WINDOW CONTROLS & VISIBILITY ---
@@ -1578,7 +1955,7 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
       });
 
       elements.btnWinMaximize.addEventListener('click', () => {
-        showToast("Window locked at native 520 × 440 px utility geometry", "square");
+        showToast("Window locked at native 520px adaptive utility geometry", "square");
       });
 
       elements.btnWinClose.addEventListener('click', () => {
@@ -1647,7 +2024,7 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
         elements.trayContextMenu.classList.add('hidden');
         toggleHubWindow(false);
         clearInterval(state.workTimerId);
-        state.status = 'paused';
+        state.status = 'stopped';
         updateStatusDisplay();
         showToast("FocusUtility suspended. Click tray to restart.", "power", "red");
       });
@@ -1701,14 +2078,30 @@ Adheres strictly to the specification in full_spec.md & shadcn/ui Zinc theme.
       elements.btnTier2GotIt.addEventListener('click', dismissTier2Popup);
       elements.btnTier3Skip.addEventListener('click', skipTier3Break);
 
-      // --- 15. OS CLOCK TICKER ---
+      // --- 15. OS CLOCK TICKER (Windows 11 Live 2-Line Format) ---
       function updateOSClock() {
         const now = new Date();
-        const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        elements.osClock.textContent = timeStr;
+        const timeStr = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true });
+        const dateStr = now.toLocaleDateString([], { month: '2-digit', day: '2-digit', year: 'numeric' });
+        
+        if (elements.osClockTime) elements.osClockTime.textContent = timeStr;
+        if (elements.osClockDate) elements.osClockDate.textContent = dateStr;
+        if (elements.osClock) elements.osClock.textContent = timeStr;
       }
       setInterval(updateOSClock, 1000);
       updateOSClock();
+
+      // Windows 11 Start & Widget simulation feedback
+      if (elements.taskbarStartBtn) {
+        elements.taskbarStartBtn.addEventListener('click', () => {
+          showToast("Windows 11 Start Menu simulation", "layout-grid");
+        });
+      }
+      if (elements.taskbarWeatherWidget) {
+        elements.taskbarWeatherWidget.addEventListener('click', () => {
+          showToast("Windows 11 Widgets: 24°C Partly Cloudy", "cloud-sun");
+        });
+      }
 
       // --- 16. INITIAL BOOTSTRAP ---
       updateInputsFromState();
