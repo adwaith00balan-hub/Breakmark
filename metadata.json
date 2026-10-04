@@ -1,0 +1,6 @@
+{
+  "name": "FocusUtility",
+  "description": "Production-grade desktop ergonomic break reminder prototype adhering to shadcn/ui Zinc design system and specification.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
