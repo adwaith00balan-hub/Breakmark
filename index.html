@@ -1,17 +1,21 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FocusUtility - Ergonomic Break Companion</title>
-  <meta name="description" content="Production-grade desktop ergonomic break reminder prototype adhering to shadcn/ui Zinc design system and specification." />
+  <meta name="description"
+    content="Production-grade desktop ergonomic break reminder prototype adhering to shadcn/ui Zinc design system and specification." />
   <meta property="og:title" content="FocusUtility" />
   <meta property="og:description" content="Desktop Ergonomic Intervention Prototype" />
 
   <!-- Google Fonts: Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap"
+    rel="stylesheet">
 
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -50,135 +54,45 @@
   <script src="https://unpkg.com/lucide@latest"></script>
 
 
-  <style>
-    /* Custom Scrollbar for tab contents */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #18181b;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #3f3f46;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #52525b;
-    }
 
-    /* Windows 11 Dark Bloom Wallpaper Aesthetic */
-    .win11-bloom-desktop {
-      background-color: #0b0f19;
-      background-image: 
-        radial-gradient(ellipse 65% 55% at 50% 55%, rgba(29, 78, 216, 0.22) 0%, rgba(30, 27, 75, 0.3) 45%, transparent 75%),
-        radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.12) 0%, transparent 60%),
-        radial-gradient(circle at 85% 15%, rgba(99, 102, 241, 0.15) 0%, transparent 45%),
-        radial-gradient(circle at 15% 85%, rgba(14, 165, 233, 0.12) 0%, transparent 45%);
-      background-attachment: fixed;
-    }
-
-    /* Ambient Tier Edge Breathing Animation (1-second subtle peripheral pulse) */
-    @keyframes edgePulse {
-      0%, 100% {
-        box-shadow: inset 0 0 0px 0px rgba(56, 189, 248, 0);
-      }
-      50% {
-        box-shadow: inset 0 0 54px 14px rgba(56, 189, 248, 0.5);
-      }
-    }
-    .ambient-screen-pulse {
-      animation: edgePulse 1.0s ease-in-out forwards;
-    }
-
-    /* Intervention Tier Hover Tooltip with 350ms Intentional Delay */
-    .tier-tooltip {
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 150ms ease;
-      transition-delay: 0ms;
-    }
-    .tier-btn:hover .tier-tooltip,
-    .group:hover .tier-tooltip {
-      opacity: 1;
-      transition-delay: 350ms;
-    }
-
-    /* Cheating pulse on Timed Break progress bar */
-    @keyframes amberWarningPulse {
-      0%, 100% {
-        background-color: rgb(244 244 245);
-      }
-      50% {
-        background-color: rgb(245 158 11);
-      }
-    }
-    .progress-cheating-pulse {
-      animation: amberWarningPulse 0.6s ease-in-out 3;
-    }
-
-    /* Custom range slider styling */
-    input[type=range] {
-      -webkit-appearance: none;
-      background: #27272a;
-      border-radius: 9999px;
-      height: 5px;
-    }
-    input[type=range]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: #f4f4f5;
-      cursor: pointer;
-      border: 1px solid #71717a;
-      transition: transform 0.1s ease;
-    }
-    input[type=range]::-webkit-slider-thumb:hover {
-      transform: scale(1.15);
-      background: #ffffff;
-    }
-
-    /* Number inputs without spinners */
-    input[type=number]::-webkit-inner-spin-button,
-    input[type=number]::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-    input[type=number] {
-      -moz-appearance: textfield;
-    }
-  </style>
 </head>
-<body class="bg-zinc-950 text-zinc-100 font-sans antialiased overflow-hidden select-none h-screen w-screen flex flex-col justify-between">
+
+<body
+  class="bg-zinc-950 text-zinc-100 font-sans antialiased overflow-hidden select-none h-screen w-screen flex flex-col justify-between">
 
   <!-- Ambient Edge Breathing Indicator Overlay -->
-  <div id="ambientEdgeOverlay" class="fixed inset-0 pointer-events-none z-50 transition-opacity duration-300 opacity-0"></div>
+  <div id="ambientEdgeOverlay" class="fixed inset-0 pointer-events-none z-50 transition-opacity duration-300 opacity-0">
+  </div>
 
   <!-- MAIN DESKTOP ENVIRONMENT CANVAS (Windows 11 Dark Bloom Wallpaper) -->
-  <div id="desktopCanvas" class="win11-bloom-desktop relative flex-1 flex flex-col items-center justify-center p-4 overflow-hidden select-none">
+  <div id="desktopCanvas"
+    class="win11-bloom-desktop relative flex-1 flex flex-col items-center justify-center p-4 overflow-hidden select-none">
 
     <!-- DEV / SIMULATION TOOLBAR (Windows 11 Floating Acrylic Capsule) -->
-    <header class="fixed top-3.5 z-40 flex items-center gap-1.5 bg-[#1c1c1f]/85 border border-white/[0.08] backdrop-blur-xl px-3 py-1.5 rounded-full shadow-2xl text-xs text-zinc-300">
+    <header
+      class="fixed top-3.5 z-40 flex items-center gap-1.5 bg-[#1c1c1f]/85 border border-white/[0.08] backdrop-blur-xl px-3 py-1.5 rounded-full shadow-2xl text-xs text-zinc-300">
       <div class="flex items-center gap-1.5 pr-2 border-r border-zinc-800 text-zinc-400 font-medium">
         <i data-lucide="flask-conical" class="w-3.5 h-3.5 text-blue-400"></i>
         <span class="tracking-wide text-[11px] uppercase">Simulation Rig</span>
       </div>
-      <button id="btnDevJump" title="Jump to 2 seconds before break trigger" class="px-2.5 py-1 rounded-md hover:bg-white/10 text-zinc-200 hover:text-white transition-colors flex items-center gap-1 active:scale-[0.98]">
+      <button id="btnDevJump" title="Jump to 2 seconds before break trigger"
+        class="px-2.5 py-1 rounded-md hover:bg-white/10 text-zinc-200 hover:text-white transition-colors flex items-center gap-1 active:scale-[0.98]">
         <i data-lucide="fast-forward" class="w-3 h-3 text-amber-400"></i>
         <span>Jump to 00:02</span>
       </button>
-      <button id="btnDevAfk" title="Simulate standing up and walking away from desk for 3 minutes" class="px-2.5 py-1 rounded-md hover:bg-white/10 text-zinc-200 hover:text-white transition-colors flex items-center gap-1 active:scale-[0.98]">
+      <button id="btnDevAfk" title="Simulate standing up and walking away from desk for 3 minutes"
+        class="px-2.5 py-1 rounded-md hover:bg-white/10 text-zinc-200 hover:text-white transition-colors flex items-center gap-1 active:scale-[0.98]">
         <i data-lucide="coffee" class="w-3 h-3 text-cyan-400"></i>
         <span id="btnDevAfkText">Simulate 3m AFK</span>
       </button>
-      <button id="btnDevReset" title="Reset work countdown to configured duration" class="px-2.5 py-1 rounded-md hover:bg-white/10 text-zinc-200 hover:text-white transition-colors flex items-center gap-1 active:scale-[0.98]">
+      <button id="btnDevReset" title="Reset work countdown to configured duration"
+        class="px-2.5 py-1 rounded-md hover:bg-white/10 text-zinc-200 hover:text-white transition-colors flex items-center gap-1 active:scale-[0.98]">
         <i data-lucide="rotate-ccw" class="w-3 h-3 text-zinc-400"></i>
         <span>Reset Timer</span>
       </button>
       <div class="h-3 w-[1px] bg-zinc-800 mx-1"></div>
-      <button id="btnDevToggleHub" title="Toggle Main Control Hub window" class="px-2 py-1 rounded-md hover:bg-white/10 text-zinc-400 hover:text-zinc-200 transition-colors flex items-center gap-1">
+      <button id="btnDevToggleHub" title="Toggle Main Control Hub window"
+        class="px-2 py-1 rounded-md hover:bg-white/10 text-zinc-400 hover:text-zinc-200 transition-colors flex items-center gap-1">
         <i data-lucide="app-window" class="w-3 h-3"></i>
         <span>Toggle Hub</span>
       </button>
@@ -187,88 +101,117 @@
     <!-- WINDOWS 11 DARK BLOOM AMBIENT WALLPAPER GRAPHIC MESH -->
     <div class="absolute inset-0 pointer-events-none overflow-hidden select-none">
       <!-- Ambient Radial Backlight Glow -->
-      <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-gradient-to-tr from-blue-700/25 via-indigo-600/20 to-sky-500/15 rounded-full blur-[110px] opacity-75"></div>
-      
+      <div
+        class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-gradient-to-tr from-blue-700/25 via-indigo-600/20 to-sky-500/15 rounded-full blur-[110px] opacity-75">
+      </div>
+
       <!-- Windows 11 Abstract Organic Bloom Petals Layer -->
-      <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[720px] h-[720px] opacity-65 pointer-events-none flex items-center justify-center">
+      <div
+        class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[720px] h-[720px] opacity-65 pointer-events-none flex items-center justify-center">
         <svg viewBox="0 0 800 800" class="w-full h-full filter blur-[32px] transform rotate-12 scale-110">
           <defs>
             <linearGradient id="bloomPetal1" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#1e40af" stop-opacity="0.85"/>
-              <stop offset="45%" stop-color="#2563eb" stop-opacity="0.65"/>
-              <stop offset="100%" stop-color="#0284c7" stop-opacity="0.25"/>
+              <stop offset="0%" stop-color="#1e40af" stop-opacity="0.85" />
+              <stop offset="45%" stop-color="#2563eb" stop-opacity="0.65" />
+              <stop offset="100%" stop-color="#0284c7" stop-opacity="0.25" />
             </linearGradient>
             <linearGradient id="bloomPetal2" x1="100%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#3730a3" stop-opacity="0.8"/>
-              <stop offset="55%" stop-color="#6366f1" stop-opacity="0.55"/>
-              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.15"/>
+              <stop offset="0%" stop-color="#3730a3" stop-opacity="0.8" />
+              <stop offset="55%" stop-color="#6366f1" stop-opacity="0.55" />
+              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.15" />
             </linearGradient>
             <linearGradient id="bloomPetal3" x1="40%" y1="0%" x2="60%" y2="100%">
-              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.75"/>
-              <stop offset="60%" stop-color="#1d4ed8" stop-opacity="0.5"/>
-              <stop offset="100%" stop-color="#0f172a" stop-opacity="0.2"/>
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.75" />
+              <stop offset="60%" stop-color="#1d4ed8" stop-opacity="0.5" />
+              <stop offset="100%" stop-color="#0f172a" stop-opacity="0.2" />
             </linearGradient>
           </defs>
-          <path d="M400,160 C500,100 640,160 600,320 C560,480 440,560 390,640 C340,720 220,700 200,560 C180,420 260,340 310,260 C360,180 300,220 400,160 Z" fill="url(#bloomPetal1)"/>
-          <path d="M430,200 C560,140 680,240 630,400 C580,560 470,620 360,630 C250,640 230,480 290,370 C350,260 290,260 430,200 Z" fill="url(#bloomPetal2)"/>
-          <path d="M370,240 C460,190 580,270 530,410 C480,550 370,540 310,470 C250,400 280,300 370,240 Z" fill="url(#bloomPetal3)"/>
+          <path
+            d="M400,160 C500,100 640,160 600,320 C560,480 440,560 390,640 C340,720 220,700 200,560 C180,420 260,340 310,260 C360,180 300,220 400,160 Z"
+            fill="url(#bloomPetal1)" />
+          <path
+            d="M430,200 C560,140 680,240 630,400 C580,560 470,620 360,630 C250,640 230,480 290,370 C350,260 290,260 430,200 Z"
+            fill="url(#bloomPetal2)" />
+          <path d="M370,240 C460,190 580,270 530,410 C480,550 370,540 310,470 C250,400 280,300 370,240 Z"
+            fill="url(#bloomPetal3)" />
         </svg>
       </div>
 
       <!-- Vignette Falloff -->
-      <div class="absolute inset-0 bg-radial from-transparent via-[#0b0f19]/30 to-[#070a12]/85 pointer-events-none"></div>
+      <div class="absolute inset-0 bg-radial from-transparent via-[#0b0f19]/30 to-[#070a12]/85 pointer-events-none">
+      </div>
     </div>
 
-    <!-- MAIN CONTROL HUB SPECIFICATION (Adaptive Window - Windows 11 Acrylic & Drop Shadow) -->
-    <main id="mainControlHub" class="relative z-30 w-[520px] h-[530px] min-h-[530px] bg-zinc-950/95 backdrop-blur-2xl border border-white/10 ring-1 ring-white/5 rounded-xl shadow-2xl shadow-black/80 flex flex-col justify-between overflow-hidden transition-[height,min-height,transform,opacity] duration-200 ease-out">
-      
-      <!-- 2.1 Window Header Bar -->
-      <div class="h-10 border-b border-zinc-800/80 bg-zinc-900/80 px-3.5 flex items-center justify-between shrink-0 cursor-default select-none">
+    <!-- MAIN CONTROL HUB SPECIFICATION (Adaptive Window - BreakMark Redesign) -->
+    <main id="mainControlHub"
+      class="relative z-30 w-[520px] h-[669px] min-h-[580px] bg-[#0d0d0d] backdrop-blur-2xl border border-white/[0.08] ring-1 ring-white/5 rounded-2xl shadow-2xl shadow-black/80 flex flex-col justify-between overflow-hidden transition-[height,min-height,transform,opacity] duration-200 ease-out">
+
+      <!-- 2.1 Window Header Bar (Official BreakMark Title bar Logo Asset) -->
+      <div
+        class="h-10 bg-transparent px-6 flex items-center justify-between shrink-0 cursor-default select-none">
         <!-- Brand & App Identity -->
         <div class="flex items-center gap-2">
-          <div class="w-5 h-5 rounded bg-zinc-800 border border-zinc-700/80 flex items-center justify-center text-zinc-100">
-            <i data-lucide="timer" class="w-3.5 h-3.5"></i>
-          </div>
-          <span class="font-semibold text-xs text-zinc-100 tracking-tight">FocusUtility</span>
+          <!-- Official BreakMark Title bar Vector Asset -->
+          <svg width="145" height="20" viewBox="0 0 145 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18.333 0C19.2535 0 20 0.746517 20 1.66699V5.6543C20 6.27631 19.6535 6.84705 19.1016 7.13379L13.583 10L19.1016 12.8662C19.6535 13.153 20 13.7237 20 14.3457V18.333C20 19.2535 19.2535 20 18.333 20H0V0H18.333ZM10.333 3.33301C10.1491 3.33318 10 3.48301 10 3.66699V16.333C10 16.517 10.1491 16.6668 10.333 16.667H11.333C11.5171 16.667 11.667 16.5171 11.667 16.333V3.66699C11.667 3.4829 11.5171 3.33301 11.333 3.33301H10.333Z" fill="url(#hdr_logo_gold)"/>
+            <path d="M28.4069 17V15.1476H30.2207V5.34518H28.4069V3.49275H35.257C36.0675 3.49275 36.775 3.63426 37.3796 3.91727C37.9842 4.18741 38.4537 4.57977 38.7882 5.09433C39.1355 5.59603 39.3092 6.1942 39.3092 6.88886V7.08182C39.3092 7.6993 39.1934 8.20743 38.9619 8.60621C38.7303 9.005 38.4473 9.31373 38.1128 9.53242C37.7912 9.75111 37.4825 9.90548 37.1866 9.99553V10.3043C37.4825 10.3814 37.7977 10.5358 38.1321 10.7674C38.4795 10.9861 38.7689 11.2948 39.0005 11.6936C39.2449 12.0924 39.3671 12.6134 39.3671 13.2566V13.4495C39.3671 14.1956 39.1934 14.8324 38.8461 15.3598C38.4988 15.8873 38.0164 16.2925 37.3989 16.5755C36.7943 16.8585 36.0932 17 35.2956 17H28.4069ZM32.324 15.109H35.0448C35.7394 15.109 36.2861 14.9418 36.6849 14.6073C37.0837 14.2728 37.2831 13.8097 37.2831 13.218V13.0443C37.2831 12.4526 37.0837 11.9895 36.6849 11.655C36.299 11.3205 35.7523 11.1533 35.0448 11.1533H32.324V15.109ZM32.324 9.24298H35.0448C35.7008 9.24298 36.2283 9.08218 36.627 8.76058C37.0258 8.42612 37.2252 7.97587 37.2252 7.40986V7.21689C37.2252 6.65088 37.0258 6.20707 36.627 5.88547C36.2411 5.551 35.7137 5.38377 35.0448 5.38377H32.324V9.24298ZM42.0895 17V3.49275H47.7625C48.5987 3.49275 49.3319 3.64069 49.9623 3.93656C50.6055 4.21957 51.1007 4.63122 51.4481 5.17151C51.8083 5.7118 51.9884 6.355 51.9884 7.10112V7.31337C51.9884 8.1624 51.7825 8.8442 51.3709 9.35876C50.9721 9.86046 50.4833 10.2142 49.9044 10.42V10.7288C50.3932 10.7545 50.7856 10.9217 51.0814 11.2305C51.3773 11.5263 51.5253 11.9573 51.5253 12.5233V17H49.422V12.8128C49.422 12.4654 49.3319 12.1888 49.1518 11.983C48.9717 11.7772 48.6823 11.6743 48.2835 11.6743H44.1735V17H42.0895ZM44.1735 9.78327H47.531C48.2771 9.78327 48.856 9.59674 49.2676 9.22369C49.6793 8.83776 49.8851 8.31677 49.8851 7.6607V7.50634C49.8851 6.85027 49.6793 6.33571 49.2676 5.96265C48.8688 5.57673 48.29 5.38377 47.531 5.38377H44.1735V9.78327ZM54.6674 17V3.49275H63.1769V5.38377H56.7513V9.26228H62.6366V11.1533H56.7513V15.109H63.2734V17H54.6674ZM64.8285 17L68.6878 3.49275H72.354L76.1939 17H74.0521L73.1644 13.8161H67.8773L66.9897 17H64.8285ZM68.3983 11.8865H72.6434L70.6752 4.78559H70.3665L68.3983 11.8865ZM78.4098 17V3.49275H80.4938V9.10791H80.8025L85.8388 3.49275H88.5595L82.462 10.1499L88.7718 17H85.9739L80.8025 11.2691H80.4938V17H78.4098ZM90.7239 17V3.49275H94.641L97.5933 15.6107H97.902L100.854 3.49275H104.771V17H102.745V4.95926H102.437L99.5036 17H95.9917L93.0587 4.95926H92.7499V17H90.7239ZM106.972 17L110.831 3.49275H114.497L118.337 17H116.195L115.307 13.8161H110.02L109.133 17H106.972ZM110.541 11.8865H114.786L112.818 4.78559H112.51L110.541 11.8865ZM120.553 17V3.49275H126.226C127.062 3.49275 127.795 3.64069 128.426 3.93656C129.069 4.21957 129.564 4.63122 129.911 5.17151C130.272 5.7118 130.452 6.355 130.452 7.10112V7.31337C130.452 8.1624 130.246 8.8442 129.834 9.35876C129.435 9.86046 128.947 10.2142 128.368 10.42V10.7288C128.857 10.7545 129.249 10.9217 129.545 11.2305C129.841 11.5263 129.989 11.9573 129.989 12.5233V17H127.885V12.8128C127.885 12.4654 127.795 12.1888 127.615 11.983C127.435 11.7772 127.146 11.6743 126.747 11.6743H122.637V17H120.553ZM122.637 9.78327H125.994C126.74 9.78327 127.319 9.59674 127.731 9.22369C128.143 8.83776 128.348 8.31677 128.348 7.6607V7.50634C128.348 6.85027 128.143 6.33571 127.731 5.96265C127.332 5.57673 126.753 5.38377 125.994 5.38377H122.637V9.78327ZM133.131 17V3.49275H135.215V9.10791H135.523L140.56 3.49275H143.28L137.183 10.1499L143.493 17H140.695L135.523 11.2691H135.215V17H133.131Z" fill="url(#hdr_brand_text)"/>
+            <defs>
+              <linearGradient id="hdr_logo_gold" x1="10" y1="0" x2="10" y2="20" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FFCF4B"/>
+                <stop offset="1" stop-color="#FF7B00"/>
+              </linearGradient>
+              <linearGradient id="hdr_brand_text" x1="86" y1="3" x2="86" y2="38" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#F7F7F7"/>
+                <stop offset="1" stop-color="#919191"/>
+              </linearGradient>
+            </defs>
+          </svg>
         </div>
 
         <!-- Window Controls: Minimize, Maximize, Close -->
         <div class="flex items-center gap-1">
-          <button id="btnWinMinimize" title="Minimize to Tray" class="w-6 h-6 rounded flex items-center justify-center text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 transition-colors">
-            <i data-lucide="minus" class="w-3 h-3"></i>
+          <button id="btnWinMinimize" title="Minimize to Tray"
+            class="w-6 h-6 rounded flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition-colors">
+            <i data-lucide="minus" class="w-3.5 h-3.5"></i>
           </button>
-          <button id="btnWinMaximize" title="Native Adaptive Dimensions (520px)" class="w-6 h-6 rounded flex items-center justify-center text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 transition-colors">
+          <button id="btnWinMaximize" title="Native Adaptive Dimensions (520px)"
+            class="w-6 h-6 rounded flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition-colors">
             <i data-lucide="square" class="w-2.5 h-2.5"></i>
           </button>
-          <button id="btnWinClose" title="Close to Tray" class="w-6 h-6 rounded flex items-center justify-center text-zinc-400 hover:text-zinc-100 hover:bg-red-950/50 hover:text-red-400 transition-colors">
-            <i data-lucide="x" class="w-3 h-3"></i>
+          <button id="btnWinClose" title="Close to Tray"
+            class="w-6 h-6 rounded flex items-center justify-center text-white/80 hover:text-white hover:bg-red-950/50 hover:text-red-400 transition-colors">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
           </button>
         </div>
       </div>
 
-      <!-- 2.2 Segmented Tab Switcher (shadcn style) -->
-      <nav class="p-1.5 bg-zinc-900 border-b border-zinc-800 grid grid-cols-3 gap-1 shrink-0" aria-label="Tabs">
-        <button id="tabBtnTimer" data-tab="tabTimer" class="tab-btn px-3 py-1.5 text-xs font-medium rounded-md transition-all flex items-center justify-center gap-1.5 bg-zinc-800 text-zinc-100 shadow-sm">
-          <i data-lucide="clock" class="w-3.5 h-3.5 text-zinc-400"></i>
+      <!-- 2.2 Segmented Tab Switcher (Underline-style, BreakMark Redesign) -->
+      <nav class="h-[50px] bg-transparent px-6 grid grid-cols-3 gap-0 shrink-0 border-b border-white/[0.06]" aria-label="Tabs">
+        <button id="tabBtnTimer" data-tab="tabTimer"
+          class="tab-btn bm-tab-active flex items-center justify-center gap-2 text-[14px] transition-all" style="font-family: Roboto, sans-serif; letter-spacing: -0.28px; color: #e5e5e5;">
+          <i data-lucide="clock" class="w-[18px] h-[18px]" style="color: #e5e5e5;"></i>
           <span>Timer</span>
         </button>
-        <button id="tabBtnSounds" data-tab="tabSounds" class="tab-btn px-3 py-1.5 text-xs font-medium rounded-md transition-all flex items-center justify-center gap-1.5 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-850">
-          <i data-lucide="volume-2" class="w-3.5 h-3.5 text-zinc-400"></i>
+        <button id="tabBtnSounds" data-tab="tabSounds"
+          class="tab-btn flex items-center justify-center gap-2 text-[14px] transition-all hover:text-[#b0b0b0]" style="font-family: Roboto, sans-serif; letter-spacing: -0.28px; color: #808080;">
+          <i data-lucide="volume-2" class="w-[18px] h-[18px]" style="color: #808080;"></i>
           <span>Sounds & Alerts</span>
         </button>
-        <button id="tabBtnAdvanced" data-tab="tabAdvanced" class="tab-btn px-3 py-1.5 text-xs font-medium rounded-md transition-all flex items-center justify-center gap-1.5 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-850">
-          <i data-lucide="sliders" class="w-3.5 h-3.5 text-zinc-400"></i>
+        <button id="tabBtnAdvanced" data-tab="tabAdvanced"
+          class="tab-btn flex items-center justify-center gap-2 text-[14px] transition-all hover:text-[#b0b0b0]" style="font-family: Roboto, sans-serif; letter-spacing: -0.28px; color: #808080;">
+          <i data-lucide="sliders-horizontal" class="w-[18px] h-[18px]" style="color: #808080;"></i>
           <span>Advanced</span>
         </button>
       </nav>
 
       <!-- TAB CONTENTS (Scrollable interior with flex layout) -->
       <div class="flex-1 overflow-y-auto px-5 py-4">
-        
+
         <!-- ==================== TAB 1: TIMER SETUP ==================== -->
         <div id="tabTimer" class="tab-panel flex flex-col space-y-3.5 pb-3">
           <!-- Surface 2: Hero Live Countdown Readout -->
-          <div id="heroCountdownCard" class="py-3 px-4 bg-zinc-900/60 border border-zinc-800 rounded-lg text-center flex flex-col items-center justify-center space-y-0.5 select-none transition-colors">
+          <div id="heroCountdownCard"
+            class="py-3 px-4 bg-zinc-900/60 border border-zinc-800 rounded-lg text-center flex flex-col items-center justify-center space-y-0.5 select-none transition-colors">
             <div id="heroCountdown" class="font-mono text-3xl font-bold tracking-tight text-zinc-100 tabular-nums">
               30 : 00
             </div>
@@ -283,44 +226,56 @@
               <label class="text-zinc-500 font-medium text-xs tracking-wider uppercase">Intervention Tier</label>
             </div>
             <div class="grid grid-cols-4 gap-1 p-1 bg-zinc-900 border border-zinc-800 rounded-lg">
-              
+
               <!-- Tier 1: Ambient -->
-              <button data-tier="1" class="tier-btn relative group py-1.5 px-2 rounded-md text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200 text-center">
+              <button data-tier="1"
+                class="tier-btn relative group py-1.5 px-2 rounded-md text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200 text-center">
                 <span>Ambient</span>
                 <!-- Floating Info Card (Hover Tooltip with 350ms delay) -->
-                <div class="tier-tooltip absolute bottom-full mb-2 left-0 w-56 p-2.5 bg-zinc-900/95 border border-zinc-700/60 shadow-xl backdrop-blur-md rounded-lg text-xs font-normal text-zinc-300 text-left z-50">
+                <div
+                  class="tier-tooltip absolute bottom-full mb-2 left-0 w-56 p-2.5 bg-zinc-900/95 border border-zinc-700/60 shadow-xl backdrop-blur-md rounded-lg text-xs font-normal text-zinc-300 text-left z-50">
                   <div class="font-semibold text-zinc-100 text-xs mb-0.5">Ambient</div>
-                  <div class="leading-relaxed text-[11px] text-zinc-300">Zero popups. Peripheral screen-edge glow and soft chime. Keeps flow state intact.</div>
+                  <div class="leading-relaxed text-[11px] text-zinc-300">Zero popups. Peripheral screen-edge glow and
+                    soft chime. Keeps flow state intact.</div>
                 </div>
               </button>
 
               <!-- Tier 2: Popup -->
-              <button data-tier="2" class="tier-btn relative group py-1.5 px-2 rounded-md text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200 text-center">
+              <button data-tier="2"
+                class="tier-btn relative group py-1.5 px-2 rounded-md text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200 text-center">
                 <span>Popup</span>
                 <!-- Floating Info Card (Hover Tooltip with 350ms delay) -->
-                <div class="tier-tooltip absolute bottom-full mb-2 left-1/2 -translate-x-1/2 w-56 p-2.5 bg-zinc-900/95 border border-zinc-700/60 shadow-xl backdrop-blur-md rounded-lg text-xs font-normal text-zinc-300 text-left z-50">
+                <div
+                  class="tier-tooltip absolute bottom-full mb-2 left-1/2 -translate-x-1/2 w-56 p-2.5 bg-zinc-900/95 border border-zinc-700/60 shadow-xl backdrop-blur-md rounded-lg text-xs font-normal text-zinc-300 text-left z-50">
                   <div class="font-semibold text-zinc-100 text-xs mb-0.5">Popup</div>
-                  <div class="leading-relaxed text-[11px] text-zinc-300">Centered card requiring manual acknowledgment. 300ms anti-twitch guard active.</div>
+                  <div class="leading-relaxed text-[11px] text-zinc-300">Centered card requiring manual acknowledgment.
+                    300ms anti-twitch guard active.</div>
                 </div>
               </button>
 
               <!-- Tier 3: Timed -->
-              <button data-tier="3" class="tier-btn relative group py-1.5 px-2 rounded-md text-xs font-medium transition-all bg-zinc-800 text-zinc-100 shadow-sm text-center">
+              <button data-tier="3"
+                class="tier-btn relative group py-1.5 px-2 rounded-md text-xs font-medium transition-all bg-zinc-800 text-zinc-100 shadow-sm text-center">
                 <span>Timed</span>
                 <!-- Floating Info Card (Hover Tooltip with 350ms delay) -->
-                <div class="tier-tooltip absolute bottom-full mb-2 left-1/2 -translate-x-1/2 w-56 p-2.5 bg-zinc-900/95 border border-zinc-700/60 shadow-xl backdrop-blur-md rounded-lg text-xs font-normal text-zinc-300 text-left z-50">
+                <div
+                  class="tier-tooltip absolute bottom-full mb-2 left-1/2 -translate-x-1/2 w-56 p-2.5 bg-zinc-900/95 border border-zinc-700/60 shadow-xl backdrop-blur-md rounded-lg text-xs font-normal text-zinc-300 text-left z-50">
                   <div class="font-semibold text-zinc-100 text-xs mb-0.5">Timed</div>
-                  <div class="leading-relaxed text-[11px] text-zinc-300">Centered countdown card with progress bar. Auto-closes when break finishes.</div>
+                  <div class="leading-relaxed text-[11px] text-zinc-300">Centered countdown card with progress bar.
+                    Auto-closes when break finishes.</div>
                 </div>
               </button>
 
               <!-- Tier 4: Strict -->
-              <button data-tier="4" class="tier-btn relative group py-1.5 px-2 rounded-md text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200 text-center">
+              <button data-tier="4"
+                class="tier-btn relative group py-1.5 px-2 rounded-md text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200 text-center">
                 <span>Strict</span>
                 <!-- Floating Info Card (Hover Tooltip with 350ms delay) -->
-                <div class="tier-tooltip absolute bottom-full mb-2 right-0 w-56 p-2.5 bg-zinc-900/95 border border-zinc-700/60 shadow-xl backdrop-blur-md rounded-lg text-xs font-normal text-zinc-300 text-left z-50">
+                <div
+                  class="tier-tooltip absolute bottom-full mb-2 right-0 w-56 p-2.5 bg-zinc-900/95 border border-zinc-700/60 shadow-xl backdrop-blur-md rounded-lg text-xs font-normal text-zinc-300 text-left z-50">
                   <div class="font-semibold text-zinc-100 text-xs mb-0.5">Strict</div>
-                  <div class="leading-relaxed text-[11px] text-zinc-300">Dims all displays 80% with click blocking. Hold Esc for 5s for emergency bypass.</div>
+                  <div class="leading-relaxed text-[11px] text-zinc-300">Dims all displays 80% with click blocking. Hold
+                    Esc for 5s for emergency bypass.</div>
                 </div>
               </button>
 
@@ -332,52 +287,75 @@
             <div class="flex items-center justify-between">
               <label class="text-zinc-500 font-medium text-xs tracking-wider uppercase">Work Duration</label>
               <div class="flex items-center gap-1">
-                <button type="button" class="preset-work px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors text-zinc-400 hover:text-zinc-200 bg-zinc-800 border border-zinc-700/60" data-h="0" data-m="20">20m</button>
-                <button type="button" class="preset-work preset-work-active px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors text-zinc-100 bg-zinc-750 border border-zinc-600 font-semibold" data-h="0" data-m="30">30m</button>
-                <button type="button" class="preset-work px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors text-zinc-400 hover:text-zinc-200 bg-zinc-800 border border-zinc-700/60" data-h="0" data-m="45">45m</button>
-                <button type="button" class="preset-work px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors text-zinc-400 hover:text-zinc-200 bg-zinc-800 border border-zinc-700/60" data-h="1" data-m="0">60m</button>
+                <button type="button"
+                  class="preset-work px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors text-zinc-400 hover:text-zinc-200 bg-zinc-800 border border-zinc-700/60"
+                  data-h="0" data-m="20">20m</button>
+                <button type="button"
+                  class="preset-work preset-work-active px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors text-zinc-100 bg-zinc-750 border border-zinc-600 font-semibold"
+                  data-h="0" data-m="30">30m</button>
+                <button type="button"
+                  class="preset-work px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors text-zinc-400 hover:text-zinc-200 bg-zinc-800 border border-zinc-700/60"
+                  data-h="0" data-m="45">45m</button>
+                <button type="button"
+                  class="preset-work px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors text-zinc-400 hover:text-zinc-200 bg-zinc-800 border border-zinc-700/60"
+                  data-h="1" data-m="0">60m</button>
               </div>
             </div>
 
-            <div id="workInputContainer" class="flex items-center gap-2 p-2 bg-zinc-950 border border-zinc-800 rounded-md transition-colors">
+            <div id="workInputContainer"
+              class="flex items-center gap-2 p-2 bg-zinc-950 border border-zinc-800 rounded-md transition-colors">
               <div class="flex items-center gap-1.5 flex-1">
-                <input id="inputWorkH" type="number" min="0" max="12" value="0" class="w-12 bg-zinc-900 border border-zinc-800 text-zinc-100 rounded px-2 py-1 text-center font-mono tabular-nums text-sm focus:outline-none focus:border-zinc-500" />
+                <input id="inputWorkH" type="number" min="0" max="12" value="0"
+                  class="w-12 bg-zinc-900 border border-zinc-800 text-zinc-100 rounded px-2 py-1 text-center font-mono tabular-nums text-sm focus:outline-none focus:border-zinc-500" />
                 <span class="text-xs text-zinc-400 font-medium">hrs</span>
               </div>
               <span class="text-zinc-600 font-mono font-bold">:</span>
               <div class="flex items-center gap-1.5 flex-1">
-                <input id="inputWorkM" type="number" min="0" max="59" value="30" class="w-12 bg-zinc-900 border border-zinc-800 text-zinc-100 rounded px-2 py-1 text-center font-mono tabular-nums text-sm focus:outline-none focus:border-zinc-500" />
+                <input id="inputWorkM" type="number" min="0" max="59" value="30"
+                  class="w-12 bg-zinc-900 border border-zinc-800 text-zinc-100 rounded px-2 py-1 text-center font-mono tabular-nums text-sm focus:outline-none focus:border-zinc-500" />
                 <span class="text-xs text-zinc-400 font-medium">mins</span>
               </div>
             </div>
 
             <!-- Inline Validation Guard (< 5m) -->
-            <div id="workValidationAlert" class="hidden flex items-center gap-1.5 text-xs text-amber-300 bg-amber-950/30 border border-amber-800/50 px-2.5 py-1.5 rounded-md">
+            <div id="workValidationAlert"
+              class="hidden flex items-center gap-1.5 text-xs text-amber-300 bg-amber-950/30 border border-amber-800/50 px-2.5 py-1.5 rounded-md">
               <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0 text-amber-400"></i>
               <span>Minimum session is 5m</span>
             </div>
           </div>
 
           <!-- Break Length Input [MM : SS] (Dynamic Visibility: Hidden for Ambient & Popup) -->
-          <div id="breakLengthContainer" class="p-3 bg-zinc-900/60 border border-zinc-800 rounded-lg space-y-2 transition-all duration-200 opacity-100 translate-y-0">
+          <div id="breakLengthContainer"
+            class="p-3 bg-zinc-900/60 border border-zinc-800 rounded-lg space-y-2 transition-all duration-200 opacity-100 translate-y-0">
             <div class="flex items-center justify-between">
               <label class="text-zinc-500 font-medium text-xs tracking-wider uppercase">Break Duration</label>
               <div class="flex items-center gap-1">
-                <button type="button" class="preset-break px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors text-zinc-400 hover:text-zinc-200 bg-zinc-800 border border-zinc-700/60" data-m="0" data-s="20">20s</button>
-                <button type="button" class="preset-break px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors text-zinc-400 hover:text-zinc-200 bg-zinc-800 border border-zinc-700/60" data-m="3" data-s="0">03m</button>
-                <button type="button" class="preset-break preset-break-active px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors text-zinc-100 bg-zinc-750 border border-zinc-600 font-semibold" data-m="5" data-s="0">05m</button>
-                <button type="button" class="preset-break px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors text-zinc-400 hover:text-zinc-200 bg-zinc-800 border border-zinc-700/60" data-m="10" data-s="0">10m</button>
+                <button type="button"
+                  class="preset-break px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors text-zinc-400 hover:text-zinc-200 bg-zinc-800 border border-zinc-700/60"
+                  data-m="0" data-s="20">20s</button>
+                <button type="button"
+                  class="preset-break px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors text-zinc-400 hover:text-zinc-200 bg-zinc-800 border border-zinc-700/60"
+                  data-m="3" data-s="0">03m</button>
+                <button type="button"
+                  class="preset-break preset-break-active px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors text-zinc-100 bg-zinc-750 border border-zinc-600 font-semibold"
+                  data-m="5" data-s="0">05m</button>
+                <button type="button"
+                  class="preset-break px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors text-zinc-400 hover:text-zinc-200 bg-zinc-800 border border-zinc-700/60"
+                  data-m="10" data-s="0">10m</button>
               </div>
             </div>
 
             <div class="flex items-center gap-2 p-2 bg-zinc-950 border border-zinc-800 rounded-md">
               <div class="flex items-center gap-1.5 flex-1">
-                <input id="inputBreakM" type="number" min="0" max="60" value="5" class="w-12 bg-zinc-900 border border-zinc-800 text-zinc-100 rounded px-2 py-1 text-center font-mono tabular-nums text-sm focus:outline-none focus:border-zinc-500" />
+                <input id="inputBreakM" type="number" min="0" max="60" value="5"
+                  class="w-12 bg-zinc-900 border border-zinc-800 text-zinc-100 rounded px-2 py-1 text-center font-mono tabular-nums text-sm focus:outline-none focus:border-zinc-500" />
                 <span class="text-xs text-zinc-400 font-medium">mins</span>
               </div>
               <span class="text-zinc-600 font-mono font-bold">:</span>
               <div class="flex items-center gap-1.5 flex-1">
-                <input id="inputBreakS" type="number" min="0" max="59" value="0" class="w-12 bg-zinc-900 border border-zinc-800 text-zinc-100 rounded px-2 py-1 text-center font-mono tabular-nums text-sm focus:outline-none focus:border-zinc-500" />
+                <input id="inputBreakS" type="number" min="0" max="59" value="0"
+                  class="w-12 bg-zinc-900 border border-zinc-800 text-zinc-100 rounded px-2 py-1 text-center font-mono tabular-nums text-sm focus:outline-none focus:border-zinc-500" />
                 <span class="text-xs text-zinc-400 font-medium">secs</span>
               </div>
             </div>
@@ -390,42 +368,48 @@
           <div class="p-3 bg-zinc-900/60 border border-zinc-800 rounded-lg space-y-2">
             <div class="flex items-center justify-between">
               <label class="text-zinc-500 font-medium text-xs tracking-wider uppercase">Start Chime</label>
-              <button id="btnTestStartSound" type="button" class="px-2 py-1 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded text-xs flex items-center gap-1 transition-colors active:scale-95">
+              <button id="btnTestStartSound" type="button"
+                class="px-2 py-1 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded text-xs flex items-center gap-1 transition-colors active:scale-95">
                 <i data-lucide="play" class="w-3 h-3 text-zinc-300"></i>
                 <span>Play Test</span>
               </button>
             </div>
-            
+
             <div class="grid grid-cols-2 gap-2 items-center">
-              <select id="selectStartSound" class="bg-zinc-950 border border-zinc-800 text-zinc-200 text-xs rounded-md px-2.5 py-1.5 focus:outline-none focus:border-zinc-600">
+              <select id="selectStartSound"
+                class="bg-zinc-950 border border-zinc-800 text-zinc-200 text-xs rounded-md px-2.5 py-1.5 focus:outline-none focus:border-zinc-600">
                 <option value="bell">Subtle Bell</option>
                 <option value="gong">Gentle Gong</option>
                 <option value="pip">Digital Pip</option>
               </select>
-              
+
               <div class="flex items-center gap-2 px-2">
                 <i data-lucide="volume-1" class="w-3.5 h-3.5 text-zinc-500 shrink-0"></i>
                 <input id="sliderStartVol" type="range" min="0" max="100" value="70" class="flex-1" />
-                <span id="startVolReadout" class="text-xs font-mono tabular-nums text-zinc-400 w-8 text-right">70%</span>
+                <span id="startVolReadout"
+                  class="text-xs font-mono tabular-nums text-zinc-400 w-8 text-right">70%</span>
               </div>
             </div>
           </div>
 
           <!-- Break-End Chime (Disabled/Dimmed for Tier 1 & 2) -->
-          <div id="endSoundPanel" class="p-3 bg-zinc-900/60 border border-zinc-800 rounded-lg space-y-2 transition-opacity">
+          <div id="endSoundPanel"
+            class="p-3 bg-zinc-900/60 border border-zinc-800 rounded-lg space-y-2 transition-opacity">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-1.5">
                 <label class="text-zinc-500 font-medium text-xs tracking-wider uppercase">Break-End Chime</label>
                 <span id="endSoundTierLabel" class="text-[10px] text-zinc-500">(Eyes-Off Signal)</span>
               </div>
-              <button id="btnTestEndSound" type="button" class="px-2 py-1 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded text-xs flex items-center gap-1 transition-colors active:scale-95">
+              <button id="btnTestEndSound" type="button"
+                class="px-2 py-1 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded text-xs flex items-center gap-1 transition-colors active:scale-95">
                 <i data-lucide="play" class="w-3 h-3 text-zinc-300"></i>
                 <span>Play Test</span>
               </button>
             </div>
 
             <div class="grid grid-cols-2 gap-2 items-center">
-              <select id="selectEndSound" class="bg-zinc-950 border border-zinc-800 text-zinc-200 text-xs rounded-md px-2.5 py-1.5 focus:outline-none focus:border-zinc-600">
+              <select id="selectEndSound"
+                class="bg-zinc-950 border border-zinc-800 text-zinc-200 text-xs rounded-md px-2.5 py-1.5 focus:outline-none focus:border-zinc-600">
                 <option value="zen">Zen Chime</option>
                 <option value="ping">Double Ping</option>
                 <option value="resonance">Resonance</option>
@@ -439,7 +423,8 @@
             </div>
 
             <!-- Mute Safeguard Inline Warning (Tier 3/4 with vol = 0%) -->
-            <div id="muteSafeguardAlert" class="hidden flex items-center gap-1.5 text-[11px] text-amber-300 bg-amber-950/30 border border-amber-800/50 px-2 py-1 rounded">
+            <div id="muteSafeguardAlert"
+              class="hidden flex items-center gap-1.5 text-[11px] text-amber-300 bg-amber-950/30 border border-amber-800/50 px-2 py-1 rounded">
               <i data-lucide="volume-x" class="w-3 h-3 shrink-0 text-amber-400"></i>
               <span>Sound muted: You will need to watch the screen for break completion.</span>
             </div>
@@ -453,10 +438,12 @@
 
             <!-- Modern 2-Segment Pill Switcher -->
             <div class="bg-zinc-950/60 p-1 rounded-lg border border-zinc-800/80 flex gap-1">
-              <button type="button" id="promptBtnCurated" data-source="curated" class="prompt-source-btn flex-1 py-1.5 px-3 rounded-md text-xs font-medium transition-colors bg-zinc-800 text-zinc-100 shadow-sm border border-zinc-700/50 text-center">
+              <button type="button" id="promptBtnCurated" data-source="curated"
+                class="prompt-source-btn flex-1 py-1.5 px-3 rounded-md text-xs font-medium transition-colors bg-zinc-800 text-zinc-100 shadow-sm border border-zinc-700/50 text-center">
                 Curated Ergonomic Tips
               </button>
-              <button type="button" id="promptBtnCustom" data-source="custom" class="prompt-source-btn flex-1 py-1.5 px-3 rounded-md text-xs font-medium transition-colors text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/50 text-center">
+              <button type="button" id="promptBtnCustom" data-source="custom"
+                class="prompt-source-btn flex-1 py-1.5 px-3 rounded-md text-xs font-medium transition-colors text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/50 text-center">
                 Custom Messages
               </button>
             </div>
@@ -467,7 +454,9 @@
                 <span>Comma-separated custom phrases:</span>
                 <span class="text-[10px] text-zinc-500">Auto-saved</span>
               </div>
-              <textarea id="customPromptsInput" rows="2" class="w-full bg-zinc-950/60 border border-zinc-800 text-zinc-200 rounded-lg p-2.5 text-xs focus:ring-1 focus:ring-zinc-400 focus:outline-none resize-none font-sans placeholder-zinc-600" placeholder='"Hydrate", "Look out window", "Stretch shoulders"'>"Hydrate", "Look out window", "Stretch shoulders"</textarea>
+              <textarea id="customPromptsInput" rows="2"
+                class="w-full bg-zinc-950/60 border border-zinc-800 text-zinc-200 rounded-lg p-2.5 text-xs focus:ring-1 focus:ring-zinc-400 focus:outline-none resize-none font-sans placeholder-zinc-600"
+                placeholder='"Hydrate", "Look out window", "Stretch shoulders"'>"Hydrate", "Look out window", "Stretch shoulders"</textarea>
             </div>
           </div>
 
@@ -479,7 +468,9 @@
             </div>
             <label class="relative inline-flex items-center cursor-pointer shrink-0">
               <input id="togglePreBreak" type="checkbox" checked class="sr-only peer">
-              <div class="w-9 h-5 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-zinc-100 peer-checked:after:bg-zinc-950"></div>
+              <div
+                class="w-9 h-5 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-zinc-100 peer-checked:after:bg-zinc-950">
+              </div>
             </label>
           </div>
         </div>
@@ -491,20 +482,27 @@
             <div class="flex items-center justify-between">
               <div>
                 <div class="text-xs font-medium text-zinc-200">Auto-Pause on Away</div>
-                <div class="text-[11px] text-zinc-400">Pauses timer when input is idle; resets if away for full break</div>
+                <div class="text-[11px] text-zinc-400">Pauses timer when input is idle; resets if away for full break
+                </div>
               </div>
               <label class="relative inline-flex items-center cursor-pointer shrink-0">
                 <input id="toggleAfk" type="checkbox" checked class="sr-only peer">
-                <div class="w-9 h-5 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-zinc-100 peer-checked:after:bg-zinc-950"></div>
+                <div
+                  class="w-9 h-5 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-zinc-100 peer-checked:after:bg-zinc-950">
+                </div>
               </label>
             </div>
-            
-            <div id="afkSettingsSubpanel" class="flex items-center gap-2 pt-1 border-t border-zinc-800/60 text-xs text-zinc-400">
+
+            <div id="afkSettingsSubpanel"
+              class="flex items-center gap-2 pt-1 border-t border-zinc-800/60 text-xs text-zinc-400">
               <span>Pause timer after</span>
               <div class="flex items-center gap-1">
-                <button id="btnAfkDec" type="button" class="w-5 h-5 rounded bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center text-zinc-200 font-mono transition-colors">-</button>
-                <input id="inputAfkMins" type="number" min="1" max="15" value="3" class="w-8 bg-zinc-950 border border-zinc-800 text-zinc-100 rounded py-0.5 text-center font-mono tabular-nums text-xs" />
-                <button id="btnAfkInc" type="button" class="w-5 h-5 rounded bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center text-zinc-200 font-mono transition-colors">+</button>
+                <button id="btnAfkDec" type="button"
+                  class="w-5 h-5 rounded bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center text-zinc-200 font-mono transition-colors">-</button>
+                <input id="inputAfkMins" type="number" min="1" max="15" value="3"
+                  class="w-8 bg-zinc-950 border border-zinc-800 text-zinc-100 rounded py-0.5 text-center font-mono tabular-nums text-xs" />
+                <button id="btnAfkInc" type="button"
+                  class="w-5 h-5 rounded bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center text-zinc-200 font-mono transition-colors">+</button>
               </div>
               <span>minutes of inactivity</span>
             </div>
@@ -514,11 +512,14 @@
           <div class="p-3 bg-zinc-900/60 border border-zinc-800 rounded-lg flex items-center justify-between">
             <div class="pr-2">
               <div class="text-xs font-medium text-zinc-200">Presentation Shield</div>
-              <div class="text-[11px] text-zinc-400">Do not disturb during full-screen apps or meetings (Quiet tray pulse only)</div>
+              <div class="text-[11px] text-zinc-400">Do not disturb during full-screen apps or meetings (Quiet tray
+                pulse only)</div>
             </div>
             <label class="relative inline-flex items-center cursor-pointer shrink-0">
               <input id="togglePresentation" type="checkbox" checked class="sr-only peer">
-              <div class="w-9 h-5 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-zinc-100 peer-checked:after:bg-zinc-950"></div>
+              <div
+                class="w-9 h-5 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-zinc-100 peer-checked:after:bg-zinc-950">
+              </div>
             </label>
           </div>
 
@@ -530,31 +531,37 @@
             </div>
             <label class="relative inline-flex items-center cursor-pointer shrink-0">
               <input id="toggleStartup" type="checkbox" checked class="sr-only peer">
-              <div class="w-9 h-5 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-zinc-100 peer-checked:after:bg-zinc-950"></div>
+              <div
+                class="w-9 h-5 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-zinc-100 peer-checked:after:bg-zinc-950">
+              </div>
             </label>
           </div>
         </div>
 
       </div>
 
-      <!-- 2.3 Global Sticky Footer (Persistent Across All Tabs) -->
-      <footer class="h-14 border-t border-zinc-800 bg-zinc-950 px-5 flex items-center justify-between shrink-0">
+      <!-- 2.3 Global Sticky Footer (Persistent Across All Tabs, Penpot Screen 1: 78px Action Bar) -->
+      <div class="bm-footer-sep shrink-0"></div>
+      <footer class="h-[78px] bg-[#0d0d0d] px-6 flex items-center justify-between shrink-0">
         <!-- Left: Preview Break UI -->
-        <button id="btnPreviewBreak" type="button" class="px-3 py-1.5 rounded-md border border-zinc-800 hover:border-zinc-700 bg-zinc-900/60 hover:bg-zinc-900 text-zinc-300 hover:text-zinc-100 text-xs font-medium transition-all flex items-center gap-1.5 active:scale-[0.98]">
-          <i data-lucide="eye" class="w-3.5 h-3.5 text-zinc-400"></i>
+        <button id="btnPreviewBreak" type="button"
+          class="bm-btn-secondary px-3.5 py-2 rounded-[6px] text-[#d4d4d8] hover:text-white text-[12px] font-normal transition-all flex items-center gap-2 active:scale-[0.98]">
+          <i data-lucide="eye" class="w-3.5 h-3.5 text-white"></i>
           <span>Preview Break</span>
         </button>
 
         <!-- Center: Pause / Resume -->
-        <button id="btnPauseResume" type="button" class="px-3 py-1.5 rounded-md border border-zinc-800 hover:border-zinc-700 bg-zinc-900/60 hover:bg-zinc-900 text-zinc-300 hover:text-zinc-100 text-xs font-medium transition-all flex items-center gap-1.5 active:scale-[0.98]">
-          <i id="pauseResumeIcon" data-lucide="pause" class="w-3.5 h-3.5 text-zinc-400"></i>
+        <button id="btnPauseResume" type="button"
+          class="bm-btn-secondary px-3.5 py-2 rounded-[6px] text-[#d4d4d8] hover:text-white text-[12px] font-normal transition-all flex items-center gap-2 active:scale-[0.98]">
+          <i id="pauseResumeIcon" data-lucide="pause" class="w-3.5 h-3.5 text-white"></i>
           <span id="pauseResumeLabel">Pause</span>
         </button>
 
-        <!-- Right: Start Session / Stop Session (Stateful CTA) -->
-        <button id="btnStartStop" type="button" class="px-4 py-1.5 rounded-md bg-zinc-100 hover:bg-white text-zinc-950 font-medium text-xs shadow-sm transition-all active:scale-[0.98] flex items-center gap-1.5">
-          <i id="startStopIcon" data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
-          <span id="startStopLabel">Start Session</span>
+        <!-- Right: Start Session / Stop Session (Penpot Gold CTA Gradient) -->
+        <button id="btnStartStop" type="button"
+          class="bm-cta-btn px-5 py-2 rounded-[6px] text-[#282828] font-medium text-[13px] shadow-lg transition-all active:scale-[0.98] flex items-center gap-2">
+          <i id="startStopIcon" data-lucide="play" class="w-3.5 h-3.5 fill-[#282828] text-[#282828]"></i>
+          <span id="startStopLabel" class="font-semibold tracking-tight">Start Session</span>
         </button>
       </footer>
     </main>
@@ -562,11 +569,14 @@
   </div>
 
   <!-- INTERVENTION SURFACE 2: TIER 2 POPUP CARD (360 × ~190 px - Streamlined Single-Focus) -->
-  <div id="tier2PopupModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4">
-    <div class="w-[360px] bg-[#18181b]/95 border border-zinc-800 shadow-2xl backdrop-blur-2xl rounded-2xl pt-11 px-8 pb-7 flex flex-col items-center text-center gap-5 select-none relative animate-in fade-in zoom-in-95 duration-200">
-      
+  <div id="tier2PopupModal"
+    class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div
+      class="w-[360px] bg-[#18181b]/95 border border-zinc-800 shadow-2xl backdrop-blur-2xl rounded-2xl pt-11 px-8 pb-7 flex flex-col items-center text-center gap-5 select-none relative animate-in fade-in zoom-in-95 duration-200">
+
       <!-- Top Icon in Subtle Rounded Enclosure (Scaled ~20% up: w-14 h-14 with w-7 h-7 icon) -->
-      <div class="w-14 h-14 rounded-full bg-zinc-800/80 border border-zinc-700/50 flex items-center justify-center text-zinc-200 shadow-inner mx-auto">
+      <div
+        class="w-14 h-14 rounded-full bg-zinc-800/80 border border-zinc-700/50 flex items-center justify-center text-zinc-200 shadow-inner mx-auto">
         <i data-lucide="coffee" class="w-7 h-7 text-zinc-200" stroke-width="1.75"></i>
       </div>
 
@@ -576,7 +586,8 @@
       </h3>
 
       <!-- Centered Dismissal Action with Balanced Footprint and 300ms Anti-Twitch Guard -->
-      <button id="btnTier2GotIt" disabled class="w-auto px-7 py-2 text-xs font-medium rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 transition-all shadow-sm active:scale-95 mx-auto opacity-50 cursor-not-allowed">
+      <button id="btnTier2GotIt" disabled
+        class="w-auto px-7 py-2 text-xs font-medium rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 transition-all shadow-sm active:scale-95 mx-auto opacity-50 cursor-not-allowed">
         Got It ↵
       </button>
 
@@ -584,28 +595,34 @@
   </div>
 
   <!-- INTERVENTION SURFACE 3: TIER 3 TIMED BREAK MODAL (~420 × 300 px - Balanced Minimal with Scaled Top Coffee Icon) -->
-  <div id="tier3TimedModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4">
-    <div id="tier3Card" class="w-[420px] bg-zinc-950 border border-zinc-800 rounded-2xl shadow-2xl pt-12 px-8 pb-7 flex flex-col justify-between gap-4 select-none relative animate-in fade-in zoom-in-95 duration-200">
-      
+  <div id="tier3TimedModal"
+    class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div id="tier3Card"
+      class="w-[420px] bg-zinc-950 border border-zinc-800 rounded-2xl shadow-2xl pt-12 px-8 pb-7 flex flex-col justify-between gap-4 select-none relative animate-in fade-in zoom-in-95 duration-200">
+
       <!-- Top Group: Consistent Scaled Coffee Icon, Countdown Clock, Progress Bar, Focal Prompt -->
       <div class="flex flex-col items-center text-center gap-3">
         <!-- 1. Top: Scaled Coffee icon enclosure (w-14 h-14 with w-7 h-7 icon) -->
-        <div class="w-14 h-14 rounded-full bg-zinc-800/80 border border-zinc-700/50 flex items-center justify-center text-zinc-200 shadow-inner mx-auto mb-2">
+        <div
+          class="w-14 h-14 rounded-full bg-zinc-800/80 border border-zinc-700/50 flex items-center justify-center text-zinc-200 shadow-inner mx-auto mb-2">
           <i data-lucide="coffee" class="w-7 h-7 text-zinc-200" stroke-width="1.75"></i>
         </div>
 
         <!-- 2. Countdown Clock -->
         <div class="text-center">
-          <span id="tier3TimeLeft" class="font-mono text-4xl font-bold tracking-tight text-zinc-100 tabular-nums">00:20</span>
+          <span id="tier3TimeLeft"
+            class="font-mono text-4xl font-bold tracking-tight text-zinc-100 tabular-nums">00:20</span>
         </div>
-        
+
         <!-- 3. Progress Bar -->
         <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden mt-2 mb-1">
-          <div id="tier3ProgressBar" class="h-full bg-zinc-100 transition-all duration-300 ease-linear rounded-full" style="width: 0%"></div>
+          <div id="tier3ProgressBar" class="h-full bg-zinc-100 transition-all duration-300 ease-linear rounded-full"
+            style="width: 0%"></div>
         </div>
 
         <!-- 4. Focal Prompt: Centered rotating rest tip -->
-        <p id="tier3TipText" class="text-center text-zinc-300 text-sm leading-relaxed max-w-[320px] mx-auto py-1 line-clamp-2">
+        <p id="tier3TipText"
+          class="text-center text-zinc-300 text-sm leading-relaxed max-w-[320px] mx-auto py-1 line-clamp-2">
           Look at an object 20 feet away and let your breathing settle.
         </p>
       </div>
@@ -615,7 +632,8 @@
         <span id="tier3CheatingNotice" class="text-[11px] font-medium text-amber-400 opacity-0 transition-opacity">
           Rest your eyes
         </span>
-        <button id="btnTier3Skip" type="button" class="text-xs text-zinc-400 hover:text-zinc-200 hover:underline transition-colors ml-auto">
+        <button id="btnTier3Skip" type="button"
+          class="text-xs text-zinc-400 hover:text-zinc-200 hover:underline transition-colors ml-auto">
           Skip Break (Esc)
         </button>
       </div>
@@ -624,10 +642,12 @@
   </div>
 
   <!-- INTERVENTION SURFACE 4: TIER 4 STRICT OVERLAY (Fullscreen 80% Blackout) -->
-  <div id="tier4StrictOverlay" class="fixed inset-0 z-50 bg-zinc-950/85 backdrop-blur-md hidden flex-col items-center justify-center p-6 select-none animate-in fade-in duration-300">
+  <div id="tier4StrictOverlay"
+    class="fixed inset-0 z-50 bg-zinc-950/85 backdrop-blur-md hidden flex-col items-center justify-center p-6 select-none animate-in fade-in duration-300">
     <div class="max-w-md w-full text-center space-y-6">
-      
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-950/40 border border-red-900/50 text-red-300 text-xs font-mono uppercase tracking-wider">
+
+      <div
+        class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-950/40 border border-red-900/50 text-red-300 text-xs font-mono uppercase tracking-wider">
         <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-red-400"></i>
         <span>Strict Lockout Active</span>
       </div>
@@ -641,7 +661,8 @@
 
       <!-- Huge Monospace Countdown -->
       <div class="py-2">
-        <div id="tier4TimeLeft" class="text-6xl font-mono tabular-nums font-bold tracking-tight text-zinc-100">00:20</div>
+        <div id="tier4TimeLeft" class="text-6xl font-mono tabular-nums font-bold tracking-tight text-zinc-100">00:20
+        </div>
       </div>
 
       <!-- Emergency Exit with Circular Progress -->
@@ -649,12 +670,15 @@
         <div class="relative w-12 h-12 flex items-center justify-center">
           <svg class="w-12 h-12 -rotate-90" viewBox="0 0 48 48">
             <circle cx="24" cy="24" r="20" stroke="currentColor" stroke-width="3" fill="none" class="text-zinc-800" />
-            <circle id="tier4EscRing" cx="24" cy="24" r="20" stroke="currentColor" stroke-width="3" fill="none" stroke-dasharray="125.6" stroke-dashoffset="125.6" class="text-red-400 transition-all duration-75" />
+            <circle id="tier4EscRing" cx="24" cy="24" r="20" stroke="currentColor" stroke-width="3" fill="none"
+              stroke-dasharray="125.6" stroke-dashoffset="125.6" class="text-red-400 transition-all duration-75" />
           </svg>
           <i data-lucide="key" class="w-4 h-4 text-zinc-400 absolute"></i>
         </div>
         <div class="text-xs text-zinc-400">
-          Hold <kbd class="px-1.5 py-0.5 rounded bg-zinc-800 border border-zinc-700 font-mono text-[11px] text-zinc-200">ESC</kbd> for 5s to emergency exit
+          Hold <kbd
+            class="px-1.5 py-0.5 rounded bg-zinc-800 border border-zinc-700 font-mono text-[11px] text-zinc-200">ESC</kbd>
+          for 5s to emergency exit
         </div>
       </div>
     </div>
@@ -664,19 +688,22 @@
   <div id="toastContainer" class="fixed bottom-14 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- SYSTEM TRAY CONTEXT MENU (Windows 11 Dark Acrylic / Mica) -->
-  <div id="trayContextMenu" class="fixed bottom-14 right-6 z-50 w-56 bg-[#202023]/95 backdrop-blur-2xl border border-white/10 rounded-xl shadow-2xl py-1 text-xs text-zinc-200 hidden select-none animate-in fade-in zoom-in-95 duration-150">
+  <div id="trayContextMenu"
+    class="fixed bottom-14 right-6 z-50 w-56 bg-[#202023]/95 backdrop-blur-2xl border border-white/10 rounded-xl shadow-2xl py-1 text-xs text-zinc-200 hidden select-none animate-in fade-in zoom-in-95 duration-150">
     <div class="px-3 py-1.5 flex items-center justify-between border-b border-zinc-800/80 text-[11px] font-mono">
       <span class="text-zinc-400 font-medium">FocusUtility</span>
       <span id="trayMenuStatusPill" class="text-emerald-400 font-semibold">● 30m left</span>
     </div>
-    
-    <button id="menuItemBreakNow" class="w-full px-3 py-2 text-left hover:bg-white/10 flex items-center gap-2 transition-colors cursor-pointer">
+
+    <button id="menuItemBreakNow"
+      class="w-full px-3 py-2 text-left hover:bg-white/10 flex items-center gap-2 transition-colors cursor-pointer">
       <i data-lucide="coffee" class="w-3.5 h-3.5 text-zinc-400"></i>
       <span>Take Break Now</span>
     </button>
-    
+
     <div class="relative group">
-      <div class="w-full px-3 py-2 hover:bg-white/10 flex items-center justify-between transition-colors cursor-pointer">
+      <div
+        class="w-full px-3 py-2 hover:bg-white/10 flex items-center justify-between transition-colors cursor-pointer">
         <span class="flex items-center gap-2">
           <i data-lucide="pause-circle" class="w-3.5 h-3.5 text-zinc-400"></i>
           <span>Pause Timer</span>
@@ -684,32 +711,43 @@
         <i data-lucide="chevron-right" class="w-3 h-3 text-zinc-500"></i>
       </div>
       <!-- Submenu -->
-      <div class="hidden group-hover:block absolute bottom-0 right-full mr-1 w-36 bg-[#202023]/95 backdrop-blur-2xl border border-white/10 rounded-lg shadow-2xl py-1">
-        <button id="menuPause30m" class="w-full px-3 py-1.5 text-left hover:bg-white/10 text-zinc-300 hover:text-white cursor-pointer">30 minutes</button>
-        <button id="menuPause1h" class="w-full px-3 py-1.5 text-left hover:bg-white/10 text-zinc-300 hover:text-white cursor-pointer">1 hour</button>
-        <button id="menuPauseTomorrow" class="w-full px-3 py-1.5 text-left hover:bg-white/10 text-zinc-300 hover:text-white cursor-pointer">Until Tomorrow</button>
+      <div
+        class="hidden group-hover:block absolute bottom-0 right-full mr-1 w-36 bg-[#202023]/95 backdrop-blur-2xl border border-white/10 rounded-lg shadow-2xl py-1">
+        <button id="menuPause30m"
+          class="w-full px-3 py-1.5 text-left hover:bg-white/10 text-zinc-300 hover:text-white cursor-pointer">30
+          minutes</button>
+        <button id="menuPause1h"
+          class="w-full px-3 py-1.5 text-left hover:bg-white/10 text-zinc-300 hover:text-white cursor-pointer">1
+          hour</button>
+        <button id="menuPauseTomorrow"
+          class="w-full px-3 py-1.5 text-left hover:bg-white/10 text-zinc-300 hover:text-white cursor-pointer">Until
+          Tomorrow</button>
       </div>
     </div>
 
     <div class="h-[1px] bg-zinc-800/80 my-1"></div>
 
-    <button id="menuItemSettings" class="w-full px-3 py-2 text-left hover:bg-white/10 flex items-center gap-2 transition-colors cursor-pointer">
+    <button id="menuItemSettings"
+      class="w-full px-3 py-2 text-left hover:bg-white/10 flex items-center gap-2 transition-colors cursor-pointer">
       <i data-lucide="settings" class="w-3.5 h-3.5 text-zinc-400"></i>
       <span>Open Settings</span>
     </button>
 
-    <button id="menuItemQuit" class="w-full px-3 py-2 text-left hover:bg-red-950/50 text-red-400 hover:text-red-300 flex items-center gap-2 transition-colors cursor-pointer">
+    <button id="menuItemQuit"
+      class="w-full px-3 py-2 text-left hover:bg-red-950/50 text-red-400 hover:text-red-300 flex items-center gap-2 transition-colors cursor-pointer">
       <i data-lucide="power" class="w-3.5 h-3.5 text-red-400"></i>
       <span>Quit FocusUtility</span>
     </button>
   </div>
 
   <!-- 2. DESKTOP SIMULATION ENVIRONMENT: WINDOWS 11 AUTHENTIC TASKBAR -->
-  <footer id="desktopTaskbar" class="h-12 bg-[#1c1c1f]/85 border-t border-white/[0.08] backdrop-blur-2xl px-2.5 flex items-center justify-between shrink-0 z-40 select-none relative">
-    
+  <footer id="desktopTaskbar"
+    class="h-12 bg-[#1c1c1f]/85 border-t border-white/[0.08] backdrop-blur-2xl px-2.5 flex items-center justify-between shrink-0 z-40 select-none relative">
+
     <!-- Left Area: Windows 11 Weather / Widgets Pill -->
     <div class="flex items-center gap-1 z-10 min-w-[170px]">
-      <button id="taskbarWeatherWidget" title="Widgets" class="flex items-center gap-2 hover:bg-white/5 active:scale-95 px-2.5 py-1.5 rounded-md text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer text-xs">
+      <button id="taskbarWeatherWidget" title="Widgets"
+        class="flex items-center gap-2 hover:bg-white/5 active:scale-95 px-2.5 py-1.5 rounded-md text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer text-xs">
         <span class="text-sm">⛅</span>
         <div class="flex flex-col text-left">
           <span class="font-normal text-xs text-zinc-300 leading-tight">24°C</span>
@@ -720,52 +758,62 @@
 
     <!-- Center App Cluster: Windows 11 Centered Alignment -->
     <div class="absolute left-1/2 -translate-x-1/2 flex items-center gap-1 z-10">
-      
+
       <!-- Windows 11 Start Icon (4-Tile Blue Grid Logo) -->
-      <button id="taskbarStartBtn" title="Start" class="w-10 h-10 rounded-md hover:bg-white/10 active:scale-95 flex items-center justify-center transition-all group cursor-pointer">
+      <button id="taskbarStartBtn" title="Start"
+        class="w-10 h-10 rounded-md hover:bg-white/10 active:scale-95 flex items-center justify-center transition-all group cursor-pointer">
         <svg class="w-4 h-4" viewBox="0 0 16 16" fill="none">
-          <rect x="1" y="1" width="6.2" height="6.2" rx="0.8" class="fill-blue-500 group-hover:fill-blue-400 transition-colors" />
-          <rect x="8.8" y="1" width="6.2" height="6.2" rx="0.8" class="fill-blue-500 group-hover:fill-blue-400 transition-colors" />
-          <rect x="1" y="8.8" width="6.2" height="6.2" rx="0.8" class="fill-blue-500 group-hover:fill-blue-400 transition-colors" />
-          <rect x="8.8" y="8.8" width="6.2" height="6.2" rx="0.8" class="fill-blue-500 group-hover:fill-blue-400 transition-colors" />
+          <rect x="1" y="1" width="6.2" height="6.2" rx="0.8"
+            class="fill-blue-500 group-hover:fill-blue-400 transition-colors" />
+          <rect x="8.8" y="1" width="6.2" height="6.2" rx="0.8"
+            class="fill-blue-500 group-hover:fill-blue-400 transition-colors" />
+          <rect x="1" y="8.8" width="6.2" height="6.2" rx="0.8"
+            class="fill-blue-500 group-hover:fill-blue-400 transition-colors" />
+          <rect x="8.8" y="8.8" width="6.2" height="6.2" rx="0.8"
+            class="fill-blue-500 group-hover:fill-blue-400 transition-colors" />
         </svg>
       </button>
 
       <!-- Search Icon -->
-      <button title="Search" class="w-10 h-10 rounded-md hover:bg-white/10 active:scale-95 flex items-center justify-center text-zinc-400 hover:text-zinc-200 transition-all cursor-pointer">
+      <button title="Search"
+        class="w-10 h-10 rounded-md hover:bg-white/10 active:scale-95 flex items-center justify-center text-zinc-400 hover:text-zinc-200 transition-all cursor-pointer">
         <i data-lucide="search" class="w-4 h-4"></i>
       </button>
 
       <!-- Task View Icon (Overlapping Rectangles) -->
-      <button title="Task View" class="w-10 h-10 rounded-md hover:bg-white/10 active:scale-95 flex items-center justify-center text-zinc-400 hover:text-zinc-200 transition-all cursor-pointer">
+      <button title="Task View"
+        class="w-10 h-10 rounded-md hover:bg-white/10 active:scale-95 flex items-center justify-center text-zinc-400 hover:text-zinc-200 transition-all cursor-pointer">
         <svg class="w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
-          <rect x="2" y="3" width="7.5" height="9.5" rx="1.2" fill="#27272a" fill-opacity="0.6"/>
-          <rect x="6.5" y="4.5" width="7.5" height="9.5" rx="1.2" fill="#3f3f46" fill-opacity="0.4"/>
+          <rect x="2" y="3" width="7.5" height="9.5" rx="1.2" fill="#27272a" fill-opacity="0.6" />
+          <rect x="6.5" y="4.5" width="7.5" height="9.5" rx="1.2" fill="#3f3f46" fill-opacity="0.4" />
         </svg>
       </button>
 
       <!-- File Explorer Icon -->
-      <button title="File Explorer" class="w-10 h-10 rounded-md hover:bg-white/10 active:scale-95 flex items-center justify-center transition-all cursor-pointer">
+      <button title="File Explorer"
+        class="w-10 h-10 rounded-md hover:bg-white/10 active:scale-95 flex items-center justify-center transition-all cursor-pointer">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">
-          <path d="M3 6a2 2 0 012-2h4l2 2h8a2 2 0 012 2v2H3V6z" fill="#d97706"/>
-          <path d="M3 9.5h18v9a2 2 0 01-2 2H5a2 2 0 01-2-2v-9z" fill="#f59e0b"/>
-          <path d="M3 13.5h18v5.5a1.5 1.5 0 01-1.5 1.5h-15A1.5 1.5 0 013 19v-5.5z" fill="#fbbf24" opacity="0.85"/>
+          <path d="M3 6a2 2 0 012-2h4l2 2h8a2 2 0 012 2v2H3V6z" fill="#d97706" />
+          <path d="M3 9.5h18v9a2 2 0 01-2 2H5a2 2 0 01-2-2v-9z" fill="#f59e0b" />
+          <path d="M3 13.5h18v5.5a1.5 1.5 0 01-1.5 1.5h-15A1.5 1.5 0 013 19v-5.5z" fill="#fbbf24" opacity="0.85" />
         </svg>
       </button>
 
       <!-- Edge / Browser Icon -->
-      <button title="Microsoft Edge" class="w-10 h-10 rounded-md hover:bg-white/10 active:scale-95 flex items-center justify-center transition-all cursor-pointer">
+      <button title="Microsoft Edge"
+        class="w-10 h-10 rounded-md hover:bg-white/10 active:scale-95 flex items-center justify-center transition-all cursor-pointer">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">
-          <circle cx="12" cy="12" r="8.5" stroke="url(#edgeGradA)" stroke-width="2.2"/>
-          <path d="M12 5.5c3.2 0 5.5 2.5 5.5 5.2 0 2.8-3.2 5.3-6.5 5.3s-5.5-2-5.5-4.2c0-3.2 3.6-6.3 6.5-6.3z" fill="url(#edgeGradB)"/>
+          <circle cx="12" cy="12" r="8.5" stroke="url(#edgeGradA)" stroke-width="2.2" />
+          <path d="M12 5.5c3.2 0 5.5 2.5 5.5 5.2 0 2.8-3.2 5.3-6.5 5.3s-5.5-2-5.5-4.2c0-3.2 3.6-6.3 6.5-6.3z"
+            fill="url(#edgeGradB)" />
           <defs>
             <linearGradient id="edgeGradA" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#0284c7"/>
-              <stop offset="1" stop-color="#10b981"/>
+              <stop stop-color="#0284c7" />
+              <stop offset="1" stop-color="#10b981" />
             </linearGradient>
             <linearGradient id="edgeGradB" x1="5" y1="5" x2="19" y2="19" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#38bdf8"/>
-              <stop offset="1" stop-color="#2563eb"/>
+              <stop stop-color="#38bdf8" />
+              <stop offset="1" stop-color="#2563eb" />
             </linearGradient>
           </defs>
         </svg>
@@ -773,29 +821,50 @@
 
       <!-- FocusUtility App Item (Windows 11 Active Underline Pill & Live Hover Thumbnail Preview) -->
       <div class="relative group">
-        <button id="taskbarAppPill" title="FocusUtility" class="w-10 h-10 rounded-md bg-white/[0.08] hover:bg-white/[0.12] active:scale-95 flex flex-col items-center justify-center transition-all relative cursor-pointer">
-          <div class="w-5 h-5 rounded bg-zinc-800 border border-zinc-700/80 flex items-center justify-center text-zinc-100">
-            <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+        <button id="taskbarAppPill" title="BreakMark"
+          class="w-10 h-10 rounded-md bg-white/[0.08] hover:bg-white/[0.12] active:scale-95 flex flex-col items-center justify-center transition-all relative cursor-pointer">
+          <div class="w-6 h-6 flex items-center justify-center">
+            <!-- Official BreakMark Taskbar Vector Logo -->
+            <svg width="22" height="22" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M36.667 0C38.5077 0.000177276 39.9998 1.49232 40 3.33301V11.3086C40 12.5526 39.3071 13.6931 38.2031 14.2666L27.167 20L38.2031 25.7334C39.3071 26.3069 40 27.4474 40 28.6914V36.667C39.9998 38.5077 38.5077 39.9998 36.667 40H0V0H36.667ZM20.667 6.66699C20.2989 6.66699 20.0002 6.96497 20 7.33301V32.667C20.0002 33.035 20.2989 33.333 20.667 33.333H22.667C23.0349 33.3328 23.3328 33.0349 23.333 32.667V7.33301C23.3328 6.96508 23.0349 6.66717 22.667 6.66699H20.667Z" fill="url(#tb_app_icon_gold)"/>
+              <defs>
+                <linearGradient id="tb_app_icon_gold" x1="20" y1="0" x2="20" y2="40" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#FFCF4B"/>
+                  <stop offset="1" stop-color="#FF7B00"/>
+                </linearGradient>
+              </defs>
+            </svg>
           </div>
           <!-- Underline Indicator Pill -->
-          <span id="taskbarActiveLine" class="w-4 h-1 bg-blue-500 rounded-full mx-auto mt-0.5 transition-all"></span>
+          <span id="taskbarActiveLine" class="w-4 h-1 bg-amber-500 rounded-full mx-auto mt-0.5 transition-all"></span>
         </button>
 
         <!-- Windows 11 Native Rounded Hover Preview Tile -->
-        <div class="hidden group-hover:flex absolute bottom-full mb-3 left-1/2 -translate-x-1/2 w-52 bg-[#202023]/95 backdrop-blur-2xl border border-white/10 rounded-xl shadow-2xl p-2.5 flex-col gap-2 pointer-events-none z-50 animate-in fade-in zoom-in-95 duration-150">
+        <div
+          class="hidden group-hover:flex absolute bottom-full mb-3 left-1/2 -translate-x-1/2 w-52 bg-[#202023]/95 backdrop-blur-2xl border border-white/10 rounded-xl shadow-2xl p-2.5 flex-col gap-2 pointer-events-none z-50 animate-in fade-in zoom-in-95 duration-150">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
-              <div class="w-4 h-4 rounded bg-zinc-800 border border-zinc-700 flex items-center justify-center text-zinc-100">
-                <i data-lucide="timer" class="w-2.5 h-2.5"></i>
+              <div class="w-4 h-4 flex items-center justify-center">
+                <svg width="16" height="16" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M36.667 0C38.5077 0.000177276 39.9998 1.49232 40 3.33301V11.3086C40 12.5526 39.3071 13.6931 38.2031 14.2666L27.167 20L38.2031 25.7334C39.3071 26.3069 40 27.4474 40 28.6914V36.667C39.9998 38.5077 38.5077 39.9998 36.667 40H0V0H36.667ZM20.667 6.66699C20.2989 6.66699 20.0002 6.96497 20 7.33301V32.667C20.0002 33.035 20.2989 33.333 20.667 33.333H22.667C23.0349 33.3328 23.3328 33.0349 23.333 32.667V7.33301C23.3328 6.96508 23.0349 6.66717 22.667 6.66699H20.667Z" fill="url(#tb_app_icon_gold_preview)"/>
+                  <defs>
+                    <linearGradient id="tb_app_icon_gold_preview" x1="20" y1="0" x2="20" y2="40" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#FFCF4B"/>
+                      <stop offset="1" stop-color="#FF7B00"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
               </div>
-              <span class="text-xs font-medium text-zinc-200">FocusUtility</span>
+              <span class="text-xs font-medium text-zinc-200">BreakMark</span>
             </div>
-            <span class="text-[10px] text-zinc-400 font-mono">520×440</span>
+            <span class="text-[10px] text-zinc-400 font-mono">520×669</span>
           </div>
           <!-- Miniature Live Screen Preview -->
-          <div class="h-24 bg-zinc-950/90 rounded-lg border border-zinc-800 flex flex-col items-center justify-center text-center p-2 space-y-1">
+          <div
+            class="h-24 bg-zinc-950/90 rounded-lg border border-zinc-800 flex flex-col items-center justify-center text-center p-2 space-y-1">
             <div id="previewTileTime" class="font-mono text-sm font-bold text-zinc-100 tabular-nums">30 : 00</div>
-            <div id="previewTileLabel" class="text-[9px] font-semibold text-zinc-400 tracking-wider uppercase">READY TO FOCUS</div>
+            <div id="previewTileLabel" class="text-[9px] font-semibold text-zinc-400 tracking-wider uppercase">READY TO
+              FOCUS</div>
           </div>
         </div>
       </div>
@@ -804,36 +873,52 @@
 
     <!-- Right Area: Windows 11 System Tray & Notification Grouped Pills -->
     <div class="flex items-center gap-1.5 z-10">
-      
+
       <!-- Hidden Icons Caret -->
-      <button title="Show hidden icons" class="w-7 h-8 rounded-md hover:bg-white/5 active:scale-95 flex items-center justify-center text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer">
+      <button title="Show hidden icons"
+        class="w-7 h-8 rounded-md hover:bg-white/5 active:scale-95 flex items-center justify-center text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer">
         <i data-lucide="chevron-up" class="w-4 h-4"></i>
       </button>
 
-      <!-- FocusUtility Resident System Tray Icon -->
+      <!-- BreakMark Resident System Tray Icon (Official tray scaled active SVG) -->
       <div class="relative">
-        <button id="systemTrayIcon" title="FocusUtility: Active (30m left)" class="relative w-8 h-8 rounded-md hover:bg-white/5 active:scale-95 text-zinc-300 hover:text-zinc-100 transition-colors flex items-center justify-center group cursor-pointer">
-          <i data-lucide="timer" class="w-4 h-4"></i>
-          
+        <button id="systemTrayIcon" title="BreakMark: Active (30m left)"
+          class="relative w-8 h-8 rounded-md hover:bg-white/5 active:scale-95 text-zinc-300 hover:text-zinc-100 transition-colors flex items-center justify-center group cursor-pointer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M22 0C23.1046 0 24 0.89543 24 2V6.78516C24 7.53154 23.5842 8.21546 22.9219 8.55957L16.2998 12L22.9219 15.4404C23.5842 15.7845 24 16.4685 24 17.2148V22C24 23.1046 23.1046 24 22 24H0V0H22ZM12.4004 4C12.1795 4 12 4.17948 12 4.40039V19.5996C12 19.8205 12.1795 20 12.4004 20H13.5996C13.8205 20 14 19.8205 14 19.5996V4.40039C14 4.17948 13.8205 4 13.5996 4H12.4004Z" fill="url(#tray_icon_gold)"/>
+            <defs>
+              <linearGradient id="tray_icon_gold" x1="12" y1="0" x2="12" y2="24" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FFCF4B"/>
+                <stop offset="1" stop-color="#FF7B00"/>
+              </linearGradient>
+            </defs>
+          </svg>
+
           <!-- Running Status Dot -->
-          <span id="trayStatusDot" class="absolute top-1 right-1 w-2 h-2 rounded-full bg-emerald-500 border border-[#1c1c1f]"></span>
-          
+          <span id="trayStatusDot"
+            class="absolute top-1 right-1 w-2 h-2 rounded-full bg-emerald-500 border border-[#1c1c1f]"></span>
+
           <!-- Windows 11 Acrylic Tray Tooltip -->
-          <div id="trayTooltip" class="hidden group-hover:block absolute bottom-full mb-2 right-0 whitespace-nowrap bg-[#202023]/95 backdrop-blur-xl border border-white/10 text-zinc-200 text-[11px] px-2.5 py-1 rounded-md shadow-xl pointer-events-none z-50 font-sans">
-            FocusUtility: Active (30m left)
+          <div id="trayTooltip"
+            class="hidden group-hover:block absolute bottom-full mb-2 right-0 whitespace-nowrap bg-[#202023]/95 backdrop-blur-xl border border-white/10 text-zinc-200 text-[11px] px-2.5 py-1 rounded-md shadow-xl pointer-events-none z-50 font-sans">
+            BreakMark: Active (30m left)
           </div>
         </button>
       </div>
 
       <!-- Network & Audio Unified Pill -->
-      <div class="hover:bg-white/10 px-2 py-1.5 rounded-md cursor-pointer flex items-center gap-2 text-zinc-300 hover:text-white transition-colors" title="Internet, Sound, Battery">
+      <div
+        class="hover:bg-white/10 px-2 py-1.5 rounded-md cursor-pointer flex items-center gap-2 text-zinc-300 hover:text-white transition-colors"
+        title="Internet, Sound, Battery">
         <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
         <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
         <i data-lucide="battery" class="w-3.5 h-3.5"></i>
       </div>
 
       <!-- Date & Time 2-Line Stack -->
-      <div id="osClockContainer" class="hover:bg-white/10 px-2 py-0.5 rounded-md cursor-pointer flex flex-col items-end justify-center select-none transition-colors" title="Date and Time">
+      <div id="osClockContainer"
+        class="hover:bg-white/10 px-2 py-0.5 rounded-md cursor-pointer flex flex-col items-end justify-center select-none transition-colors"
+        title="Date and Time">
         <span id="osClockTime" class="text-xs font-medium text-zinc-200 tabular-nums leading-tight">04:14 PM</span>
         <span id="osClockDate" class="text-[10px] text-zinc-400 tabular-nums leading-tight mt-0.5">10/04/2026</span>
         <!-- Hidden fallback for any legacy query -->
@@ -841,1279 +926,20 @@
       </div>
 
       <!-- Notification Center & Bell -->
-      <button title="Notifications" class="relative w-8 h-8 rounded-md hover:bg-white/10 text-zinc-300 hover:text-white transition-colors flex items-center justify-center cursor-pointer">
+      <button title="Notifications"
+        class="relative w-8 h-8 rounded-md hover:bg-white/10 text-zinc-300 hover:text-white transition-colors flex items-center justify-center cursor-pointer">
         <i data-lucide="bell" class="w-3.5 h-3.5"></i>
         <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-blue-500"></span>
       </button>
 
       <!-- Show Desktop Peek Strip (Windows 11 Rightmost Edge) -->
-      <div class="w-[2px] h-7 hover:bg-white/30 rounded-full transition-colors cursor-pointer ml-1" title="Show Desktop"></div>
+      <div class="w-[2px] h-7 hover:bg-white/30 rounded-full transition-colors cursor-pointer ml-1"
+        title="Show Desktop"></div>
     </div>
   </footer>
 
   <!-- ========================================================================= -->
-  <!-- APPLICATION ENGINE & SCRIPT                                               -->
-  <!-- ========================================================================= -->
-  <script>
-    (function() {
-      // Initialize Lucide Icons immediately
-      if (window.lucide) {
-        window.lucide.createIcons();
-      }
-
-      // --- 1. STATE & CONFIGURATION ---
-      const state = {
-        tier: 3, // 1: Ambient, 2: Popup, 3: Timed (Default), 4: Strict
-        workDurationSec: 30 * 60, // 30 minutes (Default)
-        breakDurationSec: 5 * 60,  // 5 minutes (Default)
-        
-        currentWorkRemaining: 30 * 60,
-        currentBreakRemaining: 5 * 60,
-        
-        status: 'running', // 'running' | 'paused' | 'stopped' | 'break' | 'afk'
-        isWindowOpen: true,
-        
-        // Sounds
-        startSound: 'bell',
-        endSound: 'zen',
-        startVolume: 0.7,
-        endVolume: 0.85,
-
-        // Rest Prompts
-        promptSource: 'curated', // 'curated' | 'custom'
-        customPrompts: '"Hydrate", "Look out window", "Stretch shoulders"',
-        
-        // System Harmony / Advanced
-        preBreakHeadsUp: true,
-        afkDetection: true,
-        afkThresholdMins: 3,
-        presentationShield: true,
-        startupLaunch: true,
-        
-        // Break session runtime
-        activeBreakTier: null,
-        breakTimerId: null,
-        workTimerId: null,
-        isCheatingTriggered: false,
-        escHoldStartTime: null,
-        escHoldTimerId: null,
-        afkAwaySeconds: 0,
-        isAfkSimulated: false,
-        speedMultiplier: 1,
-      };
-
-      const ergonomicTips = [
-        "Look at an object 20 feet away to relax your ocular ciliary muscles.",
-        "Roll your shoulders backwards 5 times and release lower jaw tension.",
-        "Take 3 deep belly breaths: inhale 4s, hold 2s, exhale 6s.",
-        "Stand up, stretch your hamstrings, and drink a sip of water.",
-        "Blink intentionally 10 times to naturally re-lubricate your corneas.",
-        "Drop your hands to your sides and shake out wrist strain."
-      ];
-
-      function getActivePrompt() {
-        if (state.promptSource === 'custom' && state.customPrompts && state.customPrompts.trim()) {
-          const phrases = state.customPrompts
-            .split(',')
-            .map(p => p.trim().replace(/^["']|["']$/g, ''))
-            .filter(p => p.length > 0);
-          if (phrases.length > 0) {
-            return phrases[Math.floor(Math.random() * phrases.length)];
-          }
-        }
-        return ergonomicTips[Math.floor(Math.random() * ergonomicTips.length)];
-      }
-
-      // --- 2. WEB AUDIO API SYNTHESIZER ---
-      let audioCtx = null;
-      function getAudioContext() {
-        if (!audioCtx) {
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          if (AudioContextClass) {
-            audioCtx = new AudioContextClass();
-          }
-        }
-        if (audioCtx && audioCtx.state === 'suspended') {
-          audioCtx.resume();
-        }
-        return audioCtx;
-      }
-
-      function playTone(type, volume) {
-        if (volume <= 0) return;
-        const ctx = getAudioContext();
-        if (!ctx) return;
-
-        const now = ctx.currentTime;
-        const masterGain = ctx.createGain();
-        masterGain.gain.setValueAtTime(volume * 0.4, now);
-        masterGain.connect(ctx.destination);
-
-        if (type === 'bell') {
-          // Subtle Bell: Warm dual-harmonic sine bell
-          const osc1 = ctx.createOscillator();
-          const osc2 = ctx.createOscillator();
-          const gainNode = ctx.createGain();
-
-          osc1.type = 'sine';
-          osc1.frequency.setValueAtTime(880, now);
-          osc1.frequency.exponentialRampToValueAtTime(440, now + 1.2);
-
-          osc2.type = 'sine';
-          osc2.frequency.setValueAtTime(1320, now);
-          osc2.frequency.exponentialRampToValueAtTime(880, now + 0.8);
-
-          gainNode.gain.setValueAtTime(1, now);
-          gainNode.gain.exponentialRampToValueAtTime(0.001, now + 1.4);
-
-          osc1.connect(gainNode);
-          osc2.connect(gainNode);
-          gainNode.connect(masterGain);
-
-          osc1.start(now);
-          osc2.start(now);
-          osc1.stop(now + 1.5);
-          osc2.stop(now + 1.5);
-
-        } else if (type === 'gong') {
-          // Gentle Gong: Crystal 432Hz with gentle beating and shimmer
-          [432, 434, 864].forEach((freq) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, now);
-
-            gain.gain.setValueAtTime(0.5, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 2.5);
-
-            osc.connect(gain);
-            gain.connect(masterGain);
-            osc.start(now);
-            osc.stop(now + 2.6);
-          });
-
-        } else if (type === 'pip') {
-          // Digital Pip: Clean modern double electronic pip
-          [1200, 1600].forEach((freq, idx) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            const pipStart = now + idx * 0.09;
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, pipStart);
-            osc.frequency.exponentialRampToValueAtTime(freq * 1.1, pipStart + 0.05);
-
-            gain.gain.setValueAtTime(0.7, pipStart);
-            gain.gain.exponentialRampToValueAtTime(0.001, pipStart + 0.08);
-
-            osc.connect(gain);
-            gain.connect(masterGain);
-            osc.start(pipStart);
-            osc.stop(pipStart + 0.09);
-          });
-
-        } else if (type === 'zen') {
-          // Zen Chime: 523.25Hz (C5), 783.99Hz (G5), 1046.5Hz (C6) harmonics
-          [523.25, 783.99, 1046.5].forEach((freq, idx) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, now);
-
-            const duration = 2.2 - idx * 0.4;
-            gain.gain.setValueAtTime(0.7 / (idx + 1), now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-            osc.connect(gain);
-            gain.connect(masterGain);
-            osc.start(now);
-            osc.stop(now + duration + 0.1);
-          });
-
-        } else if (type === 'ping') {
-          // Double Ping: 880Hz then 1760Hz clear bell chime
-          [880, 1760].forEach((freq, idx) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            const pingStart = now + idx * 0.16;
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, pingStart);
-            gain.gain.setValueAtTime(0.8, pingStart);
-            gain.gain.exponentialRampToValueAtTime(0.001, pingStart + 0.9);
-
-            osc.connect(gain);
-            gain.connect(masterGain);
-            osc.start(pingStart);
-            osc.stop(pingStart + 1.0);
-          });
-
-        } else if (type === 'resonance') {
-          // Resonance: Tibetan singing bowl harmonic wash (396Hz root with harmonic series)
-          [396, 594, 792, 1188].forEach((freq, idx) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, now);
-
-            const duration = 2.8 - idx * 0.35;
-            gain.gain.setValueAtTime(0.6 / (idx + 1), now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-            osc.connect(gain);
-            gain.connect(masterGain);
-            osc.start(now);
-            osc.stop(now + duration + 0.1);
-          });
-        }
-      }
-
-      // --- 3. DOM ELEMENT REFERENCES ---
-      const elements = {
-        // Window & Canvas
-        mainHub: document.getElementById('mainControlHub'),
-        desktopCanvas: document.getElementById('desktopCanvas'),
-        ambientEdgeOverlay: document.getElementById('ambientEdgeOverlay'),
-        
-        // Header
-        btnWinMinimize: document.getElementById('btnWinMinimize'),
-        btnWinMaximize: document.getElementById('btnWinMaximize'),
-        btnWinClose: document.getElementById('btnWinClose'),
-
-        // Tabs
-        tabBtnTimer: document.getElementById('tabBtnTimer'),
-        tabBtnSounds: document.getElementById('tabBtnSounds'),
-        tabBtnAdvanced: document.getElementById('tabBtnAdvanced'),
-        tabTimer: document.getElementById('tabTimer'),
-        tabSounds: document.getElementById('tabSounds'),
-        tabAdvanced: document.getElementById('tabAdvanced'),
-        
-        // Tab 1 Hero Live Countdown & Inputs
-        heroCountdownCard: document.getElementById('heroCountdownCard'),
-        heroCountdown: document.getElementById('heroCountdown'),
-        heroCountdownLabel: document.getElementById('heroCountdownLabel'),
-        tierButtons: document.querySelectorAll('.tier-btn'),
-        presetWorkButtons: document.querySelectorAll('.preset-work'),
-        inputWorkH: document.getElementById('inputWorkH'),
-        inputWorkM: document.getElementById('inputWorkM'),
-        workInputContainer: document.getElementById('workInputContainer'),
-        workValidationAlert: document.getElementById('workValidationAlert'),
-        breakLengthContainer: document.getElementById('breakLengthContainer'),
-        presetBreakButtons: document.querySelectorAll('.preset-break'),
-        inputBreakM: document.getElementById('inputBreakM'),
-        inputBreakS: document.getElementById('inputBreakS'),
-
-        // Tab 2 Inputs
-        selectStartSound: document.getElementById('selectStartSound'),
-        sliderStartVol: document.getElementById('sliderStartVol'),
-        startVolReadout: document.getElementById('startVolReadout'),
-        btnTestStartSound: document.getElementById('btnTestStartSound'),
-        endSoundPanel: document.getElementById('endSoundPanel'),
-        selectEndSound: document.getElementById('selectEndSound'),
-        sliderEndVol: document.getElementById('sliderEndVol'),
-        endVolReadout: document.getElementById('endVolReadout'),
-        btnTestEndSound: document.getElementById('btnTestEndSound'),
-        muteSafeguardAlert: document.getElementById('muteSafeguardAlert'),
-        promptSourceButtons: document.querySelectorAll('.prompt-source-btn'),
-        customPromptsContainer: document.getElementById('customPromptsContainer'),
-        customPromptsInput: document.getElementById('customPromptsInput'),
-        togglePreBreak: document.getElementById('togglePreBreak'),
-
-        // Tab 3 Inputs
-        toggleAfk: document.getElementById('toggleAfk'),
-        inputAfkMins: document.getElementById('inputAfkMins'),
-        btnAfkDec: document.getElementById('btnAfkDec'),
-        btnAfkInc: document.getElementById('btnAfkInc'),
-        togglePresentation: document.getElementById('togglePresentation'),
-        toggleStartup: document.getElementById('toggleStartup'),
-
-        // Sticky Footer
-        btnPreviewBreak: document.getElementById('btnPreviewBreak'),
-        btnPauseResume: document.getElementById('btnPauseResume'),
-        pauseResumeIcon: document.getElementById('pauseResumeIcon'),
-        pauseResumeLabel: document.getElementById('pauseResumeLabel'),
-        btnStartStop: document.getElementById('btnStartStop'),
-        startStopIcon: document.getElementById('startStopIcon'),
-        startStopLabel: document.getElementById('startStopLabel'),
-
-        // Taskbar & Tray
-        desktopTaskbar: document.getElementById('desktopTaskbar'),
-        taskbarAppPill: document.getElementById('taskbarAppPill'),
-        taskbarActiveLine: document.getElementById('taskbarActiveLine'),
-        previewTileTime: document.getElementById('previewTileTime'),
-        previewTileLabel: document.getElementById('previewTileLabel'),
-        taskbarStartBtn: document.getElementById('taskbarStartBtn'),
-        taskbarWeatherWidget: document.getElementById('taskbarWeatherWidget'),
-        systemTrayIcon: document.getElementById('systemTrayIcon'),
-        trayStatusDot: document.getElementById('trayStatusDot'),
-        trayTooltip: document.getElementById('trayTooltip'),
-        trayContextMenu: document.getElementById('trayContextMenu'),
-        trayMenuStatusPill: document.getElementById('trayMenuStatusPill'),
-        menuItemBreakNow: document.getElementById('menuItemBreakNow'),
-        menuPause30m: document.getElementById('menuPause30m'),
-        menuPause1h: document.getElementById('menuPause1h'),
-        menuPauseTomorrow: document.getElementById('menuPauseTomorrow'),
-        menuItemSettings: document.getElementById('menuItemSettings'),
-        menuItemQuit: document.getElementById('menuItemQuit'),
-        osClock: document.getElementById('osClock'),
-        osClockTime: document.getElementById('osClockTime'),
-        osClockDate: document.getElementById('osClockDate'),
-
-        // Dev Rig
-        btnDevJump: document.getElementById('btnDevJump'),
-        btnDevAfk: document.getElementById('btnDevAfk'),
-        btnDevAfkText: document.getElementById('btnDevAfkText'),
-        btnDevReset: document.getElementById('btnDevReset'),
-        btnDevToggleHub: document.getElementById('btnDevToggleHub'),
-
-        // Modals & Overlays
-        tier2PopupModal: document.getElementById('tier2PopupModal'),
-        btnTier2GotIt: document.getElementById('btnTier2GotIt'),
-        tier2TipTitle: document.getElementById('tier2TipTitle'),
-
-        tier3TimedModal: document.getElementById('tier3TimedModal'),
-        tier3Card: document.getElementById('tier3Card'),
-        tier3TimeLeft: document.getElementById('tier3TimeLeft'),
-        tier3ProgressBar: document.getElementById('tier3ProgressBar'),
-        tier3TipText: document.getElementById('tier3TipText'),
-        tier3CheatingNotice: document.getElementById('tier3CheatingNotice'),
-        btnTier3Skip: document.getElementById('btnTier3Skip'),
-
-        tier4StrictOverlay: document.getElementById('tier4StrictOverlay'),
-        tier4TimeLeft: document.getElementById('tier4TimeLeft'),
-        tier4EscRing: document.getElementById('tier4EscRing'),
-        tier4Prompt: document.getElementById('tier4Prompt'),
-
-        toastContainer: document.getElementById('toastContainer'),
-      };
-
-      // --- 4. FORMATTING UTILITIES ---
-      function formatHeroCountdown(totalSeconds) {
-        const hrs = Math.floor(totalSeconds / 3600);
-        const mins = Math.floor((totalSeconds % 3600) / 60);
-        const secs = totalSeconds % 60;
-        if (hrs > 0) {
-          return `${hrs.toString().padStart(2, '0')} : ${mins.toString().padStart(2, '0')} : ${secs.toString().padStart(2, '0')}`;
-        }
-        return `${mins.toString().padStart(2, '0')} : ${secs.toString().padStart(2, '0')}`;
-      }
-
-      function formatTimeDigital(totalSeconds) {
-        const mins = Math.floor(totalSeconds / 60);
-        const secs = totalSeconds % 60;
-        return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-      }
-
-      function formatStatusDisplay(seconds) {
-        const mins = Math.ceil(seconds / 60);
-        return mins > 0 ? `${mins}m left` : `${seconds}s left`;
-      }
-
-      // --- 5. UI NOTIFICATION TOASTS ---
-      function showToast(message, icon = 'info', type = 'default') {
-        const toast = document.createElement('div');
-        toast.className = `px-3.5 py-2.5 rounded-lg border text-xs font-sans shadow-2xl flex items-center gap-2 select-none animate-in slide-in-from-bottom-2 fade-in duration-200 pointer-events-auto ${
-          type === 'amber'
-            ? 'bg-amber-950/80 border-amber-800 text-amber-200'
-            : type === 'red'
-            ? 'bg-red-950/80 border-red-800 text-red-200'
-            : 'bg-zinc-900 border-zinc-800 text-zinc-200'
-        }`;
-
-        let iconColor = 'text-zinc-400';
-        if (type === 'amber') iconColor = 'text-amber-400';
-        if (type === 'red') iconColor = 'text-red-400';
-
-        toast.innerHTML = `
-          <i data-lucide="${icon}" class="w-4 h-4 ${iconColor} shrink-0"></i>
-          <span>${message}</span>
-        `;
-        elements.toastContainer.appendChild(toast);
-        if (window.lucide) window.lucide.createIcons();
-
-        setTimeout(() => {
-          toast.classList.add('opacity-0', 'transition-opacity', 'duration-300');
-          setTimeout(() => toast.remove(), 300);
-        }, 3200);
-      }
-
-      // --- 6. CORE TIMER STATE & AUTO-SAVE ENGINE ---
-      function updateInputsFromState() {
-        const h = Math.floor(state.workDurationSec / 3600);
-        const m = Math.floor((state.workDurationSec % 3600) / 60);
-        elements.inputWorkH.value = h;
-        elements.inputWorkM.value = m;
-
-        const bm = Math.floor(state.breakDurationSec / 60);
-        const bs = state.breakDurationSec % 60;
-        elements.inputBreakM.value = bm;
-        elements.inputBreakS.value = bs;
-
-        updatePresetChipsUI();
-      }
-
-      function updatePresetChipsUI() {
-        // Work preset chips
-        elements.presetWorkButtons.forEach(btn => {
-          const h = parseInt(btn.dataset.h) || 0;
-          const m = parseInt(btn.dataset.m) || 0;
-          const sec = (h * 3600) + (m * 60);
-          if (sec === state.workDurationSec) {
-            btn.className = "preset-work preset-work-active px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors text-zinc-100 bg-zinc-750 border border-zinc-600 font-semibold";
-          } else {
-            btn.className = "preset-work px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors text-zinc-400 hover:text-zinc-200 bg-zinc-800 border border-zinc-700/60";
-          }
-        });
-
-        // Break preset chips
-        elements.presetBreakButtons.forEach(btn => {
-          const m = parseInt(btn.dataset.m) || 0;
-          const s = parseInt(btn.dataset.s) || 0;
-          const sec = (m * 60) + s;
-          if (sec === state.breakDurationSec) {
-            btn.className = "preset-break preset-break-active px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors text-zinc-100 bg-zinc-750 border border-zinc-600 font-semibold";
-          } else {
-            btn.className = "preset-break px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors text-zinc-400 hover:text-zinc-200 bg-zinc-800 border border-zinc-700/60";
-          }
-        });
-      }
-
-      function readInputsToState() {
-        const h = parseInt(elements.inputWorkH.value) || 0;
-        const m = parseInt(elements.inputWorkM.value) || 0;
-        const totalWorkSec = (h * 3600) + (m * 60);
-
-        const bm = parseInt(elements.inputBreakM.value) || 0;
-        const bs = parseInt(elements.inputBreakS.value) || 0;
-        const totalBreakSec = (bm * 60) + bs;
-
-        // Validation guard: Minimum 5 minutes (300 seconds)
-        if (totalWorkSec < 300) {
-          elements.workInputContainer.classList.add('border-amber-700/60', 'bg-amber-950/20');
-          elements.workValidationAlert.classList.remove('hidden');
-          elements.btnStartStop.disabled = true;
-          elements.btnStartStop.classList.add('opacity-50', 'cursor-not-allowed');
-          return false;
-        } else {
-          elements.workInputContainer.classList.remove('border-amber-700/60', 'bg-amber-950/20');
-          elements.workValidationAlert.classList.add('hidden');
-          elements.btnStartStop.disabled = false;
-          elements.btnStartStop.classList.remove('opacity-50', 'cursor-not-allowed');
-        }
-
-        state.workDurationSec = totalWorkSec;
-        state.breakDurationSec = totalBreakSec > 0 ? totalBreakSec : 300;
-
-        // Auto-save: when idle or stopped, target countdown displays updated configured duration
-        if (state.status === 'stopped') {
-          state.currentWorkRemaining = state.workDurationSec;
-          updateStatusDisplay();
-        }
-
-        updatePresetChipsUI();
-        return true;
-      }
-
-      function updateStatusDisplay() {
-        const remaining = state.currentWorkRemaining;
-        const timeText = formatStatusDisplay(remaining);
-
-        // 1. Hero Live Countdown Readout & Labels
-        if (state.status === 'running') {
-          elements.heroCountdown.textContent = formatHeroCountdown(remaining);
-          elements.heroCountdownLabel.className = "text-zinc-500 text-xs font-semibold tracking-wider uppercase";
-          elements.heroCountdownLabel.textContent = "FOCUS SESSION REMAINING";
-
-          const tierNames = { 1: 'Ambient', 2: 'Popup', 3: 'Timed', 4: 'Strict' };
-          const trayDynamicTooltip = `Break in ${timeText} (Tier ${state.tier}: ${tierNames[state.tier]})`;
-          elements.trayStatusDot.className = "absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 border border-zinc-950";
-          elements.trayTooltip.textContent = trayDynamicTooltip;
-          elements.systemTrayIcon.title = trayDynamicTooltip;
-          elements.trayMenuStatusPill.textContent = `● Focusing: ${timeText}`;
-          elements.trayMenuStatusPill.className = "text-emerald-400";
-
-          // Center: Pause button enabled
-          elements.btnPauseResume.disabled = false;
-          elements.btnPauseResume.classList.remove('opacity-40', 'cursor-not-allowed', 'pointer-events-none');
-          elements.pauseResumeIcon.setAttribute('data-lucide', 'pause');
-          elements.pauseResumeLabel.textContent = 'Pause';
-
-          // Right: Stateful CTA shows Stop Session
-          elements.btnStartStop.className = "px-4 py-1.5 rounded-md bg-red-950/40 text-red-300 border border-red-900/50 hover:bg-red-900/50 hover:text-red-200 font-medium text-xs shadow-sm transition-all active:scale-[0.98] flex items-center gap-1.5";
-          elements.startStopIcon.setAttribute('data-lucide', 'square');
-          elements.startStopLabel.textContent = 'Stop Session';
-
-        } else if (state.status === 'paused') {
-          elements.heroCountdown.textContent = formatHeroCountdown(remaining);
-          elements.heroCountdownLabel.className = "text-amber-400 text-xs font-semibold tracking-wider uppercase";
-          elements.heroCountdownLabel.textContent = "SESSION PAUSED";
-
-          elements.trayStatusDot.className = "absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-500 border border-zinc-950";
-          elements.trayTooltip.textContent = "Paused: Idle";
-          elements.systemTrayIcon.title = "Paused: Idle";
-          elements.trayMenuStatusPill.textContent = `⏸ Paused (${timeText})`;
-          elements.trayMenuStatusPill.className = "text-amber-400";
-
-          // Center: Resume button enabled
-          elements.btnPauseResume.disabled = false;
-          elements.btnPauseResume.classList.remove('opacity-40', 'cursor-not-allowed', 'pointer-events-none');
-          elements.pauseResumeIcon.setAttribute('data-lucide', 'play');
-          elements.pauseResumeLabel.textContent = 'Resume';
-
-          // Right: Stateful CTA shows Stop Session
-          elements.btnStartStop.className = "px-4 py-1.5 rounded-md bg-red-950/40 text-red-300 border border-red-900/50 hover:bg-red-900/50 hover:text-red-200 font-medium text-xs shadow-sm transition-all active:scale-[0.98] flex items-center gap-1.5";
-          elements.startStopIcon.setAttribute('data-lucide', 'square');
-          elements.startStopLabel.textContent = 'Stop Session';
-
-        } else if (state.status === 'stopped') {
-          // Stopped / Idle State: Displays configured target session duration
-          elements.heroCountdown.textContent = formatHeroCountdown(state.workDurationSec);
-          elements.heroCountdownLabel.className = "text-zinc-500 text-xs font-semibold tracking-wider uppercase";
-          elements.heroCountdownLabel.textContent = "READY TO FOCUS";
-
-          elements.trayStatusDot.className = "absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-zinc-500 border border-zinc-950";
-          elements.trayTooltip.textContent = "Paused: Idle";
-          elements.systemTrayIcon.title = "Paused: Idle";
-          elements.trayMenuStatusPill.textContent = `○ Ready (${formatStatusDisplay(state.workDurationSec)})`;
-          elements.trayMenuStatusPill.className = "text-zinc-400";
-
-          // Center: Pause button disabled when session is not active
-          elements.btnPauseResume.disabled = true;
-          elements.btnPauseResume.classList.add('opacity-40', 'cursor-not-allowed', 'pointer-events-none');
-          elements.pauseResumeIcon.setAttribute('data-lucide', 'pause');
-          elements.pauseResumeLabel.textContent = 'Pause';
-
-          // Right: Start Session CTA (Filled primary button)
-          elements.btnStartStop.className = "px-4 py-1.5 rounded-md bg-zinc-100 hover:bg-white text-zinc-950 font-medium text-xs shadow-sm transition-all active:scale-[0.98] flex items-center gap-1.5";
-          elements.startStopIcon.setAttribute('data-lucide', 'play');
-          elements.startStopLabel.textContent = 'Start Session';
-
-        } else if (state.status === 'afk') {
-          elements.heroCountdown.textContent = formatHeroCountdown(remaining);
-          elements.heroCountdownLabel.className = "text-cyan-400 text-xs font-semibold tracking-wider uppercase";
-          elements.heroCountdownLabel.textContent = "AWAY FROM KEYBOARD";
-
-          elements.trayStatusDot.className = "absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-cyan-400 border border-zinc-950";
-          elements.trayTooltip.textContent = `Paused: Idle (${Math.floor(state.afkAwaySeconds/60)}m AFK)`;
-          elements.systemTrayIcon.title = elements.trayTooltip.textContent;
-          elements.trayMenuStatusPill.textContent = `○ Idle (${Math.floor(state.afkAwaySeconds/60)}m)`;
-          elements.trayMenuStatusPill.className = "text-cyan-400";
-        }
-
-        // Windows 11 Taskbar Hover Preview Tile Sync
-        if (elements.previewTileTime) {
-          elements.previewTileTime.textContent = (state.status === 'stopped') 
-            ? formatHeroCountdown(state.workDurationSec) 
-            : formatHeroCountdown(remaining);
-        }
-        if (elements.previewTileLabel) {
-          if (state.status === 'running') elements.previewTileLabel.textContent = "FOCUS SESSION REMAINING";
-          else if (state.status === 'paused') elements.previewTileLabel.textContent = "SESSION PAUSED";
-          else if (state.status === 'stopped') elements.previewTileLabel.textContent = "READY TO FOCUS";
-          else if (state.status === 'afk') elements.previewTileLabel.textContent = "AWAY FROM KEYBOARD";
-        }
-
-        // Windows 11 Taskbar App Running Indicator Underline
-        if (elements.taskbarActiveLine) {
-          if (state.status === 'running') {
-            elements.taskbarActiveLine.className = "w-4 h-1 bg-blue-500 rounded-full mx-auto mt-0.5 transition-all shadow-[0_0_8px_rgba(59,130,246,0.7)]";
-          } else if (state.status === 'paused') {
-            elements.taskbarActiveLine.className = "w-2.5 h-1 bg-amber-500 rounded-full mx-auto mt-0.5 transition-all";
-          } else {
-            elements.taskbarActiveLine.className = "w-1.5 h-1 bg-zinc-600 rounded-full mx-auto mt-0.5 transition-all";
-          }
-        }
-
-        // Pre-break heads-up tray pulse (1 minute before break)
-        if (state.status === 'running' && state.preBreakHeadsUp && remaining <= 60 && remaining > 0) {
-          elements.systemTrayIcon.classList.add('ring-2', 'ring-amber-500', 'ring-offset-2', 'ring-offset-zinc-950');
-        } else {
-          elements.systemTrayIcon.classList.remove('ring-2', 'ring-amber-500', 'ring-offset-2', 'ring-offset-zinc-950');
-        }
-
-        if (window.lucide) window.lucide.createIcons();
-      }
-
-      function startWorkClock() {
-        if (state.workTimerId) clearInterval(state.workTimerId);
-        state.status = 'running';
-        updateStatusDisplay();
-
-        state.workTimerId = setInterval(() => {
-          if (state.status !== 'running') return;
-
-          if (state.currentWorkRemaining > 0) {
-            state.currentWorkRemaining = Math.max(0, state.currentWorkRemaining - 1);
-            updateStatusDisplay();
-            
-            if (state.currentWorkRemaining === 0) {
-              // Work interval elapsed: Trigger configured break!
-              clearInterval(state.workTimerId);
-              triggerBreakSession(state.tier);
-            }
-          }
-        }, 1000 / state.speedMultiplier);
-      }
-
-      // --- 7. TIER INTERVENTIONS EXECUTION ---
-      function triggerBreakSession(tier) {
-        state.status = 'break';
-        state.activeBreakTier = tier;
-        updateStatusDisplay();
-
-        // 1. Play Start Alert chime according to tier
-        playTone(state.startSound, state.startVolume);
-
-        const currentPrompt = getActivePrompt();
-
-        if (tier === 1) {
-          // TIER 1: AMBIENT NUDGE
-          // True zero-window / zero-card behavior: completely suppress toast / notification cards
-          // Strictly fire only:
-          // 1. 1-second peripheral screen-edge glow
-          // 2. Soft start alert chime (already triggered by playTone above)
-          // 3. 2-second system tray pulse icon
-          // Immediately reset the session loop without requiring clicks or showing dismiss countdowns.
-
-          // 1. 1-second peripheral screen-edge glow
-          elements.ambientEdgeOverlay.classList.remove('opacity-0');
-          elements.ambientEdgeOverlay.classList.add('ambient-screen-pulse', 'opacity-100');
-          setTimeout(() => {
-            elements.ambientEdgeOverlay.classList.remove('ambient-screen-pulse', 'opacity-100');
-            elements.ambientEdgeOverlay.classList.add('opacity-0');
-          }, 1000);
-
-          // 3. 2-second system tray pulse icon
-          elements.systemTrayIcon.classList.add('animate-pulse', 'ring-2', 'ring-cyan-400');
-          setTimeout(() => {
-            elements.systemTrayIcon.classList.remove('animate-pulse', 'ring-2', 'ring-cyan-400');
-          }, 2000);
-
-          // Immediately reset the session loop
-          state.currentWorkRemaining = state.workDurationSec;
-          startWorkClock();
-
-        } else if (tier === 2) {
-          // TIER 2: STREAMLINED SINGLE-FOCUS POPUP (360 × ~180 px)
-          // 300ms Input Debounce to prevent accidental dismissal from typing
-          elements.tier2TipTitle.textContent = currentPrompt;
-          
-          elements.tier2PopupModal.classList.remove('hidden');
-          elements.tier2PopupModal.classList.add('flex');
-          if (window.lucide) window.lucide.createIcons();
-          
-          elements.btnTier2GotIt.disabled = true;
-          elements.btnTier2GotIt.classList.add('opacity-50', 'cursor-not-allowed');
-
-          // Enforce 300ms debounce
-          setTimeout(() => {
-            elements.btnTier2GotIt.disabled = false;
-            elements.btnTier2GotIt.classList.remove('opacity-50', 'cursor-not-allowed');
-          }, 300);
-
-        } else if (tier === 3) {
-          // TIER 3: TIMED BREAK (420 × 280 px - Default)
-          state.currentBreakRemaining = state.breakDurationSec;
-          elements.tier3TimeLeft.textContent = formatTimeDigital(state.currentBreakRemaining);
-          elements.tier3ProgressBar.style.width = '0%';
-          elements.tier3TipText.textContent = currentPrompt;
-          elements.tier3CheatingNotice.classList.add('opacity-0');
-
-          elements.tier3TimedModal.classList.remove('hidden');
-          elements.tier3TimedModal.classList.add('flex');
-          if (window.lucide) window.lucide.createIcons();
-
-          runTimedBreakCountdown();
-
-        } else if (tier === 4) {
-          // TIER 4: STRICT OVERLAY (Fullscreen 80% blackout)
-          state.currentBreakRemaining = state.breakDurationSec;
-          elements.tier4TimeLeft.textContent = formatTimeDigital(state.currentBreakRemaining);
-          elements.tier4Prompt.textContent = currentPrompt;
-          elements.tier4EscRing.style.strokeDashoffset = '125.6';
-
-          elements.tier4StrictOverlay.classList.remove('hidden');
-          elements.tier4StrictOverlay.classList.add('flex');
-
-          runStrictBreakCountdown();
-        }
-      }
-
-      // Timed Break (Tier 3) Loop
-      function runTimedBreakCountdown() {
-        if (state.breakTimerId) clearInterval(state.breakTimerId);
-        const totalDuration = state.breakDurationSec;
-
-        state.breakTimerId = setInterval(() => {
-          if (state.currentBreakRemaining > 0) {
-            state.currentBreakRemaining--;
-            elements.tier3TimeLeft.textContent = formatTimeDigital(state.currentBreakRemaining);
-            
-            // Progress fills from 0% to 100%
-            const elapsed = totalDuration - state.currentBreakRemaining;
-            const pct = Math.min(100, (elapsed / totalDuration) * 100);
-            elements.tier3ProgressBar.style.width = `${pct}%`;
-
-            if (state.currentBreakRemaining === 0) {
-              clearInterval(state.breakTimerId);
-              // Break finished: Play End Chime!
-              playTone(state.endSound, state.endVolume);
-              showToast("Break complete: Safe to resume deep focus", "check-circle", "default");
-
-              setTimeout(() => {
-                elements.tier3TimedModal.classList.add('hidden');
-                elements.tier3TimedModal.classList.remove('flex');
-                
-                // Reset and start next work session
-                state.currentWorkRemaining = state.workDurationSec;
-                startWorkClock();
-              }, 800);
-            }
-          }
-        }, 1000 / state.speedMultiplier);
-      }
-
-      // Strict Break (Tier 4) Loop
-      function runStrictBreakCountdown() {
-        if (state.breakTimerId) clearInterval(state.breakTimerId);
-        const totalDuration = state.breakDurationSec;
-
-        state.breakTimerId = setInterval(() => {
-          if (state.currentBreakRemaining > 0) {
-            state.currentBreakRemaining--;
-            elements.tier4TimeLeft.textContent = formatTimeDigital(state.currentBreakRemaining);
-
-            if (state.currentBreakRemaining === 0) {
-              clearInterval(state.breakTimerId);
-              playTone(state.endSound, state.endVolume);
-              showToast("Strict session unlocked: Screen controls restored", "shield-check");
-
-              setTimeout(() => {
-                elements.tier4StrictOverlay.classList.add('hidden');
-                elements.tier4StrictOverlay.classList.remove('flex');
-                state.currentWorkRemaining = state.workDurationSec;
-                startWorkClock();
-              }, 600);
-            }
-          }
-        }, 1000 / state.speedMultiplier);
-      }
-
-      // Close Tier 2 Popup
-      function dismissTier2Popup() {
-        if (elements.btnTier2GotIt.disabled) return;
-        elements.tier2PopupModal.classList.add('hidden');
-        elements.tier2PopupModal.classList.remove('flex');
-        
-        state.currentWorkRemaining = state.workDurationSec;
-        startWorkClock();
-        showToast("Session refreshed: Focusing started", "clock");
-      }
-
-      // Skip Tier 3 Break
-      function skipTier3Break() {
-        clearInterval(state.breakTimerId);
-        elements.tier3TimedModal.classList.add('hidden');
-        elements.tier3TimedModal.classList.remove('flex');
-        
-        state.currentWorkRemaining = state.workDurationSec;
-        startWorkClock();
-        showToast("Break skipped: Work timer reset", "skip-forward", "amber");
-      }
-
-      // Tier 4 Emergency Exit Handling (Hold ESC for 5 seconds)
-      let escHoldInterval = null;
-      let escHoldElapsedMs = 0;
-      const ESC_TARGET_MS = 5000;
-
-      function startEscHold() {
-        if (elements.tier4StrictOverlay.classList.contains('hidden')) return;
-        if (escHoldInterval) return;
-
-        escHoldElapsedMs = 0;
-        escHoldInterval = setInterval(() => {
-          escHoldElapsedMs += 50;
-          const ratio = Math.min(1, escHoldElapsedMs / ESC_TARGET_MS);
-          const circumference = 125.6;
-          const offset = circumference - (circumference * ratio);
-          elements.tier4EscRing.style.strokeDashoffset = offset.toString();
-
-          if (escHoldElapsedMs >= ESC_TARGET_MS) {
-            cancelEscHold();
-            // Emergency exit confirmed
-            clearInterval(state.breakTimerId);
-            elements.tier4StrictOverlay.classList.add('hidden');
-            elements.tier4StrictOverlay.classList.remove('flex');
-            
-            state.status = 'paused';
-            updateStatusDisplay();
-            showToast("Emergency override: Break skipped. Timer paused for 15m.", "alert-triangle", "red");
-          }
-        }, 50);
-      }
-
-      function cancelEscHold() {
-        if (escHoldInterval) {
-          clearInterval(escHoldInterval);
-          escHoldInterval = null;
-        }
-        elements.tier4EscRing.style.strokeDashoffset = '125.6';
-      }
-
-      // Cheating detection for Tier 3: Mouse movement or typing triggers amber pulse
-      let cheatingThrottle = false;
-      function registerActivityDuringBreak() {
-        if (!elements.tier3TimedModal.classList.contains('hidden')) {
-          if (cheatingThrottle) return;
-          cheatingThrottle = true;
-          
-          elements.tier3CheatingNotice.classList.remove('opacity-0');
-          elements.tier3ProgressBar.classList.add('progress-cheating-pulse');
-          
-          setTimeout(() => {
-            elements.tier3CheatingNotice.classList.add('opacity-0');
-            elements.tier3ProgressBar.classList.remove('progress-cheating-pulse');
-            cheatingThrottle = false;
-          }, 1800);
-        }
-      }
-
-      window.addEventListener('mousemove', registerActivityDuringBreak);
-      window.addEventListener('keydown', (e) => {
-        // Cheating alert on keydown during Tier 3
-        registerActivityDuringBreak();
-
-        // Tier 2: Space / Enter dismissal (if debounce cleared)
-        if (!elements.tier2PopupModal.classList.contains('hidden')) {
-          if (e.key === ' ' || e.key === 'Enter') {
-            e.preventDefault();
-            dismissTier2Popup();
-          }
-        }
-
-        // Tier 3: Esc to skip
-        if (!elements.tier3TimedModal.classList.contains('hidden')) {
-          if (e.key === 'Escape') {
-            e.preventDefault();
-            skipTier3Break();
-          }
-        }
-
-        // Tier 4: Hold Esc for 5s
-        if (!elements.tier4StrictOverlay.classList.contains('hidden')) {
-          if (e.key === 'Escape') {
-            startEscHold();
-          }
-        }
-      });
-
-      window.addEventListener('keyup', (e) => {
-        if (e.key === 'Escape') {
-          cancelEscHold();
-        }
-      });
-
-      // --- 8. TABS SWITCHING LOGIC ---
-      const tabButtons = [
-        { btn: elements.tabBtnTimer, panel: elements.tabTimer },
-        { btn: elements.tabBtnSounds, panel: elements.tabSounds },
-        { btn: elements.tabBtnAdvanced, panel: elements.tabAdvanced }
-      ];
-
-      tabButtons.forEach(tab => {
-        tab.btn.addEventListener('click', () => {
-          tabButtons.forEach(t => {
-            t.panel.classList.add('hidden');
-            t.btn.className = "tab-btn px-3 py-1.5 text-xs font-medium rounded-md transition-all flex items-center justify-center gap-1.5 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-850";
-          });
-          tab.panel.classList.remove('hidden');
-          tab.btn.className = "tab-btn px-3 py-1.5 text-xs font-medium rounded-md transition-all flex items-center justify-center gap-1.5 bg-zinc-800 text-zinc-100 shadow-sm";
-          if (window.lucide) window.lucide.createIcons();
-        });
-      });
-
-      // --- 9. TIER SELECTOR & DYNAMIC VISIBILITY ---
-      function setTier(newTier) {
-        state.tier = parseInt(newTier);
-        elements.tierButtons.forEach(btn => {
-          const t = parseInt(btn.dataset.tier);
-          if (t === state.tier) {
-            btn.className = "tier-btn relative group py-1.5 px-2 rounded-md text-xs font-medium transition-all bg-zinc-800 text-zinc-100 shadow-sm text-center";
-          } else {
-            btn.className = "tier-btn relative group py-1.5 px-2 rounded-md text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200 text-center";
-          }
-        });
-
-        // Dynamic Window Shell Height & Mount Visibility:
-        // Base / Compact Height (Ambient or Popup active): min-h-[440px] h-[440px]
-        // Expanded Height (Timed or Strict active): min-h-[530px] h-[530px]
-        if (state.tier === 1 || state.tier === 2) {
-          elements.breakLengthContainer.classList.add('hidden', 'opacity-0', 'translate-y-1');
-          elements.breakLengthContainer.classList.remove('opacity-100', 'translate-y-0');
-          
-          elements.mainHub.classList.remove('h-[530px]', 'min-h-[530px]');
-          elements.mainHub.classList.add('h-[440px]', 'min-h-[440px]');
-          
-          elements.endSoundPanel.classList.add('opacity-40', 'pointer-events-none');
-          elements.muteSafeguardAlert.classList.add('hidden');
-        } else {
-          elements.breakLengthContainer.classList.remove('hidden');
-          // Smooth fade/slide-in
-          requestAnimationFrame(() => {
-            elements.breakLengthContainer.classList.remove('opacity-0', 'translate-y-1');
-            elements.breakLengthContainer.classList.add('opacity-100', 'translate-y-0');
-          });
-
-          elements.mainHub.classList.remove('h-[440px]', 'min-h-[440px]');
-          elements.mainHub.classList.add('h-[530px]', 'min-h-[530px]');
-
-          elements.endSoundPanel.classList.remove('opacity-40', 'pointer-events-none');
-          checkMuteSafeguard();
-        }
-      }
-
-      elements.tierButtons.forEach(btn => {
-        btn.addEventListener('click', () => setTier(btn.dataset.tier));
-      });
-
-      // Presets for Work Duration (20m, 30m, 45m, 60m)
-      elements.presetWorkButtons.forEach(btn => {
-        btn.addEventListener('click', () => {
-          elements.inputWorkH.value = btn.dataset.h;
-          elements.inputWorkM.value = btn.dataset.m;
-          readInputsToState();
-          showToast(`Work duration set to ${btn.textContent.trim()}`, "clock");
-        });
-      });
-
-      // Presets for Break Duration (20s, 03m, 05m, 10m)
-      elements.presetBreakButtons.forEach(btn => {
-        btn.addEventListener('click', () => {
-          elements.inputBreakM.value = btn.dataset.m;
-          elements.inputBreakS.value = btn.dataset.s;
-          readInputsToState();
-          showToast(`Break duration set to ${btn.textContent.trim()}`, "coffee");
-        });
-      });
-
-      [elements.inputWorkH, elements.inputWorkM, elements.inputBreakM, elements.inputBreakS].forEach(input => {
-        input.addEventListener('input', readInputsToState);
-      });
-
-      // --- 10. SOUNDS & PROMPTS AUTO-SAVE HANDLING ---
-      function checkMuteSafeguard() {
-        if ((state.tier === 3 || state.tier === 4) && state.endVolume === 0) {
-          elements.muteSafeguardAlert.classList.remove('hidden');
-        } else {
-          elements.muteSafeguardAlert.classList.add('hidden');
-        }
-      }
-
-      elements.selectStartSound.addEventListener('change', (e) => {
-        state.startSound = e.target.value;
-      });
-
-      elements.sliderStartVol.addEventListener('input', (e) => {
-        state.startVolume = parseInt(e.target.value) / 100;
-        elements.startVolReadout.textContent = `${e.target.value}%`;
-      });
-
-      elements.btnTestStartSound.addEventListener('click', () => {
-        playTone(state.startSound, state.startVolume);
-      });
-
-      elements.selectEndSound.addEventListener('change', (e) => {
-        state.endSound = e.target.value;
-      });
-
-      elements.sliderEndVol.addEventListener('input', (e) => {
-        state.endVolume = parseInt(e.target.value) / 100;
-        elements.endVolReadout.textContent = `${e.target.value}%`;
-        checkMuteSafeguard();
-      });
-
-      elements.btnTestEndSound.addEventListener('click', () => {
-        playTone(state.endSound, state.endVolume);
-      });
-
-      // Rest Prompts 2-Segment Pill Switcher & Textarea
-      function setPromptSource(source) {
-        state.promptSource = source;
-        elements.promptSourceButtons.forEach(btn => {
-          if (btn.dataset.source === source) {
-            btn.className = "prompt-source-btn flex-1 py-1.5 px-3 rounded-md text-xs font-medium transition-colors bg-zinc-800 text-zinc-100 shadow-sm border border-zinc-700/50 text-center";
-          } else {
-            btn.className = "prompt-source-btn flex-1 py-1.5 px-3 rounded-md text-xs font-medium transition-colors text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/50 text-center";
-          }
-        });
-
-        if (source === 'custom') {
-          elements.customPromptsContainer.classList.remove('hidden');
-        } else {
-          elements.customPromptsContainer.classList.add('hidden');
-        }
-      }
-
-      elements.promptSourceButtons.forEach(btn => {
-        btn.addEventListener('click', () => {
-          setPromptSource(btn.dataset.source);
-        });
-      });
-
-      elements.customPromptsInput.addEventListener('input', (e) => {
-        state.customPrompts = e.target.value;
-      });
-
-      elements.togglePreBreak.addEventListener('change', (e) => {
-        state.preBreakHeadsUp = e.target.checked;
-      });
-
-      // --- 11. ADVANCED / SYSTEM HARMONY TAB TOGGLES ---
-      elements.btnAfkDec.addEventListener('click', () => {
-        const val = Math.max(1, (parseInt(elements.inputAfkMins.value) || 3) - 1);
-        elements.inputAfkMins.value = val;
-        state.afkThresholdMins = val;
-      });
-      elements.btnAfkInc.addEventListener('click', () => {
-        const val = Math.min(15, (parseInt(elements.inputAfkMins.value) || 3) + 1);
-        elements.inputAfkMins.value = val;
-        state.afkThresholdMins = val;
-      });
-      elements.inputAfkMins.addEventListener('input', (e) => {
-        state.afkThresholdMins = parseInt(e.target.value) || 3;
-      });
-
-      elements.toggleAfk.addEventListener('change', (e) => {
-        state.afkDetection = e.target.checked;
-      });
-      elements.togglePresentation.addEventListener('change', (e) => {
-        state.presentationShield = e.target.checked;
-      });
-      elements.toggleStartup.addEventListener('change', (e) => {
-        state.startupLaunch = e.target.checked;
-      });
-
-      // --- 12. PERSISTENT STICKY FOOTER ACTIONS (3-Button Stateful Pattern) ---
-      // Left: Preview Break UI
-      elements.btnPreviewBreak.addEventListener('click', () => {
-        triggerBreakSession(state.tier);
-      });
-
-      // Center: Pause / Resume
-      elements.btnPauseResume.addEventListener('click', () => {
-        if (state.status === 'running') {
-          state.status = 'paused';
-          updateStatusDisplay();
-          showToast("Focus countdown paused", "pause", "amber");
-        } else if (state.status === 'paused' || state.status === 'afk') {
-          startWorkClock();
-          showToast("Focus countdown resumed", "play", "default");
-        }
-      });
-
-      // Right: Stateful CTA (Start Session / Stop Session)
-      elements.btnStartStop.addEventListener('click', () => {
-        if (state.status === 'running' || state.status === 'paused' || state.status === 'afk') {
-          // Stop running session
-          if (state.workTimerId) clearInterval(state.workTimerId);
-          state.status = 'stopped';
-          state.currentWorkRemaining = state.workDurationSec;
-          updateStatusDisplay();
-          showToast("Focus session stopped. Ready to start.", "square", "amber");
-        } else {
-          // Start fresh session
-          if (!readInputsToState()) return;
-          state.currentWorkRemaining = state.workDurationSec;
-          startWorkClock();
-          showToast("Focus session started!", "timer", "default");
-        }
-      });
-
-      // --- 13. WINDOW CONTROLS & VISIBILITY ---
-      function toggleHubWindow(forceOpen) {
-        if (forceOpen === undefined) {
-          state.isWindowOpen = !state.isWindowOpen;
-        } else {
-          state.isWindowOpen = forceOpen;
-        }
-
-        if (state.isWindowOpen) {
-          elements.mainHub.classList.remove('hidden', 'scale-95', 'opacity-0');
-          elements.mainHub.classList.add('flex', 'scale-100', 'opacity-100');
-          elements.taskbarActiveLine.classList.remove('hidden');
-        } else {
-          elements.mainHub.classList.add('scale-95', 'opacity-0');
-          setTimeout(() => {
-            elements.mainHub.classList.add('hidden');
-            elements.mainHub.classList.remove('flex');
-          }, 150);
-          elements.taskbarActiveLine.classList.add('hidden');
-        }
-      }
-
-      elements.btnWinMinimize.addEventListener('click', () => {
-        toggleHubWindow(false);
-        showToast("FocusUtility minimized to system tray", "minimize-2");
-      });
-
-      elements.btnWinMaximize.addEventListener('click', () => {
-        showToast("Window locked at native 520px adaptive utility geometry", "square");
-      });
-
-      elements.btnWinClose.addEventListener('click', () => {
-        toggleHubWindow(false);
-        showToast("Running quietly in background", "info");
-      });
-
-      elements.taskbarAppPill.addEventListener('click', () => {
-        toggleHubWindow();
-      });
-
-      // Left-Click System Tray Icon: Toggles Main Control Hub
-      elements.systemTrayIcon.addEventListener('click', (e) => {
-        e.stopPropagation();
-        elements.trayContextMenu.classList.add('hidden');
-        toggleHubWindow();
-      });
-
-      // Right-Click System Tray Icon: Context Menu
-      elements.systemTrayIcon.addEventListener('contextmenu', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        elements.trayContextMenu.classList.toggle('hidden');
-      });
-
-      // Dismiss Context menu on outside click
-      window.addEventListener('click', (e) => {
-        if (!elements.trayContextMenu.contains(e.target) && e.target !== elements.systemTrayIcon) {
-          elements.trayContextMenu.classList.add('hidden');
-        }
-      });
-
-      // Tray Menu Actions
-      elements.menuItemBreakNow.addEventListener('click', () => {
-        elements.trayContextMenu.classList.add('hidden');
-        triggerBreakSession(state.tier);
-      });
-
-      elements.menuPause30m.addEventListener('click', () => {
-        elements.trayContextMenu.classList.add('hidden');
-        state.status = 'paused';
-        updateStatusDisplay();
-        showToast("Timer paused for 30 minutes", "pause", "amber");
-      });
-
-      elements.menuPause1h.addEventListener('click', () => {
-        elements.trayContextMenu.classList.add('hidden');
-        state.status = 'paused';
-        updateStatusDisplay();
-        showToast("Timer paused for 1 hour", "pause", "amber");
-      });
-
-      elements.menuPauseTomorrow.addEventListener('click', () => {
-        elements.trayContextMenu.classList.add('hidden');
-        state.status = 'paused';
-        updateStatusDisplay();
-        showToast("Timer paused until tomorrow morning", "moon", "amber");
-      });
-
-      elements.menuItemSettings.addEventListener('click', () => {
-        elements.trayContextMenu.classList.add('hidden');
-        toggleHubWindow(true);
-      });
-
-      elements.menuItemQuit.addEventListener('click', () => {
-        elements.trayContextMenu.classList.add('hidden');
-        toggleHubWindow(false);
-        clearInterval(state.workTimerId);
-        state.status = 'stopped';
-        updateStatusDisplay();
-        showToast("FocusUtility suspended. Click tray to restart.", "power", "red");
-      });
-
-      // --- 14. DEV & SIMULATION TOOLBAR RIG ---
-      // Jump to 00:02
-      elements.btnDevJump.addEventListener('click', () => {
-        state.currentWorkRemaining = 2;
-        startWorkClock();
-        showToast("Clock advanced to 00:02 — Break incoming!", "fast-forward", "amber");
-      });
-
-      // Simulate 3m AFK (Away From Keyboard)
-      elements.btnDevAfk.addEventListener('click', () => {
-        if (!state.isAfkSimulated) {
-          state.isAfkSimulated = true;
-          state.status = 'afk';
-          state.afkAwaySeconds = state.afkThresholdMins * 60;
-          updateStatusDisplay();
-          elements.btnDevAfkText.textContent = "Return to Desk";
-          showToast(`AFK Hook: Inactivity detected (${state.afkThresholdMins}m). Session paused.`, "coffee", "amber");
-        } else {
-          // Returning to desk: check natural break rule
-          state.isAfkSimulated = false;
-          elements.btnDevAfkText.textContent = "Simulate 3m AFK";
-          
-          const awayLongerThanBreak = state.afkAwaySeconds >= state.breakDurationSec;
-          if (awayLongerThanBreak) {
-            state.currentWorkRemaining = state.workDurationSec;
-            showToast("Welcome back! Natural break detected: Session refreshed.", "sparkles", "default");
-          } else {
-            showToast("Welcome back! Session resumed where you left off.", "play", "default");
-          }
-          startWorkClock();
-        }
-      });
-
-      // Reset Timer
-      elements.btnDevReset.addEventListener('click', () => {
-        state.currentWorkRemaining = state.workDurationSec;
-        startWorkClock();
-        showToast("Timer reset to default focus session", "rotate-ccw");
-      });
-
-      // Toggle Hub via toolbar
-      elements.btnDevToggleHub.addEventListener('click', () => {
-        toggleHubWindow();
-      });
-
-      // Button listeners on modals
-      elements.btnTier2GotIt.addEventListener('click', dismissTier2Popup);
-      elements.btnTier3Skip.addEventListener('click', skipTier3Break);
-
-      // --- 15. OS CLOCK TICKER (Windows 11 Live 2-Line Format) ---
-      function updateOSClock() {
-        const now = new Date();
-        const timeStr = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true });
-        const dateStr = now.toLocaleDateString([], { month: '2-digit', day: '2-digit', year: 'numeric' });
-        
-        if (elements.osClockTime) elements.osClockTime.textContent = timeStr;
-        if (elements.osClockDate) elements.osClockDate.textContent = dateStr;
-        if (elements.osClock) elements.osClock.textContent = timeStr;
-      }
-      setInterval(updateOSClock, 1000);
-      updateOSClock();
-
-      // Windows 11 Start & Widget simulation feedback
-      if (elements.taskbarStartBtn) {
-        elements.taskbarStartBtn.addEventListener('click', () => {
-          showToast("Windows 11 Start Menu simulation", "layout-grid");
-        });
-      }
-      if (elements.taskbarWeatherWidget) {
-        elements.taskbarWeatherWidget.addEventListener('click', () => {
-          showToast("Windows 11 Widgets: 24°C Partly Cloudy", "cloud-sun");
-        });
-      }
-
-      // --- 16. INITIAL BOOTSTRAP ---
-      updateInputsFromState();
-      setTier(3); // Timed Break (Default)
-      startWorkClock();
-
-      // Show welcome toast
-      setTimeout(() => {
-        showToast("FocusUtility active in system tray. 30m work session running.", "timer");
-      }, 500);
-
-    })();
-  </script>
+  <!-- MODULAR APPLICATION ENGINE SCRIPT -->
+  <script type="module" src="/src/main.js"></script>
 </body>
 </html>

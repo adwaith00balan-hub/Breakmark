@@ -1,0 +1,139 @@
+// =========================================================================
+// WINDOWS 11 TASKBAR, SYSTEM TRAY & CLOCK COMPONENT
+// =========================================================================
+import './taskbar.css';
+import { state } from '../../core/state.js';
+import { showToast } from '../../core/toast.js';
+
+export function initTaskbar({ toggleHubWindow, triggerBreak, updateStatusDisplay }) {
+  const elements = {
+    desktopTaskbar: document.getElementById('desktopTaskbar'),
+    taskbarAppPill: document.getElementById('taskbarAppPill'),
+    taskbarActiveLine: document.getElementById('taskbarActiveLine'),
+    previewTileTime: document.getElementById('previewTileTime'),
+    previewTileLabel: document.getElementById('previewTileLabel'),
+    taskbarStartBtn: document.getElementById('taskbarStartBtn'),
+    taskbarWeatherWidget: document.getElementById('taskbarWeatherWidget'),
+    systemTrayIcon: document.getElementById('systemTrayIcon'),
+    trayStatusDot: document.getElementById('trayStatusDot'),
+    trayTooltip: document.getElementById('trayTooltip'),
+    trayContextMenu: document.getElementById('trayContextMenu'),
+    trayMenuStatusPill: document.getElementById('trayMenuStatusPill'),
+    menuItemBreakNow: document.getElementById('menuItemBreakNow'),
+    menuPause30m: document.getElementById('menuPause30m'),
+    menuPause1h: document.getElementById('menuPause1h'),
+    menuPauseTomorrow: document.getElementById('menuPauseTomorrow'),
+    menuItemSettings: document.getElementById('menuItemSettings'),
+    menuItemQuit: document.getElementById('menuItemQuit'),
+    osClockTime: document.getElementById('osClockTime'),
+    osClockDate: document.getElementById('osClockDate'),
+    osClock: document.getElementById('osClock'),
+  };
+
+  // OS Clock ticker
+  function updateOSClock() {
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true });
+    const dateStr = now.toLocaleDateString([], { month: '2-digit', day: '2-digit', year: 'numeric' });
+    
+    if (elements.osClockTime) elements.osClockTime.textContent = timeStr;
+    if (elements.osClockDate) elements.osClockDate.textContent = dateStr;
+    if (elements.osClock) elements.osClock.textContent = timeStr;
+  }
+  setInterval(updateOSClock, 1000);
+  updateOSClock();
+
+  // App pill click
+  if (elements.taskbarAppPill) {
+    elements.taskbarAppPill.addEventListener('click', () => {
+      toggleHubWindow();
+    });
+  }
+
+  // System Tray click
+  if (elements.systemTrayIcon) {
+    elements.systemTrayIcon.addEventListener('click', (e) => {
+      e.stopPropagation();
+      elements.trayContextMenu.classList.add('hidden');
+      toggleHubWindow();
+    });
+
+    elements.systemTrayIcon.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      elements.trayContextMenu.classList.toggle('hidden');
+    });
+  }
+
+  // Dismiss context menu on click outside
+  window.addEventListener('click', (e) => {
+    if (!elements.trayContextMenu.contains(e.target) && e.target !== elements.systemTrayIcon) {
+      elements.trayContextMenu.classList.add('hidden');
+    }
+  });
+
+  // Tray menu items
+  if (elements.menuItemBreakNow) {
+    elements.menuItemBreakNow.addEventListener('click', () => {
+      elements.trayContextMenu.classList.add('hidden');
+      triggerBreak(state.tier);
+    });
+  }
+
+  if (elements.menuPause30m) {
+    elements.menuPause30m.addEventListener('click', () => {
+      elements.trayContextMenu.classList.add('hidden');
+      state.status = 'paused';
+      updateStatusDisplay();
+      showToast("Timer paused for 30 minutes", "pause", "amber");
+    });
+  }
+
+  if (elements.menuPause1h) {
+    elements.menuPause1h.addEventListener('click', () => {
+      elements.trayContextMenu.classList.add('hidden');
+      state.status = 'paused';
+      updateStatusDisplay();
+      showToast("Timer paused for 1 hour", "pause", "amber");
+    });
+  }
+
+  if (elements.menuPauseTomorrow) {
+    elements.menuPauseTomorrow.addEventListener('click', () => {
+      elements.trayContextMenu.classList.add('hidden');
+      state.status = 'paused';
+      updateStatusDisplay();
+      showToast("Timer paused until tomorrow morning", "moon", "amber");
+    });
+  }
+
+  if (elements.menuItemSettings) {
+    elements.menuItemSettings.addEventListener('click', () => {
+      elements.trayContextMenu.classList.add('hidden');
+      toggleHubWindow(true);
+    });
+  }
+
+  if (elements.menuItemQuit) {
+    elements.menuItemQuit.addEventListener('click', () => {
+      elements.trayContextMenu.classList.add('hidden');
+      toggleHubWindow(false);
+      clearInterval(state.workTimerId);
+      state.status = 'stopped';
+      updateStatusDisplay();
+      showToast("FocusUtility suspended. Click tray to restart.", "power", "red");
+    });
+  }
+
+  // Taskbar Start & Widgets simulation feedback
+  if (elements.taskbarStartBtn) {
+    elements.taskbarStartBtn.addEventListener('click', () => {
+      showToast("Windows 11 Start Menu simulation", "layout-grid");
+    });
+  }
+  if (elements.taskbarWeatherWidget) {
+    elements.taskbarWeatherWidget.addEventListener('click', () => {
+      showToast("Windows 11 Widgets: 24°C Partly Cloudy", "cloud-sun");
+    });
+  }
+}
