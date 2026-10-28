@@ -195,7 +195,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (window.lucide) window.lucide.createIcons();
 
   const { toggleHubWindow } = initHeader();
-  
+
   interventions = initInterventions({
     onBreakComplete: startWorkClock,
     updateStatusDisplay,

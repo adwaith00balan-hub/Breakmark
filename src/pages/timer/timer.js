@@ -14,7 +14,7 @@ export function initTimerTab({ onStateChange, triggerBreak }) {
     tabTimer: document.getElementById('tabTimer'),
     tabSounds: document.getElementById('tabSounds'),
     tabAdvanced: document.getElementById('tabAdvanced'),
-    
+
     heroCountdownCard: document.getElementById('heroCountdownCard'),
     heroCountdown: document.getElementById('heroCountdown'),
     heroCountdownLabel: document.getElementById('heroCountdownLabel'),
@@ -128,10 +128,10 @@ export function initTimerTab({ onStateChange, triggerBreak }) {
     if (state.tier === 1 || state.tier === 2) {
       elements.breakLengthContainer.classList.add('hidden', 'opacity-0', 'translate-y-1');
       elements.breakLengthContainer.classList.remove('opacity-100', 'translate-y-0');
-      
+
       elements.mainHub.classList.remove('h-[530px]', 'min-h-[530px]', 'h-[669px]', 'min-h-[669px]');
       elements.mainHub.classList.add('h-[440px]', 'min-h-[440px]');
-      
+
       if (elements.endSoundPanel) elements.endSoundPanel.classList.add('opacity-40', 'pointer-events-none');
       if (elements.muteSafeguardAlert) elements.muteSafeguardAlert.classList.add('hidden');
     } else {
