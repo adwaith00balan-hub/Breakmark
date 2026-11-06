@@ -2,18 +2,148 @@
    INTERVENTIONS & BREAK MODALS STYLING
    ========================================================================= */
 
-/* Ambient Tier Edge Breathing Animation (1-second subtle peripheral pulse) */
+/* Ambient Tier Edge Breathing Animation (Screen 1 Timer Card: Inset Peripheral Bloom Pulse) */
 @keyframes edgePulse {
   0%, 100% {
-    box-shadow: inset 0 0 0px 0px rgba(56, 189, 248, 0);
+    box-shadow: 
+      inset 0 0 0px 0px rgba(255, 255, 255, 0),
+      inset 0 0 0px 0px rgba(255, 159, 32, 0),
+      inset 0 0 0px 0px rgba(179, 113, 26, 0);
   }
   50% {
-    box-shadow: inset 0 0 54px 14px rgba(56, 189, 248, 0.5);
+    /* Multi-stop peripheral bloom derived directly from Screen 1 Timer Card:
+       1. Inner highlight: soft cream (rgba(255, 228, 193, 0.45))
+       2. Mid radiant body: vibrant core brand amber (rgba(255, 159, 32, 0.6))
+       3. Deep peripheral falloff: rich honey amber (rgba(179, 113, 26, 0.4)) */
+    box-shadow: 
+      inset 0 0 24px 6px rgba(255, 228, 193, 0.45),
+      inset 0 0 54px 14px rgba(255, 159, 32, 0.6),
+      inset 0 0 88px 24px rgba(179, 113, 26, 0.4);
   }
 }
+
 .ambient-screen-pulse {
-  animation: edgePulse 1.0s ease-in-out forwards;
+  animation: edgePulse 1.8s cubic-bezier(0.4, 0.0, 0.2, 1) forwards;
 }
+
+/* Realme UI-Style Center-Out Expansion Animations (Method 1: Hardware GPU Transform) */
+@keyframes realmeEdgeExpandV {
+  0% {
+    opacity: 0;
+    transform: scaleY(0.04);
+  }
+  25% {
+    opacity: 0.85;
+    transform: scaleY(0.5); /* Slow, graceful initial ignition from center */
+  }
+  55% {
+    opacity: 1;
+    transform: scaleY(0.95); /* Swells to full length */
+  }
+  70% {
+    opacity: 0.95;
+    transform: scaleY(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleY(1.03); /* Softly exhales into darkness */
+  }
+}
+
+@keyframes realmeEdgeExpandH {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.04);
+  }
+  25% {
+    opacity: 0.85;
+    transform: scaleX(0.5); /* Slow, graceful initial ignition from center */
+  }
+  55% {
+    opacity: 1;
+    transform: scaleX(0.95); /* Swells to full length */
+  }
+  70% {
+    opacity: 0.95;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1.03); /* Softly exhales into darkness */
+  }
+}
+
+.ambient-specular-pillar {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: center center;
+  will-change: transform, opacity;
+  /* Tiny blur (1.5px) for organic OLED emissive glass light without harsh aliasing */
+  filter: blur(1.5px);
+  -webkit-filter: blur(1.5px);
+}
+
+.ambient-screen-pulse .ambient-specular-v {
+  animation: realmeEdgeExpandV 1.8s cubic-bezier(0.4, 0.0, 0.2, 1) forwards;
+}
+
+.ambient-screen-pulse .ambient-specular-h {
+  animation: realmeEdgeExpandH 1.8s cubic-bezier(0.4, 0.0, 0.2, 1) forwards;
+}
+
+/* Vertical Rims (Left & Right) */
+.ambient-specular-v {
+  top: 0;
+  bottom: 0;
+  width: 3.5px;
+  background: linear-gradient(
+    180deg,
+    rgba(254, 182, 53, 0) 0%,
+    rgba(254, 182, 53, 0.4) 15%,
+    rgba(255, 207, 75, 0.85) 35%,
+    #ffffff 50%,
+    rgba(255, 207, 75, 0.85) 65%,
+    rgba(254, 182, 53, 0.4) 85%,
+    rgba(254, 182, 53, 0) 100%
+  );
+  box-shadow: 0 0 12px 2px rgba(255, 207, 75, 0.7);
+}
+
+.ambient-specular-left {
+  left: 0;
+}
+
+.ambient-specular-right {
+  right: 0;
+}
+
+/* Horizontal Rims (Top & Bottom) */
+.ambient-specular-h {
+  left: 0;
+  right: 0;
+  height: 3.5px;
+  background: linear-gradient(
+    90deg,
+    rgba(254, 182, 53, 0) 0%,
+    rgba(254, 182, 53, 0.4) 15%,
+    rgba(255, 207, 75, 0.85) 35%,
+    #ffffff 50%,
+    rgba(255, 207, 75, 0.85) 65%,
+    rgba(254, 182, 53, 0.4) 85%,
+    rgba(254, 182, 53, 0) 100%
+  );
+  box-shadow: 0 0 12px 2px rgba(255, 207, 75, 0.7);
+}
+
+.ambient-specular-top {
+  top: 0;
+}
+
+.ambient-specular-bottom {
+  bottom: 0;
+}
+
 
 /* Cheating pulse on Timed Break progress bar */
 @keyframes amberWarningPulse {
@@ -26,4 +156,113 @@
 }
 .progress-cheating-pulse {
   animation: amberWarningPulse 0.6s ease-in-out 3;
+}
+
+/* =========================================================================
+   UNIFIED MODAL SEMANTIC LAYOUT CLASSES
+   ========================================================================= */
+.bm-modal-card {
+  position: relative;
+  width: var(--semantic-modal-width);
+  border-radius: var(--semantic-modal-radius);
+  background: var(--bm-tier-card-glow);
+  padding: var(--semantic-modal-padding);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  overflow: hidden;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.85);
+  transition: all 300ms ease;
+}
+
+.bm-modal-stroke-overlay {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--semantic-modal-radius);
+  pointer-events: none;
+  padding: 1.25px;
+  opacity: .5;
+  background: var(--bm-modal-border);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.bm-modal-icon-badge {
+  width: 64px;
+  height: 64px;
+  border-radius: 9999px;
+  background: #1f1f1f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+  position: relative;
+  padding: 1.25px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #ebd1ad 0%, #e79629 15%, #34240f 100%);
+  margin-bottom: var(--semantic-modal-gap-icon-bottom);
+}
+
+.bm-modal-icon-badge-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  background: #1f1f1f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bm-modal-title {
+  font-family: var(--primitive-fontFamily-ui);
+  font-size: var(--semantic-modal-title-size);
+  font-weight: var(--semantic-modal-title-weight);
+  line-height: var(--semantic-modal-title-line-height);
+  letter-spacing: var(--semantic-modal-title-letter-spacing);
+  color: var(--semantic-modal-title-color);
+  max-width: var(--semantic-modal-title-max-width);
+  margin-left: auto;
+  margin-right: auto;
+  margin-bottom: var(--semantic-modal-gap-title-bottom);
+}
+
+.bm-modal-timer {
+  font-family: var(--primitive-fontFamily-mono);
+  font-size: var(--primitive-fontSize-48);
+  font-weight: 500;
+  letter-spacing: -1.5px;
+  color: var(--primitive-color-text-50);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  margin-bottom: var(--semantic-modal-gap-timer-bottom);
+}
+
+.bm-modal-clock-hero {
+  font-family: var(--primitive-fontFamily-mono);
+  font-size: 64px;
+  font-weight: 500;
+  letter-spacing: -2px;
+  color: var(--primitive-color-text-50);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  margin-bottom: var(--semantic-modal-gap-timer-bottom);
+}
+
+.bm-modal-progress-track {
+  width: 340px;
+  height: 6px;
+  background-color: var(--primitive-color-background-900);
+  border-radius: 9999px;
+  overflow: hidden;
+  margin-bottom: var(--semantic-modal-gap-progress-bottom);
+}
+
+.bm-modal-footer-skip {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 4px;
 }

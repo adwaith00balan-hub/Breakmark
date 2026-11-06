@@ -225,11 +225,9 @@
       <!-- 2.1 Window Header Bar -->
       <div class="h-10 border-b border-zinc-800/80 bg-zinc-900/80 px-3.5 flex items-center justify-between shrink-0 cursor-default select-none">
         <!-- Brand & App Identity -->
-        <div class="flex items-center gap-2">
-          <div class="w-5 h-5 rounded bg-zinc-800 border border-zinc-700/80 flex items-center justify-center text-zinc-100">
-            <i data-lucide="timer" class="w-3.5 h-3.5"></i>
-          </div>
-          <span class="font-semibold text-xs text-zinc-100 tracking-tight">FocusUtility</span>
+        <div class="flex items-center">
+          <!-- Official BreakMark Title bar Vector Asset -->
+          <img src="./Logo Assets/Title bar.svg" alt="BreakMark" class="h-4 w-auto shrink-0 select-none pointer-events-none" height="16" width="116" />
         </div>
 
         <!-- Window Controls: Minimize, Maximize, Close -->
@@ -816,7 +814,7 @@
           <i data-lucide="timer" class="w-4 h-4"></i>
           
           <!-- Running Status Dot -->
-          <span id="trayStatusDot" class="absolute top-1 right-1 w-2 h-2 rounded-full bg-emerald-500 border border-[#1c1c1f]"></span>
+          <span id="trayStatusDot" class="absolute -top-[2px] -left-[2px] w-[7px] h-[7px] rounded-full bg-[#22c55e] ring-[1.5px] ring-[#0c0c0e] shadow-sm"></span>
           
           <!-- Windows 11 Acrylic Tray Tooltip -->
           <div id="trayTooltip" class="hidden group-hover:block absolute bottom-full mb-2 right-0 whitespace-nowrap bg-[#202023]/95 backdrop-blur-xl border border-white/10 text-zinc-200 text-[11px] px-2.5 py-1 rounded-md shadow-xl pointer-events-none z-50 font-sans">
@@ -1210,12 +1208,12 @@
       // --- 5. UI NOTIFICATION TOASTS ---
       function showToast(message, icon = 'info', type = 'default') {
         const toast = document.createElement('div');
-        toast.className = `px-3.5 py-2.5 rounded-lg border text-xs font-sans shadow-2xl flex items-center gap-2 select-none animate-in slide-in-from-bottom-2 fade-in duration-200 pointer-events-auto ${
+        toast.className = `px-3.5 py-2.5 rounded-lg border text-xs font-sans shadow-2xl flex items-center gap-2 select-none animate-in slide-in-from-bottom-2 fade-in duration-200 pointer-events-auto backdrop-blur-md ${
           type === 'amber'
-            ? 'bg-amber-950/80 border-amber-800 text-amber-200'
+            ? 'bg-amber-950/70 border-amber-500/20 text-amber-200'
             : type === 'red'
-            ? 'bg-red-950/80 border-red-800 text-red-200'
-            : 'bg-zinc-900 border-zinc-800 text-zinc-200'
+            ? 'bg-red-950/70 border-red-500/20 text-red-200'
+            : 'bg-zinc-900/90 border-white/10 text-zinc-200'
         }`;
 
         let iconColor = 'text-zinc-400';
@@ -1324,7 +1322,7 @@
 
           const tierNames = { 1: 'Ambient', 2: 'Popup', 3: 'Timed', 4: 'Strict' };
           const trayDynamicTooltip = `Break in ${timeText} (Tier ${state.tier}: ${tierNames[state.tier]})`;
-          elements.trayStatusDot.className = "absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 border border-zinc-950";
+          elements.trayStatusDot.className = "absolute -top-[2px] -left-[2px] w-[7px] h-[7px] rounded-full bg-[#22c55e] ring-[1.5px] ring-[#0c0c0e] shadow-sm";
           elements.trayTooltip.textContent = trayDynamicTooltip;
           elements.systemTrayIcon.title = trayDynamicTooltip;
           elements.trayMenuStatusPill.textContent = `● Focusing: ${timeText}`;
@@ -1346,7 +1344,7 @@
           elements.heroCountdownLabel.className = "text-amber-400 text-xs font-semibold tracking-wider uppercase";
           elements.heroCountdownLabel.textContent = "SESSION PAUSED";
 
-          elements.trayStatusDot.className = "absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-500 border border-zinc-950";
+          elements.trayStatusDot.className = "absolute -top-[2px] -left-[2px] w-[7px] h-[7px] rounded-full bg-[#f59e0b] ring-[1.5px] ring-[#0c0c0e] shadow-sm";
           elements.trayTooltip.textContent = "Paused: Idle";
           elements.systemTrayIcon.title = "Paused: Idle";
           elements.trayMenuStatusPill.textContent = `⏸ Paused (${timeText})`;
@@ -1369,7 +1367,7 @@
           elements.heroCountdownLabel.className = "text-zinc-500 text-xs font-semibold tracking-wider uppercase";
           elements.heroCountdownLabel.textContent = "READY TO FOCUS";
 
-          elements.trayStatusDot.className = "absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-zinc-500 border border-zinc-950";
+          elements.trayStatusDot.className = "absolute -top-[2px] -left-[2px] w-[7px] h-[7px] rounded-full bg-[#71717a] ring-[1.5px] ring-[#0c0c0e] shadow-sm";
           elements.trayTooltip.textContent = "Paused: Idle";
           elements.systemTrayIcon.title = "Paused: Idle";
           elements.trayMenuStatusPill.textContent = `○ Ready (${formatStatusDisplay(state.workDurationSec)})`;
@@ -1391,7 +1389,7 @@
           elements.heroCountdownLabel.className = "text-cyan-400 text-xs font-semibold tracking-wider uppercase";
           elements.heroCountdownLabel.textContent = "AWAY FROM KEYBOARD";
 
-          elements.trayStatusDot.className = "absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-cyan-400 border border-zinc-950";
+          elements.trayStatusDot.className = "absolute -top-[2px] -left-[2px] w-[7px] h-[7px] rounded-full bg-[#22d3ee] ring-[1.5px] ring-[#0c0c0e] shadow-sm";
           elements.trayTooltip.textContent = `Paused: Idle (${Math.floor(state.afkAwaySeconds/60)}m AFK)`;
           elements.systemTrayIcon.title = elements.trayTooltip.textContent;
           elements.trayMenuStatusPill.textContent = `○ Idle (${Math.floor(state.afkAwaySeconds/60)}m)`;
@@ -1424,9 +1422,9 @@
 
         // Pre-break heads-up tray pulse (1 minute before break)
         if (state.status === 'running' && state.preBreakHeadsUp && remaining <= 60 && remaining > 0) {
-          elements.systemTrayIcon.classList.add('ring-2', 'ring-amber-500', 'ring-offset-2', 'ring-offset-zinc-950');
+          elements.systemTrayIcon.classList.add('animate-pulse');
         } else {
-          elements.systemTrayIcon.classList.remove('ring-2', 'ring-amber-500', 'ring-offset-2', 'ring-offset-zinc-950');
+          elements.systemTrayIcon.classList.remove('animate-pulse');
         }
 
         if (window.lucide) window.lucide.createIcons();

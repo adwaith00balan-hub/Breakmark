@@ -3,7 +3,6 @@
 // =========================================================================
 import './footer.css';
 import { state } from '../../core/state.js';
-import { showToast } from '../../core/toast.js';
 
 export function initFooter({ triggerBreak, startClock, updateStatusDisplay, readInputsToState }) {
   const elements = {
@@ -29,10 +28,8 @@ export function initFooter({ triggerBreak, startClock, updateStatusDisplay, read
       if (state.status === 'running') {
         state.status = 'paused';
         updateStatusDisplay();
-        showToast("Focus countdown paused", "pause", "amber");
       } else if (state.status === 'paused' || state.status === 'afk') {
         startClock();
-        showToast("Focus countdown resumed", "play", "default");
       }
     });
   }
@@ -45,12 +42,10 @@ export function initFooter({ triggerBreak, startClock, updateStatusDisplay, read
         state.status = 'stopped';
         state.currentWorkRemaining = state.workDurationSec;
         updateStatusDisplay();
-        showToast("Focus session stopped. Ready to start.", "square", "amber");
       } else {
         if (!readInputsToState()) return;
         state.currentWorkRemaining = state.workDurationSec;
         startClock();
-        showToast("Focus session started!", "timer", "default");
       }
     });
   }

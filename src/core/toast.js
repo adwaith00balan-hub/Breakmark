@@ -7,12 +7,12 @@ export function showToast(message, icon = 'info', type = 'default') {
   if (!container) return;
 
   const toast = document.createElement('div');
-  toast.className = `px-3.5 py-2.5 rounded-lg border text-xs font-sans shadow-2xl flex items-center gap-2 select-none animate-in slide-in-from-bottom-2 fade-in duration-200 pointer-events-auto ${
+  toast.className = `px-3.5 py-2.5 rounded-lg border text-xs font-sans shadow-2xl flex items-center gap-2 select-none animate-in slide-in-from-bottom-2 fade-in duration-200 pointer-events-auto backdrop-blur-md ${
     type === 'amber'
-      ? 'bg-amber-950/80 border-amber-800 text-amber-200'
+      ? 'bg-amber-950/70 border-amber-500/20 text-amber-200'
       : type === 'red'
-      ? 'bg-red-950/80 border-red-800 text-red-200'
-      : 'bg-zinc-900 border-zinc-800 text-zinc-200'
+      ? 'bg-red-950/70 border-red-500/20 text-red-200'
+      : 'bg-zinc-900/90 border-white/10 text-zinc-200'
   }`;
 
   let iconColor = 'text-zinc-400';

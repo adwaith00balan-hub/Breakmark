@@ -1,7 +1,464 @@
 /* =========================================================================
    SOUNDS & PROMPTS TAB STYLING
+   Consumes DTCG tokens from tokens.css
    ========================================================================= */
 
 .prompt-source-btn {
   transition: all 0.15s ease;
+}
+
+/* Custom Phrases Container Layout */
+.bm-custom-phrases-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--primitive-space-8, 8px);
+  margin-top: var(--primitive-space-12, 12px);
+  animation: bmFadeIn 160ms ease-out;
+}
+
+.bm-custom-phrases-container.hidden {
+  display: none !important;
+}
+
+@keyframes bmFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Sub-header meta bar */
+.bm-custom-phrases-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--primitive-fontFamily-ui, 'Roboto', sans-serif);
+  font-size: var(--primitive-fontSize-11, 11px);
+  color: var(--primitive-color-zinc-400, #999999);
+}
+
+.bm-custom-phrases-count {
+  font-family: var(--primitive-fontFamily-ui, 'Roboto', sans-serif);
+  font-size: var(--primitive-fontSize-11, 11px);
+  color: var(--primitive-color-zinc-500, #808080);
+  letter-spacing: 0px;
+}
+
+/* Gemini-Style Embedded Input Box (Hybrid Auto-Expand) */
+.bm-phrase-input-capsule {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 48px;
+  background-color: var(--primitive-color-background-850, #1a1a1a);
+  border: 1px solid var(--primitive-color-dark-850, #282828);
+  border-radius: var(--bm-r-card, 8px);
+  padding-left: var(--primitive-space-16, 16px);
+  padding-right: 6px;
+  transition: height 160ms cubic-bezier(0.16, 1, 0.3, 1), border-color 150ms ease, background-color 150ms ease;
+  overflow: hidden;
+}
+
+/* Expanded 2-Line State when text wraps/exceeds 1-line threshold */
+.bm-phrase-input-capsule.is-expanded {
+  height: 78px;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  padding-top: 10px;
+  padding-bottom: 8px;
+  padding-right: 8px;
+}
+
+.bm-phrase-textarea-field {
+  height: 22px;
+  resize: none;
+  line-height: 22px;
+  overflow-y: hidden;
+  padding: 0;
+  margin: 0;
+  transition: height 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.bm-phrase-input-capsule.is-expanded .bm-phrase-textarea-field {
+  height: 38px;
+  line-height: 1.45;
+}
+
+.bm-phrase-input-capsule.is-expanded .bm-phrase-trailing-group {
+  align-self: flex-end;
+}
+
+/* Mouse click / standard focus: keep subtle and quiet */
+.bm-phrase-input-capsule:focus-within {
+  border-color: rgba(255, 255, 255, 0.18);
+  background-color: #1c1c1c;
+}
+
+/* Keyboard navigation accessibility focus ring ONLY */
+body.keyboard-nav .bm-phrase-input-capsule:focus-within {
+  border-color: var(--primitive-color-amber-500, #feb635);
+  box-shadow: 0 0 0 1px rgba(254, 182, 53, 0.35);
+}
+
+.bm-phrase-text-field {
+  flex: 1;
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--primitive-color-text-50, #ffffff);
+  font-family: var(--primitive-fontFamily-ui, 'Roboto', sans-serif);
+  font-size: var(--primitive-fontSize-12, 12px);
+  letter-spacing: 0px;
+}
+
+.bm-phrase-text-field::placeholder {
+  color: var(--primitive-color-zinc-400, #a1a1aa);
+}
+
+/* Trailing group: Character Counter + Embedded Add Button */
+.bm-phrase-trailing-group {
+  display: flex;
+  align-items: center;
+  gap: var(--primitive-space-8, 8px);
+  flex-shrink: 0;
+}
+
+.bm-phrase-counter {
+  font-family: var(--primitive-fontFamily-mono, monospace);
+  font-size: 11px;
+  color: var(--primitive-color-zinc-400, #a1a1aa);
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+  transition: color 120ms ease;
+}
+
+.bm-phrase-counter.is-warning {
+  color: var(--primitive-color-amber-500, #feb635);
+  font-weight: 500;
+}
+
+.bm-phrase-add-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--bm-r-control, 6px);
+  background-color: var(--primitive-color-background-750, #242424);
+  color: var(--primitive-color-zinc-400, #999999);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Reactive CTA State when text has been typed (Gemini style) */
+.bm-phrase-add-btn.has-input {
+  background: var(--bm-cta-bg, linear-gradient(180deg, #ffcf4b 0%, #da8d00 100%));
+  color: #141414;
+  border-color: #feb635;
+  box-shadow: 0 0 10px rgba(254, 182, 53, 0.45);
+  cursor: pointer;
+}
+
+.bm-phrase-add-btn.has-input i,
+.bm-phrase-add-btn.has-input svg {
+  color: #141414 !important;
+  stroke: #141414 !important;
+  stroke-width: 2.8;
+}
+
+.bm-phrase-add-btn:hover {
+  background-color: var(--primitive-color-amber-500, #feb635);
+  color: var(--primitive-color-background-950, #0d0d0d);
+  border-color: var(--primitive-color-amber-500, #feb635);
+}
+
+.bm-phrase-add-btn.has-input:hover {
+  background: linear-gradient(180deg, #ffbb00 0%, #b16800 100%);
+  box-shadow: 0 0 14px rgba(254, 182, 53, 0.65);
+}
+
+.bm-phrase-add-btn:active {
+  transform: scale(0.92);
+}
+
+.bm-phrase-add-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Active Phrases Pill Cloud */
+.bm-phrases-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+  max-height: 85px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.bm-phrase-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 8px 8px 12px;
+  border-radius: var(--bm-r-control, 6px);
+  background-color: var(--primitive-color-background-800, #1f1f1f);
+  border: 1px solid var(--primitive-color-dark-850, #282828);
+  color: var(--primitive-color-text-200);
+  font-family: var(--primitive-fontFamily-ui, 'Roboto', sans-serif);
+  font-weight: var(--primitive-fontWeight-regular, 400);
+  font-size: var(--primitive-fontSize-12, 12px);
+  letter-spacing: 0px;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+  user-select: none;
+  cursor: pointer;
+}
+
+.bm-phrase-chip:hover {
+  border-color: rgba(255, 255, 255, 0.25);
+  background-color: #262626;
+}
+
+.bm-phrase-chip:hover .bm-phrase-chip-text {
+  color: #ffffff;
+}
+
+/* When hovering over the delete button, turn the chip border & text red */
+.bm-phrase-chip:has(.bm-phrase-chip-del:hover) {
+  border-color: var(--primitive-color-error-100, #6e3d3d);
+  color: var(--primitive-color-error-200, #fe9a9a);
+  background-color: rgba(254, 59, 59, 0.08);
+}
+
+.bm-phrase-chip-text {
+  max-width: 220px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 140ms ease;
+}
+
+.bm-phrase-chip-del {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  color: var(--primitive-color-text-600, #808080);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  border-radius: 4px;
+  transition: color 140ms ease, transform 140ms ease, background-color 140ms ease;
+}
+
+.bm-phrase-chip-del:hover {
+  color: var(--primitive-color-error-500, #fe3b3b);
+border-color: var(--primitive-color-error-500, #fe3b3b);
+  transform: scale(1.1);
+}
+
+.bm-phrases-empty-note {
+  font-family: var(--primitive-fontFamily-ui, 'Roboto', sans-serif);
+  font-size: var(--primitive-fontSize-11, 11px);
+  color: var(--primitive-color-text-700, #666666);
+  font-style: italic;
+  padding: 4px 0;
+}
+
+/* =========================================================================
+   EDIT CUSTOM REMINDER MODAL STYLING (Conforms to BreakMark 24px Modal System)
+   ========================================================================= */
+.bm-edit-phrase-card {
+  position: relative;
+  width: 440px;
+  max-width: 90vw;
+  background: var(--bm-tier-card-glow, #1a1a1a);
+  border-radius: var(--semantic-modal-radius, 24px);
+  padding: 24px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.85);
+  overflow: hidden;
+  border: none;
+}
+
+.bm-edit-phrase-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bm-edit-phrase-title {
+  font-family: var(--primitive-fontFamily-ui, 'Roboto', sans-serif);
+  font-size: var(--primitive-fontSize-11, 11px);
+  font-weight: 400;
+  letter-spacing: 0.44px;
+  line-height: 1.3;
+  color: rgba(255, 255, 255, 0.5);
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.bm-edit-phrase-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: #808080;
+  cursor: pointer;
+  transition: color 120ms ease, background-color 120ms ease;
+}
+
+.bm-edit-phrase-close:hover {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Multi-Line Textarea Capsule for Edit Modal */
+.bm-edit-textarea-capsule {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  height: 86px;
+  background-color: var(--primitive-color-background-850, #1a1a1a);
+  border: 1px solid var(--primitive-color-dark-850, #282828);
+  border-radius: var(--bm-r-card, 8px);
+  padding: 12px 14px 10px 14px;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.bm-edit-textarea-capsule:focus-within {
+  border-color: rgba(255, 255, 255, 0.22);
+  background-color: #1c1c1c;
+}
+
+body.keyboard-nav .bm-edit-textarea-capsule:focus-within {
+  border-color: var(--primitive-color-amber-500, #feb635);
+  box-shadow: 0 0 0 1px rgba(254, 182, 53, 0.35);
+}
+
+.bm-edit-textarea-field {
+  width: 100%;
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  resize: none;
+  color: var(--primitive-color-text-50, #ffffff);
+  font-family: var(--primitive-fontFamily-ui, 'Roboto', sans-serif);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: -0.15px;
+  overflow-y: hidden;
+  padding: 0;
+  margin: 0;
+}
+
+.bm-edit-textarea-field::placeholder {
+  color: var(--primitive-color-text-700, #666666);
+}
+
+.bm-edit-textarea-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding-top: 4px;
+}
+
+.bm-edit-phrase-card .bm-phrase-counter {
+  font-size: 12px;
+  color: #a1a1aa; /* Zinc-400: 6.7:1 contrast ratio against #1a1a1a, WCAG 2.2 AA compliant */
+}
+
+.bm-edit-phrase-card .bm-phrase-counter.is-warning {
+  color: var(--primitive-color-amber-500, #feb635);
+  font-weight: 500;
+}
+
+.bm-edit-phrase-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.bm-btn-secondary-cancel {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--bm-r-control, 6px);
+  background-color: var(--primitive-color-background-750, #242424);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-family: var(--primitive-fontFamily-ui, 'Roboto', sans-serif);
+  font-size: 12px;
+  font-weight: 400;
+  color: #d4d4d8;
+  cursor: pointer;
+  transition: all 120ms ease;
+}
+
+.bm-btn-secondary-cancel:hover {
+  background-color: #2a2a2a;
+  color: #ffffff;
+}
+
+.bm-btn-secondary-cancel:active {
+  transform: scale(0.98);
+  background-color: #1f1f1f;
+}
+
+.bm-btn-save-phrase {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: var(--bm-r-control, 6px);
+  font-family: var(--primitive-fontFamily-ui, 'Roboto', sans-serif);
+  font-size: 12px;
+  font-weight: 500;
+  transition: all 140ms cubic-bezier(0.16, 1, 0.3, 1);
+  background: var(--bm-cta-bg, linear-gradient(180deg, #ffcf4b 0%, #da8d00 100%));
+  color: #282828;
+  border: 1px solid #ffd1b5;
+  box-shadow: 0 0 10px rgba(254, 182, 53, 0.35);
+  cursor: pointer;
+}
+
+.bm-btn-save-phrase:hover:not(:disabled) {
+  background: linear-gradient(180deg, #ffbb00 0%, #b16800 100%);
+  box-shadow: 0 0 14px rgba(254, 182, 53, 0.5);
+}
+
+.bm-btn-save-phrase:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.bm-btn-save-phrase:disabled,
+.bm-btn-save-phrase.disabled {
+  background: #242424 !important;
+  color: #666666 !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  box-shadow: none !important;
+  opacity: 0.45 !important;
+  cursor: not-allowed !important;
+  pointer-events: none !important;
 }

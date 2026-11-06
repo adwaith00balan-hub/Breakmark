@@ -14,14 +14,15 @@ export const state = {
   isWindowOpen: true,
   
   // Sounds
-  startSound: 'bell',
+  startSound: 'zen',
   endSound: 'zen',
   startVolume: 0.7,
   endVolume: 0.85,
 
   // Rest Prompts
   promptSource: 'curated', // 'curated' | 'custom'
-  customPrompts: '"Hydrate", "Look out window", "Stretch shoulders"',
+  customPrompts: ["Drink cold water", "Look 20 feet away", "Roll shoulders back"],
+  customPromptIndex: 0,
   
   // System Harmony / Advanced
   preBreakHeadsUp: true,
@@ -43,23 +44,19 @@ export const state = {
 };
 
 export const ergonomicTips = [
-  "Look at an object 20 feet away to relax your ocular ciliary muscles.",
-  "Roll your shoulders backwards 5 times and release lower jaw tension.",
+  "Look at an object 20 feet away to relax your eyes.",
+  "Roll your shoulders backwards 5 times and release tension.",
   "Take 3 deep belly breaths: inhale 4s, hold 2s, exhale 6s.",
   "Stand up, stretch your hamstrings, and drink a sip of water.",
-  "Blink intentionally 10 times to naturally re-lubricate your corneas.",
+  "Blink intentionally 10 times to re-lubricate your corneas.",
   "Drop your hands to your sides and shake out wrist strain."
 ];
 
 export function getActivePrompt() {
-  if (state.promptSource === 'custom' && state.customPrompts && state.customPrompts.trim()) {
-    const phrases = state.customPrompts
-      .split(',')
-      .map(p => p.trim().replace(/^["']|["']$/g, ''))
-      .filter(p => p.length > 0);
-    if (phrases.length > 0) {
-      return phrases[Math.floor(Math.random() * phrases.length)];
-    }
+  if (state.promptSource === 'custom' && Array.isArray(state.customPrompts) && state.customPrompts.length > 0) {
+    const prompt = state.customPrompts[state.customPromptIndex % state.customPrompts.length];
+    state.customPromptIndex = (state.customPromptIndex + 1) % state.customPrompts.length;
+    return prompt;
   }
   return ergonomicTips[Math.floor(Math.random() * ergonomicTips.length)];
 }
@@ -73,7 +70,7 @@ export function formatTimeDigital(totalSec) {
 export function formatHeroCountdown(totalSec) {
   const m = Math.floor(totalSec / 60);
   const s = totalSec % 60;
-  return `${String(m).padStart(2, '0')} : ${String(s).padStart(2, '0')}`;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
 export function formatStatusDisplay(totalSec) {

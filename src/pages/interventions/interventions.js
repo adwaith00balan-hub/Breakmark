@@ -19,14 +19,45 @@ export function initInterventions({ onBreakComplete, updateStatusDisplay }) {
     tier3CheatingNotice: document.getElementById('tier3CheatingNotice'),
     btnTier3Skip: document.getElementById('btnTier3Skip'),
     tier4StrictOverlay: document.getElementById('tier4StrictOverlay'),
+    tier4Card: document.getElementById('tier4Card'),
+    tier4BorderOverlay: document.getElementById('tier4BorderOverlay'),
+    tier4Headline: document.getElementById('tier4Headline'),
     tier4Prompt: document.getElementById('tier4Prompt'),
     tier4TimeLeft: document.getElementById('tier4TimeLeft'),
     tier4EscRing: document.getElementById('tier4EscRing'),
+    tier4KeyWrap: document.getElementById('tier4KeyWrap'),
   };
 
   let cheatingThrottle = false;
+  let lastFocusedElement = null;
+  let tier2AbandonTimer = null;
+
+  function trapFocusInModal(modalElement, initialFocusElement) {
+    lastFocusedElement = document.activeElement;
+    if (initialFocusElement) {
+      setTimeout(() => {
+        initialFocusElement.focus();
+      }, 350);
+    }
+  }
+
+  function releaseFocusFromModal() {
+    if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+      try {
+        lastFocusedElement.focus();
+      } catch (_) {}
+      lastFocusedElement = null;
+    }
+  }
 
   function triggerBreakSession(tier) {
+    // Flow 4 Safeguard: Presentation Shield suppresses intrusive modals during full-screen apps
+    const isFullScreen = !!(document.fullscreenElement || window.fullScreen || (window.innerWidth === screen.width && window.innerHeight === screen.height));
+    if (state.presentationShield && isFullScreen && tier > 1) {
+      showToast("Presentation Shield active: Break deferred to quiet pulse.", "shield");
+      tier = 1;
+    }
+
     state.status = 'break';
     state.activeBreakTier = tier;
     if (updateStatusDisplay) updateStatusDisplay();
@@ -37,7 +68,7 @@ export function initInterventions({ onBreakComplete, updateStatusDisplay }) {
     const currentPrompt = getActivePrompt();
 
     if (tier === 1) {
-      // TIER 1: AMBIENT NUDGE
+      // TIER 1: AMBIENT NUDGE (1.8s Realme-Style Center-Out Organic Edge Breath)
       elements.ambientEdgeOverlay.classList.remove('opacity-0');
       elements.ambientEdgeOverlay.classList.add('opacity-100', 'ambient-screen-pulse');
 
@@ -48,10 +79,10 @@ export function initInterventions({ onBreakComplete, updateStatusDisplay }) {
         state.currentWorkRemaining = state.workDurationSec;
         if (onBreakComplete) onBreakComplete();
         showToast("Session refreshed. Ambient flow unbroken.", "sparkles");
-      }, 1100);
+      }, 1850);
 
     } else if (tier === 2) {
-      // TIER 2: POPUP MODAL (300ms Anti-Twitch Guard)
+      // TIER 2: POPUP MODAL (300ms Anti-Twitch Guard & 60s Abandonment Burn-In Guard)
       elements.tier2TipTitle.textContent = currentPrompt;
       elements.tier2PopupModal.classList.remove('hidden');
       elements.tier2PopupModal.classList.add('flex');
@@ -60,10 +91,22 @@ export function initInterventions({ onBreakComplete, updateStatusDisplay }) {
       elements.btnTier2GotIt.disabled = true;
       elements.btnTier2GotIt.classList.add('opacity-50', 'cursor-not-allowed');
 
+      trapFocusInModal(elements.tier2PopupModal, elements.btnTier2GotIt);
+
       setTimeout(() => {
         elements.btnTier2GotIt.disabled = false;
         elements.btnTier2GotIt.classList.remove('opacity-50', 'cursor-not-allowed');
+        elements.btnTier2GotIt.focus();
       }, 300);
+
+      // Flow 4 Safeguard: Abandoned Mid-Break - auto close card after 60s of zero input
+      if (tier2AbandonTimer) clearTimeout(tier2AbandonTimer);
+      tier2AbandonTimer = setTimeout(() => {
+        if (!elements.tier2PopupModal.classList.contains('hidden')) {
+          dismissTier2Popup();
+          showToast("Break modal dismissed after 60s inactivity (Burn-in prevention)", "info");
+        }
+      }, 60000);
 
     } else if (tier === 3) {
       // TIER 3: TIMED BREAK CARD
@@ -79,6 +122,8 @@ export function initInterventions({ onBreakComplete, updateStatusDisplay }) {
       elements.tier3TimedModal.classList.remove('hidden');
       elements.tier3TimedModal.classList.add('flex');
       if (window.lucide) window.lucide.createIcons();
+
+      trapFocusInModal(elements.tier3TimedModal, elements.btnTier3Skip);
 
       if (state.breakTimerId) clearInterval(state.breakTimerId);
       state.breakTimerId = setInterval(() => {
@@ -98,6 +143,7 @@ export function initInterventions({ onBreakComplete, updateStatusDisplay }) {
             setTimeout(() => {
               elements.tier3TimedModal.classList.add('hidden');
               elements.tier3TimedModal.classList.remove('flex');
+              releaseFocusFromModal();
               state.currentWorkRemaining = state.workDurationSec;
               if (onBreakComplete) onBreakComplete();
             }, 600);
@@ -108,13 +154,15 @@ export function initInterventions({ onBreakComplete, updateStatusDisplay }) {
     } else if (tier === 4) {
       // TIER 4: STRICT LOCKOUT OVERLAY
       state.currentBreakRemaining = state.breakDurationSec;
-      elements.tier4Prompt.textContent = currentPrompt;
+      if (elements.tier4Headline) elements.tier4Headline.textContent = currentPrompt;
       elements.tier4TimeLeft.textContent = formatTimeDigital(state.currentBreakRemaining);
-      elements.tier4EscRing.style.strokeDashoffset = '125.6';
+      elements.tier4EscRing.style.strokeDashoffset = '188.5';
 
       elements.tier4StrictOverlay.classList.remove('hidden');
       elements.tier4StrictOverlay.classList.add('flex');
       if (window.lucide) window.lucide.createIcons();
+
+      trapFocusInModal(elements.tier4StrictOverlay);
 
       if (state.breakTimerId) clearInterval(state.breakTimerId);
       state.breakTimerId = setInterval(() => {
@@ -127,6 +175,7 @@ export function initInterventions({ onBreakComplete, updateStatusDisplay }) {
             playTone(state.endSound, state.endVolume);
             elements.tier4StrictOverlay.classList.add('hidden');
             elements.tier4StrictOverlay.classList.remove('flex');
+            releaseFocusFromModal();
 
             state.currentWorkRemaining = state.workDurationSec;
             if (onBreakComplete) onBreakComplete();
@@ -139,8 +188,13 @@ export function initInterventions({ onBreakComplete, updateStatusDisplay }) {
 
   function dismissTier2Popup() {
     if (elements.btnTier2GotIt.disabled) return;
+    if (tier2AbandonTimer) {
+      clearTimeout(tier2AbandonTimer);
+      tier2AbandonTimer = null;
+    }
     elements.tier2PopupModal.classList.add('hidden');
     elements.tier2PopupModal.classList.remove('flex');
+    releaseFocusFromModal();
     state.currentWorkRemaining = state.workDurationSec;
     if (onBreakComplete) onBreakComplete();
     showToast("Session refreshed: Focusing started", "clock");
@@ -150,6 +204,7 @@ export function initInterventions({ onBreakComplete, updateStatusDisplay }) {
     clearInterval(state.breakTimerId);
     elements.tier3TimedModal.classList.add('hidden');
     elements.tier3TimedModal.classList.remove('flex');
+    releaseFocusFromModal();
     state.currentWorkRemaining = state.workDurationSec;
     if (onBreakComplete) onBreakComplete();
     showToast("Break skipped: Work timer reset", "skip-forward", "amber");
@@ -158,12 +213,23 @@ export function initInterventions({ onBreakComplete, updateStatusDisplay }) {
   function startEscHold() {
     if (state.escHoldTimerId) return;
     state.escHoldStartTime = Date.now();
-    const duration = 5000;
+    const duration = 10000; // Penpot Specification: 10s emergency hold
+
+    // Transition to danger red gradient on ESC key hold
+    if (elements.tier4Card) {
+      elements.tier4Card.style.background = 'var(--bm-tier-card-danger-glow)';
+    }
+    if (elements.tier4BorderOverlay) {
+      elements.tier4BorderOverlay.style.background = 'var(--bm-hero-danger-border)';
+    }
+    if (elements.tier4KeyWrap) {
+      elements.tier4KeyWrap.classList.add('is-holding-esc');
+    }
 
     state.escHoldTimerId = setInterval(() => {
       const elapsed = Date.now() - state.escHoldStartTime;
       const progress = Math.min(1, elapsed / duration);
-      const circumference = 125.6;
+      const circumference = 188.5;
       elements.tier4EscRing.style.strokeDashoffset = String(circumference * (1 - progress));
 
       if (progress >= 1) {
@@ -172,6 +238,17 @@ export function initInterventions({ onBreakComplete, updateStatusDisplay }) {
         clearInterval(state.breakTimerId);
         elements.tier4StrictOverlay.classList.add('hidden');
         elements.tier4StrictOverlay.classList.remove('flex');
+
+        // Reset back to default brand gradient
+        if (elements.tier4Card) {
+          elements.tier4Card.style.background = 'var(--bm-tier-card-glow)';
+        }
+        if (elements.tier4BorderOverlay) {
+          elements.tier4BorderOverlay.style.background = 'var(--bm-modal-border)';
+        }
+        if (elements.tier4KeyWrap) {
+          elements.tier4KeyWrap.classList.remove('is-holding-esc');
+        }
 
         state.status = 'paused';
         if (updateStatusDisplay) updateStatusDisplay();
@@ -184,12 +261,58 @@ export function initInterventions({ onBreakComplete, updateStatusDisplay }) {
     if (state.escHoldTimerId) {
       clearInterval(state.escHoldTimerId);
       state.escHoldTimerId = null;
-      elements.tier4EscRing.style.strokeDashoffset = '125.6';
+      elements.tier4EscRing.style.strokeDashoffset = '188.5';
+
+      // Revert back to brand gradient immediately upon releasing ESC
+      if (elements.tier4Card) {
+        elements.tier4Card.style.background = 'var(--bm-tier-card-glow)';
+      }
+      if (elements.tier4BorderOverlay) {
+        elements.tier4BorderOverlay.style.background = 'var(--bm-modal-border)';
+      }
+      if (elements.tier4KeyWrap) {
+        elements.tier4KeyWrap.classList.remove('is-holding-esc');
+      }
     }
   }
 
-  // Keyboard and Cheating listeners
+  // Keyboard, Cheating, and Accessibility Focus Trapping
   window.addEventListener('keydown', (e) => {
+    // Focus Trap across open intervention dialogs
+    if (e.key === 'Tab') {
+      let activeModal = null;
+      if (!elements.tier2PopupModal.classList.contains('hidden')) {
+        activeModal = elements.tier2PopupModal;
+      } else if (!elements.tier3TimedModal.classList.contains('hidden')) {
+        activeModal = elements.tier3TimedModal;
+      } else if (!elements.tier4StrictOverlay.classList.contains('hidden')) {
+        activeModal = elements.tier4StrictOverlay;
+      }
+
+      if (activeModal) {
+        const focusables = Array.from(activeModal.querySelectorAll('button:not([disabled]), [tabindex]:not([tabindex="-1"]), a[href], input:not([disabled])'));
+        if (focusables.length === 0) {
+          e.preventDefault();
+          return;
+        }
+
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+
+        if (e.shiftKey) {
+          if (document.activeElement === first || !activeModal.contains(document.activeElement)) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else {
+          if (document.activeElement === last || !activeModal.contains(document.activeElement)) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      }
+    }
+
     if (state.status === 'break' && state.activeBreakTier === 4 && e.key === 'Escape') {
       startEscHold();
     }

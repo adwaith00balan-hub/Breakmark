@@ -1,6 +1,8 @@
+@import './penpot-screens.css';
 /* =========================================================================
    GLOBAL BASE STYLES & DESKTOP ENVIRONMENT
    ========================================================================= */
+@import './tokens.css';
 
 /* Custom Scrollbar for tab contents */
 ::-webkit-scrollbar {

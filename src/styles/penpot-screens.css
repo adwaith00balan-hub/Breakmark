@@ -1,0 +1,1478 @@
+/* =========================================================================
+   BREAKMARK DESIGN SYSTEM IMPLEMENTATION (v1.0)
+   1:1 Pixel & Color Alignment with Penpot Specifications (DESIGN_SYSTEM.md)
+   ========================================================================= */
+
+@import './tokens.css';
+
+:root {
+  /* Surface Primitives */
+  --bm-surface-base: #0d0d0d;
+  --bm-surface-window-frame: #0d0d0d;
+  --bm-surface-card: #141414;
+  --bm-surface-card-subtle: #1a1a1a;
+  --bm-surface-well: #1f1f1f;
+  --bm-surface-control: #242424;
+  --bm-surface-control-active: #333333;
+  --bm-surface-chip: #191919;
+  --bm-surface-chip-hover: #242424;
+  --bm-surface-chip-active: #333333;
+  --bm-surface-slider-track: #242424;
+  --bm-surface-switch-active: #feb635;
+  --bm-surface-switch-inactive: #1f1f1f;
+  --bm-surface-switch-knob-active: #141414;
+  --bm-surface-switch-knob-inactive: #666666;
+
+  /* Typography / Text Primitives */
+  --bm-text-primary: #ffffff;
+  --bm-text-title: #e5e5e5;
+  --bm-text-body: #d4d4d8;
+  --bm-text-muted: #999999;
+  --bm-text-subtle: #808080;
+  --bm-text-label: rgba(255, 255, 255, 0.5);
+  --bm-text-pill: #bab4ab;
+
+  /* Strokes / Borders */
+  --bm-stroke-subtle: #282828;
+  --bm-stroke-divider: #333333;
+  --bm-stroke-glass: rgba(255, 255, 255, 0.1);
+
+  /* Gradients & Glow Formulas (Exact Penpot Spec) */
+  --bm-hero-glow: radial-gradient(ellipse 60% 60% at 50% 122%, #ffffff 0%, #ffe4c1 16.9%, #ff9f20 30%, #b3711a 50%, #422d11 80%, #191919 100%);
+  --bm-hero-border: linear-gradient(to top, #f2e1c9 0%, #e79629 15%, #4f3717 80%, #996e38 100%);
+  --bm-hero-danger-glow: radial-gradient(ellipse 60% 60% at 50% 122%, #ffffff 0%, #fe9a9a 17%, #fe3b3b 45%, #610d0d 80%, #191919 100%);
+  --bm-hero-danger-border: linear-gradient(to top, #fe9a9a 0%, #fe3b3b 25%, #610d0d 100%);
+  --bm-modal-border: var(--semantic-modal-border, linear-gradient(to top, #f2e1c9 0%, #e79629 15%, #4f3717 100%));
+
+  /* Tier Modal Card Glow (Subtle, Non-Overpowering Bottom Glow over Solid #1A1A1A) */
+  --bm-tier-card-glow: radial-gradient(ellipse 90% 65% at 50% 120%, 
+    rgba(255, 255, 255, 0.35) 0%, 
+    rgba(255, 228, 193, 0.30) 17%, 
+    rgba(255, 159, 32, 0.25) 30%, 
+    rgba(66, 45, 17, 0.15) 75%, 
+    transparent 100%
+  ), #1a1a1a;
+
+  --bm-tier-card-danger-glow: radial-gradient(ellipse 90% 65% at 50% 120%, 
+    rgba(255, 240, 240, 0.35) 0%, 
+    rgba(254, 154, 154, 0.30) 17%, 
+    rgba(254, 59, 59, 0.25) 35%, 
+    rgba(49, 0, 0, 0.15) 75%, 
+    transparent 100%
+  ), #1a1a1a;
+
+  /* Primary Button Gradient (Simple Component System Exact Specs) */
+  --bm-cta-bg: linear-gradient(180deg, #ffcf4b 0%, #da8d00 100%);
+  --bm-cta-border: linear-gradient(180deg, #ffd1b5 0%, #da8d00 100%);
+  --bm-cta-text: #282828;
+
+  /* Secondary Button Border */
+  --bm-btn-secondary-border: linear-gradient(180deg, rgba(255, 255, 255, 0.296) 0%, rgba(69, 69, 69, 0.04) 100%);
+
+  /* Radii Hierarchy (Slide 3) */
+  --bm-r-micro: 4px;
+  --bm-r-control: 6px;
+  --bm-r-card: 8px;
+  --bm-r-pill-item: 10px;
+  --bm-r-menu: 12px;
+  --bm-r-window: 16px;
+  --bm-r-modal: 24px;
+  --bm-r-full: 9999px;
+}
+
+/* =========================================================================
+   TYPOGRAPHY UTILITIES
+   ========================================================================= */
+.penpot-font-brand {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.28px;
+}
+
+.penpot-font-roboto {
+  font-family: 'Roboto', sans-serif;
+}
+
+.penpot-font-inter {
+  font-family: 'Inter', sans-serif;
+}
+
+.penpot-font-mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.penpot-section-label {
+  font-family: 'Roboto', sans-serif;
+  font-size: 11px;
+  font-weight: 400; /* Regular weight per refined brand specification */
+  letter-spacing: 0.44px;
+  color: rgba(255, 255, 255, 0.5);
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.penpot-settings-divider {
+  width: 100%;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  margin: 16px 0;
+}
+
+/* =========================================================================
+   COMPONENT 1: START / STOP SESSION CTA (Simple Component System Specs)
+   Strictly uniform dimensions across both variants: 138 × 44px, radius 6px, gap 8px
+   ========================================================================= */
+/* Variant A: Start Session (138 × 44px, radius 6px) */
+.penpot-btn-cta {
+  width: 138px;
+  height: 44px;
+  border-radius: var(--bm-r-control);
+  background: linear-gradient(180deg, #ffcf4b 0%, #da8d00 100%);
+  color: #282828;
+  font-family: 'Roboto', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px;
+  position: relative;
+  transition: all 120ms ease;
+  user-select: none;
+  cursor: pointer;
+  border: none;
+  flex-shrink: 0;
+}
+
+.penpot-btn-cta i,
+.penpot-btn-cta svg {
+  color: #282828;
+  fill: #282828;
+}
+
+.penpot-btn-cta::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(180deg, #ffd1b5 0%, #da8d00 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+
+
+.penpot-btn-cta:hover {
+  background: linear-gradient(180deg, #ffbb00 0%, #b16800 100%);
+}
+
+.penpot-btn-cta:hover::before {
+  background: linear-gradient(180deg, #ffd1b5 0%, #b16800 100%);
+}
+
+.penpot-btn-cta:active {
+  background: linear-gradient(180deg, #ffbb00 0%, #8b4800 100%);
+  transform: scale(0.98);
+}
+
+.penpot-btn-cta:active::before {
+  background: linear-gradient(180deg, #ffd1b5 0%, #8b4800 100%);
+}
+
+/* Tier 2 Modal Specific Got It Refinements (DESIGN_SYSTEM.md 105 x 40px, 14px Typography) */
+#btnTier2GotIt {
+  width: auto;
+  min-width: 104px;
+  height: 40px;
+  padding: 0 16px;
+  font-size: var(--primitive-fontSize-14, 14px);
+  margin-top: var(--semantic-modal-gap-cta-top, 32px);
+  margin-bottom: var(--semantic-modal-gap-cta-bottom, 0px);
+}
+
+/* Variant B: Stop Session (Same 138 × 44px, radius 6px, gap 8px for zero layout shift) */
+.penpot-btn-cta-stop {
+  width: 138px;
+  height: 44px;
+  border-radius: var(--bm-r-control);
+  background: #242424 !important;
+  color: #fe3b3b !important;
+  font-family: 'Roboto', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px;
+  position: relative;
+  transition: all 120ms ease;
+  user-select: none;
+  cursor: pointer;
+  border: none !important;
+  flex-shrink: 0;
+}
+
+.penpot-btn-cta-stop i,
+.penpot-btn-cta-stop svg {
+  color: #fe3b3b !important;
+  fill: #fe3b3b !important;
+}
+
+.penpot-btn-cta-stop::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.25px;
+  opacity: .7;
+  background: linear-gradient(180deg, #fe9a9a 0%, #d70606 100%) !important;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  display: block !important;
+}
+
+.penpot-btn-cta-stop:hover {
+  background: #2e2e2e !important;
+  color: #fe3b3b !important;
+}
+
+.penpot-btn-cta-stop:hover::before {
+  background: linear-gradient(180deg, #fe9a9a 0%, #d70606 100%) !important;
+}
+
+.penpot-btn-cta-stop:active {
+  background: #1a1a1a !important;
+  transform: scale(0.98);
+}
+
+.penpot-btn-cta-stop:active::before {
+  background: linear-gradient(180deg, #fe7171 0%, #a40303 100%) !important;
+}
+
+/* =========================================================================
+   COMPONENT 2: SECONDARY BUTTONS (Pause 102 × 44px, Preview 144 × 44px)
+   ========================================================================= */
+.penpot-btn-secondary {
+  height: 44px;
+  border-radius: var(--bm-r-control);
+  background: #242424;
+  color: #d4d4d8;
+  font-family: 'Roboto', sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  position: relative;
+  transition: all 120ms ease;
+  user-select: none;
+  cursor: pointer;
+  border: none;
+  flex-shrink: 0;
+}
+
+.penpot-btn-secondary:hover {
+  background: #2a2a2a;
+  color: #ffffff;
+}
+
+.penpot-btn-secondary:active {
+  transform: scale(0.98);
+}
+
+.penpot-btn-secondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.penpot-btn-secondary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.25px;
+  opacity: .7;
+  background: var(--bm-btn-secondary-border);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+
+
+/* =========================================================================
+   COMPONENT 3: SMALL SECONDARY BUTTON & ICON-ONLY TEST BUTTON
+   ========================================================================= */
+.penpot-btn-sm {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--bm-r-micro);
+  background: #242424;
+  color: #999999;
+  font-family: 'Inter', sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  position: relative;
+  transition: all 120ms ease;
+  cursor: pointer;
+  border: none;
+  flex-shrink: 0;
+}
+
+.penpot-btn-sm:hover {
+  background: #2a2a2a;
+  color: #ffffff;
+}
+
+.penpot-btn-sm::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 0.7px;
+  background: var(--bm-btn-secondary-border);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+
+
+/* Icon-Only 32 × 32px Play Test Button (Penpot Exact) */
+.penpot-btn-icon-test {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--bm-r-micro);
+  background: #242424;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: all 120ms ease;
+  cursor: pointer;
+  border: none;
+  flex-shrink: 0;
+}
+
+.penpot-btn-icon-test:hover {
+  background: #2e2e2e;
+}
+
+.penpot-btn-icon-test:hover i,
+.penpot-btn-icon-test:hover svg {
+  color: #ffffff;
+  fill: #ffffff;
+}
+
+.penpot-btn-icon-test:active {
+  transform: scale(0.95);
+}
+
+.penpot-btn-icon-test::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(69, 69, 69, 0.20) 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+
+
+/* =========================================================================
+   COMPONENT 4 & 5: SEGMENTED CONTROLS (Tabs & Tier Bar)
+   ========================================================================= */
+.penpot-tab-btn {
+  font-family: 'Roboto', sans-serif;
+  font-size: 14px;
+  letter-spacing: -0.28px;
+  color: #808080;
+  padding: 0 10px; /* Synchronized padding matching the underline */
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 150ms ease;
+  cursor: pointer;
+}
+
+.penpot-tab-btn:hover {
+  color: #b0b0b0;
+}
+
+.penpot-tab-btn.active {
+  color: #e5e5e5;
+}
+
+/* Silky & Relaxed Hardware-Accelerated Inset Glider Underline */
+.penpot-tab-glider {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: calc(100% / 3); /* Exactly 1/3 slot */
+  height: 2px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0 10px; /* Horizontal inset padding inside the tab */
+  box-sizing: border-box;
+  pointer-events: none;
+  /* Fluid spring deceleration across the tabs */
+  transition: transform 340ms cubic-bezier(0.25, 1, 0.35, 1);
+  will-change: transform;
+}
+
+.penpot-tab-glider::after {
+  content: '';
+  width: 100%; /* Spans the padded inner width of the tab */
+  height: 2px;
+  background: #feb635;
+  border-radius: 9999px;
+  box-shadow: 0 0 10px rgba(254, 182, 53, 0.45);
+}
+
+/* Direction-Aware Silky & Relaxed Screen Transitions */
+.tab-panel {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-fill-mode: both;
+}
+
+.tab-panel.slide-from-right {
+  animation-name: tabSlideFromRight;
+}
+
+.tab-panel.slide-from-left {
+  animation-name: tabSlideFromLeft;
+}
+
+@keyframes tabSlideFromRight {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes tabSlideFromLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Intervention Tier Bar Container: 472 × 57px, radius 12px (Harmonic with 8px pill items) */
+.penpot-tier-container {
+  width: 472px;
+  height: 57px;
+  border-radius: var(--bm-r-menu); /* 12px concentric outer radius */
+  background: linear-gradient(180deg, #1c1c1c 0%, #141414 100%);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 4px;
+  position: relative;
+}
+
+/* Fluid Hardware-Accelerated Tier Glider */
+.penpot-tier-glider {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 20px) / 4);
+  background: #333333;
+  border-radius: var(--bm-r-card, 8px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  z-index: 1;
+  transition: transform 320ms cubic-bezier(0.25, 1, 0.35, 1);
+  will-change: transform;
+}
+
+.penpot-tier-glider::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.25px;
+  opacity: .7;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.40) 0%, rgba(255, 255, 255, 0.05) 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.penpot-tier-container::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.25px;
+  opacity: .7;
+  background: var(--bm-tier-bar-border);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.penpot-tier-item {
+  border-radius: var(--bm-r-card); /* 8px inner radius */
+  font-family: 'Roboto', sans-serif;
+  font-size: 14px;
+  letter-spacing: 0.14px;
+  color: #999999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 180ms ease;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  position: relative;
+  z-index: 2;
+}
+
+.penpot-tier-item:hover {
+  color: #d4d4d8;
+}
+
+.penpot-tier-item.active {
+  color: #f7f7f7;
+}
+
+
+
+/* =========================================================================
+   COMPONENT 6 & 7: DIGIT WELLS & PRESET CHIPS
+   ========================================================================= */
+.penpot-digit-well {
+  width: 66px;
+  height: 48px;
+  border-radius: var(--bm-r-control);
+  background: #1f1f1f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: box-shadow 150ms ease;
+}
+
+.penpot-digit-well input,
+.penpot-stepper-well input,
+body.keyboard-nav .penpot-digit-well input,
+body.keyboard-nav .penpot-stepper-well input {
+  outline: none !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
+.penpot-preset-chip {
+  width: 40px;
+  height: 48px;
+  border-radius: var(--bm-r-micro);
+  background: #191919;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  cursor: pointer;
+  transition: all 120ms ease;
+  border: none;
+}
+
+.penpot-preset-chip:hover {
+  background: #242424;
+}
+
+.penpot-preset-chip span {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0px;
+  color: #808080;
+}
+
+.penpot-preset-chip.active {
+  background: #333333;
+}
+
+.penpot-preset-chip.active span {
+  color: #fafafa;
+}
+
+.penpot-preset-chip.active::before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.40) 0%, rgba(255, 255, 255, 0.05) 100%) !important;
+}
+
+.penpot-preset-chip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.25px;
+  opacity: .7;
+  background: var(--bm-btn-secondary-border);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+
+
+/* =========================================================================
+   COMPONENT 8: INACTIVITY STEPPER (Advanced Tab)
+   ========================================================================= */
+.penpot-btn-stepper {
+  width: 28px;
+  height: 29px;
+  border-radius: var(--bm-r-micro);
+  background: #1a1a1a;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  cursor: pointer;
+  transition: all 120ms ease;
+  border: none;
+}
+
+.penpot-btn-stepper:hover {
+  background: #242424;
+}
+
+.penpot-btn-stepper:active {
+  transform: scale(0.95);
+}
+
+.penpot-btn-stepper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 0.7px;
+  background: var(--bm-btn-secondary-border);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+
+
+.penpot-stepper-well {
+  width: 48px;
+  height: 30px;
+  border-radius: var(--bm-r-micro);
+  background: #1f1f1f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: box-shadow 150ms ease;
+}
+
+/* =========================================================================
+   COMPONENT 9: CUSTOM TOGGLE SWITCH (36 × 20px)
+   ========================================================================= */
+.penpot-switch-track {
+  width: 36px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #1f1f1f;
+  position: relative;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+  flex-shrink: 0;
+}
+
+.penpot-switch-input:checked + .penpot-switch-track {
+  background: #feb635;
+}
+
+.penpot-switch-knob {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #666666;
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+
+.penpot-switch-input:checked + .penpot-switch-track .penpot-switch-knob {
+  transform: translateX(16px);
+  background: #141414;
+}
+
+/* =========================================================================
+   COMPONENT 10: CUSTOM DROPDOWN (Trigger & Custom Popover Menu)
+   Concentric geometry: 8px container radius, 6px item radius, 4px padding
+   Pure DTCG Semantic Token Architecture
+   ========================================================================= */
+.bm-custom-select {
+  position: relative;
+  width: 100%;
+  user-select: none;
+}
+
+/* Trigger Button */
+.bm-select-trigger {
+  width: 100%;
+  height: 34px;
+  border-radius: var(--semantic-select-trigger-radius, 6px);
+  background-color: var(--semantic-select-trigger-bg);
+  color: var(--semantic-select-trigger-text);
+  font-family: var(--primitive-fontFamily-ui, 'Roboto', sans-serif);
+  font-size: var(--primitive-fontSize-12, 12px);
+  font-weight: 400;
+  padding: 0 var(--primitive-space-12, 12px);
+  outline: none;
+  border: 1px solid var(--semantic-select-trigger-border);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: all 140ms ease;
+}
+
+.bm-select-trigger:hover {
+  background-color: var(--semantic-select-trigger-bg-hover);
+  border-color: var(--semantic-select-trigger-border-hover);
+}
+
+/* Mouse click state (quiet opening without harsh box-shadows or borders) */
+.bm-custom-select.is-open .bm-select-trigger {
+  background-color: var(--semantic-select-trigger-bg-hover);
+  border-color: var(--semantic-select-trigger-border-hover);
+}
+
+/* Keyboard navigation only focus ring */
+body.keyboard-nav .bm-select-trigger:focus {
+  border-color: var(--semantic-select-trigger-border-focus);
+  box-shadow: 0 0 0 1px rgba(254, 182, 53, 0.35);
+}
+
+.bm-select-chevron {
+  width: 14px;
+  height: 14px;
+  color: var(--semantic-select-chevron-color);
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), color 140ms ease;
+  flex-shrink: 0;
+}
+
+.bm-custom-select.is-open .bm-select-chevron {
+  transform: rotate(180deg);
+  color: var(--semantic-select-chevron-active);
+}
+
+/* Custom Menu Popover */
+.bm-select-menu {
+  position: absolute;
+  top: calc(100% + var(--primitive-space-4, 4px));
+  left: 0;
+  width: 100%;
+  border-radius: var(--bm-r-card, 8px);
+  background: var(--semantic-select-menu-bg);
+  border: 1px solid var(--semantic-select-menu-border);
+  padding: var(--primitive-space-4, 4px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 60;
+  box-shadow: var(--semantic-select-menu-shadow);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px) scale(0.98);
+  transition: opacity 140ms ease, transform 140ms cubic-bezier(0.16, 1, 0.3, 1), visibility 140ms;
+  pointer-events: none;
+}
+
+.bm-custom-select.is-open .bm-select-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+/* Dropdown Menu Item */
+.bm-select-option {
+  height: 30px;
+  border-radius: var(--semantic-select-option-radius, 6px);
+  padding: 0 10px;
+  font-family: var(--primitive-fontFamily-ui, 'Roboto', sans-serif);
+  font-size: var(--primitive-fontSize-12, 12px);
+  font-weight: 400;
+  color: var(--semantic-select-option-text);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: all 100ms ease;
+  background: transparent;
+  border: none;
+  width: 100%;
+  text-align: left;
+}
+
+.bm-select-option:hover {
+  background: var(--semantic-select-option-bg-hover);
+  color: var(--semantic-select-option-text-hover);
+}
+
+/* Active / Selected Option State */
+.bm-select-option.is-selected {
+  background: var(--semantic-select-option-bg-selected);
+  color: var(--semantic-select-option-text-selected);
+  font-weight: 500;
+}
+
+.bm-select-option.is-selected:hover {
+  background: var(--semantic-select-option-bg-hover);
+  color: var(--semantic-select-option-text-selected);
+}
+
+.penpot-select {
+  height: 34px;
+  border-radius: var(--bm-r-control);
+  background-color: #242424;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23a3a3a3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  color: #ffffff;
+  font-family: 'Roboto', sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  padding: 0 30px 0 12px;
+  outline: none;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.penpot-select:hover {
+  background-color: #2a2a2a;
+}
+
+body.keyboard-nav .penpot-select:focus {
+  border-color: #feb635;
+}
+
+.penpot-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: linear-gradient(to right, #ffaa31 0%, #ffaa31 70%, #242424 70%, #242424 100%);
+  border-radius: 9999px;
+  height: 5px;
+  outline: none;
+  cursor: pointer;
+  transition: opacity 120ms ease;
+}
+
+.penpot-slider:hover {
+  opacity: 0.95;
+}
+
+.penpot-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #ffaa31;
+  box-shadow: 0 0 6px rgba(255, 170, 49, 0.45);
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.penpot-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.25);
+  box-shadow: 0 0 10px rgba(255, 170, 49, 0.8);
+}
+
+.penpot-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #ffaa31;
+  box-shadow: 0 0 6px rgba(255, 170, 49, 0.45);
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.penpot-slider::-moz-range-thumb:hover {
+  transform: scale(1.25);
+  box-shadow: 0 0 10px rgba(255, 170, 49, 0.8);
+}
+
+/* =========================================================================
+   COMPONENT 12: HERO TIMER DISPLAY CARD (472 × 132px, radius 12px)
+   Features 3 Operational States: Default (Amber), About to End (Red), Paused
+   ========================================================================= */
+.penpot-hero-card {
+  width: 472px;
+  height: 132px;
+  margin: 0 auto;
+  border-radius: var(--bm-r-menu); /* 12px corner radius from Penpot Board 79df6629 */
+  background: var(--bm-hero-glow);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0px 0;
+  user-select: none;
+  flex-shrink: 0;
+  overflow: hidden;
+  transition: all 300ms ease;
+}
+
+.penpot-hero-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.25px;
+  opacity: .7;
+  background: var(--bm-hero-border);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  transition: opacity 800ms cubic-bezier(0.16, 1, 0.3, 1), background 300ms ease;
+}
+
+/* Native CSS Flame Hearth Layer: Living flame glow beneath numbers */
+.penpot-hero-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: 
+    radial-gradient(ellipse 90% 75% at 50% 120%, 
+      rgba(255, 235, 205, 0.45) 0%, 
+      rgba(255, 159, 32, 0.55) 25%, 
+      rgba(218, 141, 0, 0.35) 45%, 
+      rgba(140, 50, 0, 0.20) 65%, 
+      transparent 85%
+    ),
+    radial-gradient(ellipse 70% 30% at 50% 0%, 
+      rgba(255, 215, 160, 0.22) 0%, 
+      rgba(255, 159, 32, 0.12) 40%, 
+      transparent 80%
+    );
+  pointer-events: none;
+  opacity: 0;
+  /* Graceful cooldown when stopping/pausing */
+  transition: opacity 800ms cubic-bezier(0.16, 1, 0.3, 1);
+  mix-blend-mode: screen;
+  z-index: 1;
+}
+
+/* Active Running Flame Animation */
+.penpot-hero-card.is-running::after {
+  opacity: 1;
+  animation: flameBreathing 3.6s ease-in-out infinite alternate;
+}
+
+/* Active Border Thermal Convection: Warms up and breathes while running */
+.penpot-hero-card.is-running::before {
+  animation: borderThermalPulse 3.6s ease-in-out infinite;
+}
+
+@keyframes flameBreathing {
+  0% {
+    transform: scale(0.96, 0.94) translateY(3px);
+    opacity: 0.18; /* Very subtle low floor */
+    filter: brightness(0.85);
+  }
+  50% {
+    transform: scale(1.05, 1.10) translateY(-5px);
+    opacity: 1; /* Bright incandescent peak */
+    filter: brightness(1.25);
+  }
+  100% {
+    transform: scale(0.98, 0.97) translateY(1px);
+    opacity: 0.28;
+    filter: brightness(0.95);
+  }
+}
+
+@keyframes borderThermalPulse {
+  0% {
+    opacity: 0.32; /* Very subtle, soft specular low */
+    filter: drop-shadow(0 0 0px transparent);
+  }
+  50% {
+    opacity: 1; /* Crisp, bright radiant peak */
+    filter: drop-shadow(0 0 10px rgba(254, 182, 53, 0.85)) drop-shadow(0 0 3px rgba(255, 235, 205, 0.9));
+  }
+  100% {
+    opacity: 0.32;
+    filter: drop-shadow(0 0 0px transparent);
+  }
+}
+
+/* Clock Digit Display (Penpot Component 12: 54px JetBrains Mono 500, letter-spacing -4.32px, 0 excess gap) */
+.penpot-hero-clock-display {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 54px;
+  font-weight: 500;
+  letter-spacing: -4.32px;
+  color: rgba(255, 255, 255, 0.95);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  position: relative;
+  z-index: 2;
+}
+
+/* State 2: Imminent Break Warning (< 60s) - Danger Red Bloom & Border */
+.penpot-hero-card.about-to-end {
+  background: var(--bm-hero-danger-glow) !important;
+}
+
+.penpot-hero-card.about-to-end::before {
+  background: var(--bm-hero-danger-border) !important;
+}
+
+.penpot-hero-card.about-to-end::after {
+  background: radial-gradient(ellipse 75% 65% at 50% 120%, 
+    rgba(255, 240, 240, 0.28) 0%, 
+    rgba(254, 59, 59, 0.32) 28%, 
+    rgba(97, 13, 13, 0.18) 55%, 
+    transparent 80%
+  ) !important;
+}
+
+/* Status Pill Badge: Height 24px, pill radius 9999px */
+.penpot-status-pill {
+  height: 24px;
+  padding: 0 12px;
+  border-radius: var(--bm-r-full);
+  border: 1px solid var(--semantic-stroke-status-badge);
+  color: var(--semantic-text-color-status-badge);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--primitive-fontFamily-mono);  
+  font-size: var(--primitive-fontSize-11);
+  font-weight: 400;
+  letter-spacing: 0px;
+  position: relative;
+  z-index: 2;
+  transition: all 150ms ease;
+}
+
+.penpot-status-pill.running,
+.penpot-status-pill.about-to-end,
+.penpot-status-pill.paused {
+  border-color: var(--semantic-stroke-status-badge);
+  color: var(--semantic-text-color-status-badge);
+}
+
+/* =========================================================================
+   LAYOUT UTILITIES & SEPARATORS
+   ========================================================================= */
+.penpot-footer-separator {
+  width: 472px;
+  height: 2px;
+  margin: 0 auto;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.2) 30%, rgba(255, 255, 255, 0.2) 50%, rgba(255, 255, 255, 0.2) 70%, transparent 100%);
+}
+
+/* =========================================================================
+   COMPONENT 13: PROMPT SOURCE SEGMENTED CONTROL (Concentric & Tokenized)
+   ========================================================================= */
+.penpot-prompt-container {
+  width: 100%;
+  max-width: 420px;
+  height: 48px;
+  background: var(--primitive-color-background-800, #1f1f1f);
+  border-radius: var(--bm-r-menu, 12px);
+  padding: var(--primitive-space-4, 4px);
+  border: 1px solid var(--primitive-color-dark-850, #282828);
+  display: flex;
+  gap: var(--primitive-space-4, 4px);
+  align-items: center;
+  position: relative;
+}
+
+/* Fluid Hardware-Accelerated Prompt Source Glider */
+.penpot-prompt-glider {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 12px) / 2);
+  background: var(--primitive-color-background-700, #333333);
+  border-radius: var(--bm-r-card, 8px);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  z-index: 1;
+  transition: transform 320ms cubic-bezier(0.25, 1, 0.35, 1);
+  will-change: transform;
+}
+
+.penpot-prompt-glider::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+}
+
+.penpot-prompt-btn {
+  flex: 1;
+  height: 40px;
+  border-radius: var(--bm-r-card, 8px);
+  font-family: var(--primitive-fontFamily-ui, 'Roboto', sans-serif);
+  font-size: var(--primitive-fontSize-14, 14px);
+  font-weight: 400;
+  color: var(--primitive-color-zinc-400, #999999);
+  padding: var(--primitive-space-16, 16px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 180ms ease;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  user-select: none;
+  position: relative;
+  z-index: 2;
+}
+
+.penpot-prompt-btn:hover {
+  color: var(--primitive-color-text-50, #ffffff);
+}
+
+.penpot-prompt-btn.active {
+  color: var(--primitive-color-text-50, #ffffff);
+}
+
+/* =========================================================================
+   TIER 4 STRICT LOCKOUT MODAL (Penpot 668 × 526px / Inner Card 479 × 413px)
+   ========================================================================= */
+
+.penpot-tier4-card {
+  position: relative;
+  width: var(--semantic-modal-width);
+  border-radius: var(--semantic-modal-radius);
+  background: var(--bm-tier-card-glow);
+  padding: var(--semantic-modal-padding);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  overflow: hidden;
+  transition: all 300ms ease;
+}
+
+/* 1px Gradient Border Overlay */
+.penpot-tier4-border {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--semantic-modal-radius);
+  pointer-events: none;
+  padding: 1px;
+  background: var(--bm-modal-border);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  transition: all 300ms ease;
+}
+
+/* 64px Digit Countdown */
+.penpot-tier4-clock {
+  font-family: var(--primitive-fontFamily-mono);
+  font-size: 64px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--bm-text-primary);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -2px;
+  margin-bottom: var(--semantic-modal-gap-timer-bottom);
+}
+
+/* Headline & Prompt Body */
+.penpot-tier4-body {
+  max-width: var(--semantic-modal-title-max-width);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: var(--semantic-modal-gap-title-bottom);
+}
+
+.penpot-tier4-headline {
+  font-family: var(--primitive-fontFamily-ui);
+  font-size: var(--semantic-modal-title-size);
+  font-weight: var(--semantic-modal-title-weight);
+  line-height: var(--semantic-modal-title-line-height);
+  letter-spacing: var(--semantic-modal-title-letter-spacing);
+  color: var(--bm-text-primary);
+}
+
+.penpot-tier4-prompt {
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--bm-text-body);
+  margin-top: 8px;
+}
+
+/* Footer Emergency Exit */
+.penpot-tier4-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.penpot-tier4-key-wrap {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.penpot-tier4-track-ring {
+  color: var(--semantic-emergency-key-inactive, #999999);
+  opacity: 0.35;
+  transition: color 200ms ease, opacity 200ms ease;
+}
+
+.penpot-tier4-key-icon {
+  width: 25.6px;
+  height: 25.6px;
+  color: var(--semantic-emergency-key-inactive, #999999);
+  position: absolute;
+  transition: color 200ms ease, transform 200ms ease;
+}
+
+/* Active ESC Hold State */
+.penpot-tier4-key-wrap.is-holding-esc .penpot-tier4-track-ring {
+  color: var(--semantic-emergency-key-active);
+  opacity: 0.65;
+}
+
+.penpot-tier4-key-wrap.is-holding-esc .penpot-tier4-key-icon {
+  color: var(--semantic-emergency-key-active);
+  transform: scale(1.06);
+}
+
+.penpot-tier4-instruction {
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  color: var(--bm-text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: var(--semantic-modal-gap-key-bottom);
+}
+
+.penpot-tier4-kbd {
+  padding: 2px 8px;
+  border-radius: var(--bm-r-micro); /* 4px */
+  background: var(--bm-surface-control); /* #242424 */
+  border: 1px solid var(--bm-stroke-divider); /* #333333 */
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--bm-text-primary);
+}
+
+/* =========================================================================
+   ACCESSIBILITY: FOCUS RING SYSTEM (Section 9 WCAG AAA)
+   Single unified curved focus ring active ONLY during keyboard navigation
+   ========================================================================= */
+
+/* Default & Mouse Interaction: Suppress focus rings, outlines and brand borders */
+body:not(.keyboard-nav) :focus,
+body:not(.keyboard-nav) :focus-visible,
+body:not(.keyboard-nav) .penpot-digit-well:focus-within,
+body:not(.keyboard-nav) .penpot-stepper-well:focus-within {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+body:not(.keyboard-nav) textarea:focus {
+  border-color: #282828 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Keyboard Navigation Modality: Single crisp #FEB635 border box */
+body.keyboard-nav button:focus-visible,
+body.keyboard-nav select:focus-visible,
+body.keyboard-nav .penpot-switch-input:focus-visible + .penpot-switch-track {
+  outline: none !important;
+  box-shadow: 0 0 0 2px #feb635 !important;
+}
+
+/* Textarea & Standalone Text Inputs: Single unified border box (prevents double ring) */
+body.keyboard-nav textarea:focus,
+body.keyboard-nav textarea:focus-visible,
+body.keyboard-nav input:not(.penpot-digit-well input):not(.penpot-stepper-well input):focus,
+body.keyboard-nav input:not(.penpot-digit-well input):not(.penpot-stepper-well input):focus-visible {
+  outline: none !important;
+  border-color: #feb635 !important;
+  box-shadow: 0 0 0 1px #feb635 !important;
+}
+
+/* Compound Timer Wells: Single crisp outer border box on container (inner inputs stay blank) */
+body.keyboard-nav .penpot-digit-well:focus-within,
+body.keyboard-nav .penpot-stepper-well:focus-within {
+  box-shadow: 0 0 0 2px #feb635 !important;
+}
+
+/* =========================================================================
+   ACCESSIBILITY: REDUCED MOTION (WCAG 2.3.3 Level AAA)
+   ========================================================================= */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* =========================================================================
+   TIER SELECTOR HOVER TOOLTIP (Delayed 350ms)
+   ========================================================================= */
+.penpot-tier-item {
+  position: relative;
+}
+
+.tier-tooltip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 200px;
+  background: rgba(18, 18, 18, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid #282828;
+  border-radius: 8px;
+  padding: 8px 10px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.7), 0 0 1px 1px rgba(255, 255, 255, 0.05);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 150ms ease, visibility 150ms ease;
+  transition-delay: 0ms;
+  z-index: 100;
+  text-align: left;
+}
+
+.tier-tooltip-desc {
+  display: block;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: #d4d4d8;
+}
+
+.tier-btn:hover .tier-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 700ms;
+}
+
+/* Edge alignments so tooltips do not clip outer boundary */
+.penpot-tier-item[data-tier="1"] .tier-tooltip,
+.penpot-tier-item:first-of-type .tier-tooltip {
+  left: 0;
+  transform: none;
+}
+
+.penpot-tier-item[data-tier="4"] .tier-tooltip,
+.penpot-tier-item:last-of-type .tier-tooltip {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+/* =========================================================================
+   FEEDBACK LABEL BUTTON (Advanced Tab 3 - Bottom Right)
+   ========================================================================= */
+.penpot-label-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  padding: 6px 10px;
+  font-family: Roboto, sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  color: #999999;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: color 120ms ease, transform 120ms ease;
+}
+
+.penpot-label-btn i,
+.penpot-label-btn svg {
+  color: inherit;
+  transition: color 120ms ease;
+}
+
+.penpot-label-btn:hover {
+  color: #ffffff;
+  background: transparent;
+}
+
+.penpot-label-btn:active {
+  transform: scale(0.98);
+}

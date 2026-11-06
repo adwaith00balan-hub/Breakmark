@@ -50,18 +50,42 @@ export function initTaskbar({ toggleHubWindow, triggerBreak, updateStatusDisplay
     });
   }
 
-  // System Tray click
+  function updateTrayMenuStatus() {
+    if (!elements.trayMenuStatusPill) return;
+    const minsLeft = Math.ceil(state.currentWorkRemaining / 60);
+    if (state.status === 'running') {
+      elements.trayMenuStatusPill.className = "text-[#22c55e] font-medium";
+      elements.trayMenuStatusPill.textContent = `● ${minsLeft}m left (Focusing)`;
+    } else if (state.status === 'paused') {
+      elements.trayMenuStatusPill.className = "text-[#feb635] font-medium";
+      elements.trayMenuStatusPill.textContent = `● Paused`;
+    } else if (state.status === 'break') {
+      elements.trayMenuStatusPill.className = "text-[#38bdf8] font-medium";
+      elements.trayMenuStatusPill.textContent = `● Break in progress`;
+    } else if (state.status === 'afk') {
+      elements.trayMenuStatusPill.className = "text-[#a1a1aa] font-medium";
+      elements.trayMenuStatusPill.textContent = `● Idle / Away`;
+    } else {
+      elements.trayMenuStatusPill.className = "text-[#808080] font-medium";
+      elements.trayMenuStatusPill.textContent = `● Ready to focus`;
+    }
+  }
+
+  // System Tray click: Left-click and Right-click both toggle the quick tray flyout menu
   if (elements.systemTrayIcon) {
     elements.systemTrayIcon.addEventListener('click', (e) => {
       e.stopPropagation();
-      elements.trayContextMenu.classList.add('hidden');
-      toggleHubWindow();
+      updateTrayMenuStatus();
+      elements.trayContextMenu.classList.toggle('hidden');
+      if (window.lucide) window.lucide.createIcons();
     });
 
     elements.systemTrayIcon.addEventListener('contextmenu', (e) => {
       e.preventDefault();
       e.stopPropagation();
+      updateTrayMenuStatus();
       elements.trayContextMenu.classList.toggle('hidden');
+      if (window.lucide) window.lucide.createIcons();
     });
   }
 

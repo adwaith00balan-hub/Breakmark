@@ -1,8 +1,9 @@
 // =========================================================================
-// TIMER TAB COMPONENT (Setup, countdown display, presets, tier selector)
+// TIMER TAB COMPONENT (Setup, segmented dials, presets, tier selector)
+// Penpot Screen 1 Redesign
 // =========================================================================
 import './timer.css';
-import { state, formatHeroCountdown } from '../../core/state.js';
+import { state } from '../../core/state.js';
 import { showToast } from '../../core/toast.js';
 
 export function initTimerTab({ onStateChange, triggerBreak }) {
@@ -15,16 +16,13 @@ export function initTimerTab({ onStateChange, triggerBreak }) {
     tabSounds: document.getElementById('tabSounds'),
     tabAdvanced: document.getElementById('tabAdvanced'),
 
-    heroCountdownCard: document.getElementById('heroCountdownCard'),
-    heroCountdown: document.getElementById('heroCountdown'),
-    heroCountdownLabel: document.getElementById('heroCountdownLabel'),
     tierButtons: document.querySelectorAll('.tier-btn'),
+    tierGlider: document.getElementById('tierGlider'),
+    breakLengthContainer: document.getElementById('breakLengthContainer'),
     presetWorkButtons: document.querySelectorAll('.preset-work'),
     inputWorkH: document.getElementById('inputWorkH'),
     inputWorkM: document.getElementById('inputWorkM'),
-    workInputContainer: document.getElementById('workInputContainer'),
     workValidationAlert: document.getElementById('workValidationAlert'),
-    breakLengthContainer: document.getElementById('breakLengthContainer'),
     presetBreakButtons: document.querySelectorAll('.preset-break'),
     inputBreakM: document.getElementById('inputBreakM'),
     inputBreakS: document.getElementById('inputBreakS'),
@@ -40,9 +38,9 @@ export function initTimerTab({ onStateChange, triggerBreak }) {
       const m = parseInt(btn.dataset.m) || 0;
       const sec = (h * 3600) + (m * 60);
       if (sec === state.workDurationSec) {
-        btn.className = "preset-work preset-work-active px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors text-zinc-100 bg-zinc-750 border border-zinc-600 font-semibold";
+        btn.classList.add('active');
       } else {
-        btn.className = "preset-work px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors text-zinc-400 hover:text-zinc-200 bg-zinc-800 border border-zinc-700/60";
+        btn.classList.remove('active');
       }
     });
 
@@ -51,9 +49,9 @@ export function initTimerTab({ onStateChange, triggerBreak }) {
       const s = parseInt(btn.dataset.s) || 0;
       const sec = (m * 60) + s;
       if (sec === state.breakDurationSec) {
-        btn.className = "preset-break preset-break-active px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors text-zinc-100 bg-zinc-750 border border-zinc-600 font-semibold";
+        btn.classList.add('active');
       } else {
-        btn.className = "preset-break px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors text-zinc-400 hover:text-zinc-200 bg-zinc-800 border border-zinc-700/60";
+        btn.classList.remove('active');
       }
     });
   }
@@ -75,26 +73,24 @@ export function initTimerTab({ onStateChange, triggerBreak }) {
 
   // Read Input Fields into State
   function readInputsToState() {
-    const h = parseInt(elements.inputWorkH.value) || 0;
-    const m = parseInt(elements.inputWorkM.value) || 0;
+    const h = parseInt(elements.inputWorkH ? elements.inputWorkH.value : 0) || 0;
+    const m = parseInt(elements.inputWorkM ? elements.inputWorkM.value : 0) || 0;
     const totalWorkSec = (h * 3600) + (m * 60);
 
-    const bm = parseInt(elements.inputBreakM.value) || 0;
-    const bs = parseInt(elements.inputBreakS.value) || 0;
+    const bm = parseInt(elements.inputBreakM ? elements.inputBreakM.value : 0) || 0;
+    const bs = parseInt(elements.inputBreakS ? elements.inputBreakS.value : 0) || 0;
     const totalBreakSec = (bm * 60) + bs;
 
-    // Minimum session is 5 minutes (300 seconds)
-    if (totalWorkSec < 300) {
-      elements.workInputContainer.classList.add('border-amber-700/60', 'bg-amber-950/20');
-      elements.workValidationAlert.classList.remove('hidden');
+    // Minimum session is 1 minute (60 seconds)
+    if (totalWorkSec < 60) {
+      if (elements.workValidationAlert) elements.workValidationAlert.classList.remove('hidden');
       if (elements.btnStartStop) {
         elements.btnStartStop.disabled = true;
         elements.btnStartStop.classList.add('opacity-50', 'cursor-not-allowed');
       }
       return false;
     } else {
-      elements.workInputContainer.classList.remove('border-amber-700/60', 'bg-amber-950/20');
-      elements.workValidationAlert.classList.add('hidden');
+      if (elements.workValidationAlert) elements.workValidationAlert.classList.add('hidden');
       if (elements.btnStartStop) {
         elements.btnStartStop.disabled = false;
         elements.btnStartStop.classList.remove('opacity-50', 'cursor-not-allowed');
@@ -102,119 +98,173 @@ export function initTimerTab({ onStateChange, triggerBreak }) {
     }
 
     state.workDurationSec = totalWorkSec;
-    state.breakDurationSec = totalBreakSec > 0 ? totalBreakSec : 300;
-
+    state.breakDurationSec = totalBreakSec > 0 ? totalBreakSec : 30;
     if (state.status === 'stopped') {
-      state.currentWorkRemaining = state.workDurationSec;
-      if (onStateChange) onStateChange();
+      state.currentWorkRemaining = totalWorkSec;
     }
 
     updatePresetChipsUI();
+    if (onStateChange) onStateChange();
     return true;
   }
 
-  // Set Tier Intervention
-  function setTier(newTier) {
-    state.tier = parseInt(newTier);
+  // Tier selection logic
+  function setTier(tierNumber) {
+    state.tier = tierNumber;
     elements.tierButtons.forEach(btn => {
       const t = parseInt(btn.dataset.tier);
-      if (t === state.tier) {
-        btn.className = "tier-btn relative group py-1.5 px-2 rounded-md text-xs font-medium transition-all bg-zinc-800 text-zinc-100 shadow-sm text-center";
+      if (t === tierNumber) {
+        btn.classList.add('active');
       } else {
-        btn.className = "tier-btn relative group py-1.5 px-2 rounded-md text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200 text-center";
+        btn.classList.remove('active');
       }
     });
 
-    if (state.tier === 1 || state.tier === 2) {
-      elements.breakLengthContainer.classList.add('hidden', 'opacity-0', 'translate-y-1');
-      elements.breakLengthContainer.classList.remove('opacity-100', 'translate-y-0');
+    // Hardware-accelerated fluid glide to active tier (gap: 4px, width: calc((100% - 20px) / 4))
+    if (elements.tierGlider && tierNumber >= 1 && tierNumber <= 4) {
+      const index = tierNumber - 1;
+      elements.tierGlider.style.transform = `translateX(calc(${index * 100}% + ${index * 4}px))`;
+    }
 
-      elements.mainHub.classList.remove('h-[530px]', 'min-h-[530px]', 'h-[669px]', 'min-h-[669px]');
-      elements.mainHub.classList.add('h-[440px]', 'min-h-[440px]');
+    // Combined.md Specification:
+    // Tier 1 (Ambient) & Tier 2 (Popup): Break Duration is hidden (untimed/immediate).
+    // Tier 3 (Timed) & Tier 4 (Strict): Break Duration is visible.
+    if (elements.breakLengthContainer) {
+      if (tierNumber === 1 || tierNumber === 2) {
+        elements.breakLengthContainer.classList.add('hidden');
+      } else {
+        elements.breakLengthContainer.classList.remove('hidden');
+      }
+    }
 
-      if (elements.endSoundPanel) elements.endSoundPanel.classList.add('opacity-40', 'pointer-events-none');
-      if (elements.muteSafeguardAlert) elements.muteSafeguardAlert.classList.add('hidden');
-    } else {
-      elements.breakLengthContainer.classList.remove('hidden');
-      requestAnimationFrame(() => {
-        elements.breakLengthContainer.classList.remove('opacity-0', 'translate-y-1');
-        elements.breakLengthContainer.classList.add('opacity-100', 'translate-y-0');
-      });
-
-      elements.mainHub.classList.remove('h-[440px]', 'min-h-[440px]', 'h-[580px]', 'min-h-[580px]');
-      elements.mainHub.classList.add('h-[530px]', 'min-h-[530px]');
-
-      if (elements.endSoundPanel) elements.endSoundPanel.classList.remove('opacity-40', 'pointer-events-none');
+    // End sound is dimmed when Tier 1 or 2 is active (no completion chime in untimed modes)
+    if (elements.endSoundPanel) {
+      if (tierNumber === 1 || tierNumber === 2) {
+        elements.endSoundPanel.classList.add('opacity-40', 'pointer-events-none');
+      } else {
+        elements.endSoundPanel.classList.remove('opacity-40', 'pointer-events-none');
+      }
     }
 
     if (onStateChange) onStateChange();
   }
 
-  // Bind Preset Work Buttons
+  elements.tierButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      setTier(parseInt(btn.dataset.tier));
+    });
+  });
+
+  // Preset chips click handlers
   elements.presetWorkButtons.forEach(btn => {
     btn.addEventListener('click', () => {
-      elements.inputWorkH.value = btn.dataset.h;
-      elements.inputWorkM.value = btn.dataset.m;
+      if (elements.inputWorkH) elements.inputWorkH.value = btn.dataset.h || 0;
+      if (elements.inputWorkM) elements.inputWorkM.value = btn.dataset.m || 0;
       readInputsToState();
-      showToast(`Work duration set to ${btn.textContent.trim()}`, "clock");
     });
   });
 
-  // Bind Preset Break Buttons
   elements.presetBreakButtons.forEach(btn => {
     btn.addEventListener('click', () => {
-      elements.inputBreakM.value = btn.dataset.m;
-      elements.inputBreakS.value = btn.dataset.s;
+      if (elements.inputBreakM) elements.inputBreakM.value = btn.dataset.m || 0;
+      if (elements.inputBreakS) elements.inputBreakS.value = btn.dataset.s || 0;
       readInputsToState();
-      showToast(`Break duration set to ${btn.textContent.trim()}`, "coffee");
     });
   });
 
-  // Inputs change handlers
+  // Live input changes
   [elements.inputWorkH, elements.inputWorkM, elements.inputBreakM, elements.inputBreakS].forEach(input => {
-    if (input) input.addEventListener('input', readInputsToState);
-  });
-
-  // Tier buttons handler
-  elements.tierButtons.forEach(btn => {
-    btn.addEventListener('click', () => setTier(btn.dataset.tier));
-  });
-
-  // Tab Switcher Handler
-  const tabButtons = [
-    { btn: elements.tabBtnTimer, panel: elements.tabTimer },
-    { btn: elements.tabBtnSounds, panel: elements.tabSounds },
-    { btn: elements.tabBtnAdvanced, panel: elements.tabAdvanced }
-  ];
-
-  tabButtons.forEach(tab => {
-    if (!tab.btn) return;
-    tab.btn.addEventListener('click', () => {
-      tabButtons.forEach(t => {
-        if (!t.btn || !t.panel) return;
-        t.panel.classList.add('hidden');
-        t.btn.classList.remove('bm-tab-active');
-        t.btn.style.color = '#808080';
-        const icon = t.btn.querySelector('i');
-        if (icon) icon.style.color = '#808080';
+    if (input) {
+      input.addEventListener('input', () => {
+        readInputsToState();
       });
-      tab.panel.classList.remove('hidden');
-      tab.btn.classList.add('bm-tab-active');
-      tab.btn.style.color = '#e5e5e5';
-      const icon = tab.btn.querySelector('i');
-      if (icon) icon.style.color = '#e5e5e5';
-      if (window.lucide) window.lucide.createIcons();
+    }
+  });
+
+  // Tab navigation with WAI-ARIA arrow key navigation & roving tabindex
+  const tabButtons = [elements.tabBtnTimer, elements.tabBtnSounds, elements.tabBtnAdvanced].filter(Boolean);
+  const tabGlider = document.getElementById('tabIndicatorGlider');
+  const tabOrder = ['tabTimer', 'tabSounds', 'tabAdvanced'];
+  let currentActiveTab = 'tabTimer';
+
+  function switchTab(targetTabId, setFocus = false) {
+    const currentIndex = tabOrder.indexOf(currentActiveTab);
+    const targetIndex = tabOrder.indexOf(targetTabId);
+    const isMovingRight = targetIndex >= currentIndex;
+
+    // Glide exactly to the active tab column (100% of 1/3 tab width)
+    if (tabGlider && targetIndex !== -1) {
+      tabGlider.style.transform = `translateX(${targetIndex * 100}%)`;
+    }
+
+    // Switch panels with directional slide-fade animation
+    [elements.tabTimer, elements.tabSounds, elements.tabAdvanced].forEach(panel => {
+      if (panel) {
+        if (panel.id === targetTabId) {
+          panel.classList.remove('hidden');
+          panel.classList.remove('slide-from-right', 'slide-from-left');
+          // Trigger hardware CSS re-flow for snappy restart
+          void panel.offsetWidth;
+          panel.classList.add(isMovingRight ? 'slide-from-right' : 'slide-from-left');
+        } else {
+          panel.classList.add('hidden');
+          panel.classList.remove('slide-from-right', 'slide-from-left');
+        }
+      }
+    });
+
+    currentActiveTab = targetTabId;
+
+    tabButtons.forEach(btn => {
+      const isSelected = btn.dataset.tab === targetTabId;
+      if (isSelected) {
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
+        btn.setAttribute('tabindex', '0');
+        if (setFocus) btn.focus();
+      } else {
+        btn.classList.remove('active');
+        btn.setAttribute('aria-selected', 'false');
+        btn.setAttribute('tabindex', '-1');
+      }
+    });
+  }
+
+  tabButtons.forEach((btn, index) => {
+    btn.addEventListener('click', () => {
+      switchTab(btn.dataset.tab);
+    });
+
+    btn.addEventListener('keydown', (e) => {
+      let targetIndex = -1;
+      if (e.key === 'ArrowRight') {
+        targetIndex = (index + 1) % tabButtons.length;
+      } else if (e.key === 'ArrowLeft') {
+        targetIndex = (index - 1 + tabButtons.length) % tabButtons.length;
+      } else if (e.key === 'Home') {
+        targetIndex = 0;
+      } else if (e.key === 'End') {
+        targetIndex = tabButtons.length - 1;
+      }
+
+      if (targetIndex !== -1) {
+        e.preventDefault();
+        switchTab(tabButtons[targetIndex].dataset.tab, true);
+      }
     });
   });
 
-  // Initialize display
+  // Initialize tabs roving tabindex
+  switchTab('tabTimer');
+
+  // Initial populate
   updateInputsFromState();
-  setTier(3);
+  setTier(state.tier);
 
   return {
     updateInputsFromState,
     readInputsToState,
     setTier,
-    updatePresetChipsUI
+    switchTab,
   };
 }

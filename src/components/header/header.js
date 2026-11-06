@@ -11,6 +11,74 @@ export function initHeader() {
   const btnWinMinimize = document.getElementById('btnWinMinimize');
   const btnWinMaximize = document.getElementById('btnWinMaximize');
   const btnWinClose = document.getElementById('btnWinClose');
+  const windowTitleBar = document.getElementById('windowTitleBar');
+  const desktopCanvas = document.getElementById('desktopCanvas');
+
+  // Initial Window Positioning: Center horizontally, align nicely vertically
+  function initWindowPosition() {
+    if (!mainHub || !desktopCanvas) return;
+    const canvasRect = desktopCanvas.getBoundingClientRect();
+    const hubWidth = 520;
+    const hubHeight = 669;
+    const initialLeft = Math.max(16, (canvasRect.width - hubWidth) / 2);
+    const initialTop = Math.max(16, (canvasRect.height - hubHeight) / 2);
+
+    mainHub.style.left = `${initialLeft}px`;
+    mainHub.style.top = `${initialTop}px`;
+  }
+
+  // Draggable / Pannable Window Logic via TitleBar
+  let isDragging = false;
+  let dragOffsetX = 0;
+  let dragOffsetY = 0;
+
+  if (windowTitleBar && mainHub && desktopCanvas) {
+    windowTitleBar.addEventListener('mousedown', (e) => {
+      // Don't drag if clicking buttons inside titlebar
+      if (e.target.closest('button')) return;
+
+      isDragging = true;
+      const rect = mainHub.getBoundingClientRect();
+      dragOffsetX = e.clientX - rect.left;
+      dragOffsetY = e.clientY - rect.top;
+
+      windowTitleBar.style.cursor = 'grabbing';
+      document.body.style.userSelect = 'none';
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+
+      const canvasRect = desktopCanvas.getBoundingClientRect();
+      let newLeft = e.clientX - canvasRect.left - dragOffsetX;
+      let newTop = e.clientY - canvasRect.top - dragOffsetY;
+
+      // Bound within desktop canvas
+      const maxLeft = canvasRect.width - mainHub.offsetWidth;
+      const maxTop = canvasRect.height - 50; // allow bottom to dock above taskbar
+
+      newLeft = Math.max(0, Math.min(newLeft, maxLeft));
+      newTop = Math.max(0, Math.min(newTop, maxTop));
+
+      mainHub.style.left = `${newLeft}px`;
+      mainHub.style.top = `${newTop}px`;
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (isDragging) {
+        isDragging = false;
+        if (windowTitleBar) windowTitleBar.style.cursor = 'move';
+        document.body.style.userSelect = '';
+      }
+    });
+
+    initWindowPosition();
+    window.addEventListener('resize', () => {
+      if (!isDragging && !mainHub.dataset.hasUserMoved) {
+        initWindowPosition();
+      }
+    });
+  }
 
   function toggleHubWindow(forceOpen) {
     if (forceOpen === undefined) {

@@ -1,0 +1,416 @@
+/* =========================================================================
+   BREAKMARK UNIFIED DESIGN SYSTEM TOKENS (DTCG Standard)
+   Source: Penpot "BreakMark V3" — Page: "Screens & Modals Redesigned"
+   ========================================================================= */
+
+:root {
+  /* =========================================================================
+     1. PRIMITIVES (Tokens from Primitives TokenSet)
+     ========================================================================= */
+  /* Amber Palette */
+  --primitive-color-amber-50:           #fff8f7;
+  --primitive-color-amber-100:          #fff1ed;
+  --primitive-color-amber-200:          #ffe2d7;
+  --primitive-color-amber-300:          #ffd1b5;
+  --primitive-color-amber-400:          #ffc38c;
+  --primitive-color-amber-500:          #feb635;
+  --primitive-color-amber-600:          #da8d00;
+  --primitive-color-amber-700:          #b16800;
+  --primitive-color-amber-800:          #8b4800;
+  --primitive-color-amber-900:          #612900;
+  --primitive-color-amber-950:          #4f1800;
+
+  /* Obsidian / Background Palette */
+  --primitive-color-background-50:      #fafafa;
+  --primitive-color-background-100:     #f7f7f7;
+  --primitive-color-background-700:     #333333;
+  --primitive-color-background-750:     #242424;
+  --primitive-color-background-800:     #1f1f1f;
+  --primitive-color-background-850:     #1a1a1a;
+  --primitive-color-background-900:     #141414;
+  --primitive-color-background-950:     #0d0d0d;
+
+  /* Zinc / Neutral Palette */
+  --primitive-color-zinc-300:           #d4d4d8;
+  --primitive-color-zinc-400:           #999999;
+  --primitive-color-zinc-500:           #808080;
+  --primitive-color-neutral-100:        #fafafa;
+  --primitive-color-neutral-150:        #e4e4e7;
+  --primitive-color-neutral-200:        #f7f7f7;
+  --primitive-color-warm-200:           #bab4ab;
+  --primitive-color-dark-850:           #282828;
+
+  /* Text Primitives */
+  --primitive-color-text-50:            #ffffff;
+  --primitive-color-text-100:           #e5e5e5;
+  --primitive-color-text-200:           #cccccc;
+  --primitive-color-text-500:           #999999;
+  --primitive-color-text-600:           #808080;
+  --primitive-color-text-700:           #666666;
+  --primitive-color-text-900:           #282828;
+
+  /* Status & Danger Primitives */
+  --primitive-color-success-500:        #22c55e;
+  --primitive-color-error-50:           #fff0f0;
+  --primitive-color-error-200:          #fe9a9a;
+  --primitive-color-error-500:          #fe3b3b;
+  --primitive-color-error-950:          #310000;
+
+  /* Radii Primitives */
+  --primitive-radius-4:                 4px;
+  --primitive-radius-6:                 6px;
+  --primitive-radius-10:                10px;
+  --primitive-radius-12:                12px;
+  --primitive-radius-16:                16px;
+  --primitive-radius-24:                24px;
+  --primitive-radius-full:              9999px;
+
+  /* Spacing Primitives */
+  --primitive-space-4:                  4px;
+  --primitive-space-8:                  8px;
+  --primitive-space-12:                 12px;
+  --primitive-space-16:                 16px;
+  --primitive-space-24:                 24px;
+
+  /* Font Families */
+  --primitive-fontFamily-mono:          "JetBrains Mono", monospace;
+  --primitive-fontFamily-sans:          "Inter", sans-serif;
+  --primitive-fontFamily-ui:            "Roboto", sans-serif;
+  --primitive-fontFamily-brand:         "Space Grotesk", sans-serif;
+
+  /* Font Sizes */
+  --primitive-fontSize-10:              10px;
+  --primitive-fontSize-11:              11px;
+  --primitive-fontSize-12:              12px;
+  --primitive-fontSize-14:              14px;
+  --primitive-fontSize-16:              16px;
+  --primitive-fontSize-24:              24px;
+  --primitive-fontSize-28:              28px;
+  --primitive-fontSize-48:              48px;
+  --primitive-fontSize-54:              54px;
+
+  /* Opacities */
+  --primitive-opacity-100:              1;
+  --primitive-opacity-50:               0.5;
+
+  /* =========================================================================
+     2. SEMANTIC TOKENS (Aliasing Primitives)
+     ========================================================================= */
+  /* Surfaces */
+  --semantic-surface-canvas:            var(--primitive-color-background-950);
+  --semantic-surface-card:              var(--primitive-color-background-900);
+  --semantic-surface-input-well:        var(--primitive-color-background-800);
+  --semantic-surface-chip-default:      var(--primitive-color-background-850);
+  --semantic-surface-chip-active:       var(--primitive-color-background-700);
+  --semantic-surface-btn-secondary:     var(--primitive-color-background-750);
+  --semantic-surface-tray-menu:         var(--primitive-color-background-950);
+  --semantic-surface-switch-track-active:   var(--primitive-color-amber-500);
+  --semantic-surface-switch-track-inactive: var(--primitive-color-background-800);
+  --semantic-surface-switch-knob-active:    var(--primitive-color-background-900);
+  --semantic-surface-switch-knob-inactive:  var(--primitive-color-text-700);
+  --semantic-surface-progress-track:    var(--primitive-color-background-750);
+  --semantic-surface-progress-bar-fill: var(--primitive-color-zinc-300);
+  --semantic-surface-slider-track:      var(--primitive-color-background-750);
+  --semantic-surface-slider-fill:       var(--primitive-color-amber-500);
+  --semantic-surface-slider-knob:       var(--primitive-color-amber-50);
+  --semantic-surface-btn-stepper:       var(--primitive-color-background-850);
+  --semantic-surface-stepper-well:      var(--primitive-color-background-800);
+  --semantic-surface-emergency-pill:    var(--primitive-color-background-850);
+  --semantic-emergency-ring-track:      var(--primitive-color-background-700);  /* #333333 */
+  --semantic-emergency-key-inactive:    var(--primitive-color-text-600);        /* #999999 (Step 1: Inactive) */
+  --semantic-emergency-key-active:      var(--primitive-color-text-500);        /* #cccccc (Step 2: Brightened In-Family Text Primitive) */
+  --semantic-emergency-ring-active:     var(--primitive-color-error-500);       /* #fe3b3b (Progress Dash) */
+
+  /* Text Colors */
+  --semantic-text-color-primary:        var(--primitive-color-text-50);
+  --semantic-text-color-active-tab:     var(--primitive-color-text-100);
+  --semantic-text-color-inactive-tab:   var(--primitive-color-zinc-500);
+  --semantic-text-color-chip-active:    var(--primitive-color-neutral-100);
+  --semantic-text-color-chip-inactive:  var(--primitive-color-zinc-500);
+  --semantic-text-color-tier-inactive:  var(--primitive-color-zinc-400);
+  --semantic-text-color-tier-active:    var(--primitive-color-neutral-200);
+  --semantic-text-color-status-badge:   var(--primitive-color-text-100);
+  --semantic-text-color-cta-label:      var(--primitive-color-dark-850);
+  --semantic-text-color-secondary-btn:  var(--primitive-color-zinc-300);
+  --semantic-text-color-muted:          var(--primitive-color-zinc-400);
+  --semantic-text-color-menu-item:      var(--primitive-color-neutral-150);
+  --semantic-text-color-stepper-digit:  var(--primitive-color-text-50);
+  --semantic-text-color-slider-percent: var(--primitive-color-zinc-400);
+  --semantic-text-color-shortcut-key:   var(--primitive-color-zinc-400);
+  --semantic-text-btn-secondary-default: var(--primitive-color-zinc-300);
+  --semantic-text-btn-secondary-disabled: var(--primitive-color-zinc-500);
+
+  /* Strokes & Dividers */
+  --semantic-stroke-tab-indicator:      var(--primitive-color-amber-500);
+  --semantic-stroke-input-border:       var(--primitive-color-background-700);
+  --semantic-stroke-tab-inactive:       var(--primitive-color-text-600);
+  --semantic-stroke-icon-active:        var(--primitive-color-text-50);
+  --semantic-stroke-icon-muted:         var(--primitive-color-zinc-400);
+  --semantic-stroke-icon-danger:        var(--primitive-color-error-500);
+  --semantic-stroke-divider:            var(--primitive-color-background-700);
+  --semantic-stroke-stepper-border:     var(--primitive-color-background-700);
+  --semantic-stroke-status-badge:       var(--primitive-color-text-100);
+
+  /* Radii Semantics */
+  --semantic-radius-chip:               var(--primitive-radius-4);
+  --semantic-radius-stepper-btn:        var(--primitive-radius-4);
+  --semantic-radius-stepper-well:       var(--primitive-radius-4);
+  --semantic-radius-control:            var(--primitive-radius-6);
+  --semantic-radius-menu-item:          var(--primitive-radius-6);
+  --semantic-radius-tier-pill:          var(--primitive-radius-10);
+  --semantic-radius-card:               var(--primitive-radius-12);
+  --semantic-radius-menu-dropdown:      var(--primitive-radius-12);
+  --semantic-radius-window:             var(--primitive-radius-16);
+  --semantic-radius-modal-card:         var(--primitive-radius-24);
+  --semantic-radius-badge:              var(--primitive-radius-full);
+
+  /* Component 10: Custom Select Dropdown Semantics */
+  --semantic-select-trigger-bg:           var(--primitive-color-background-750);     /* #242424 */
+  --semantic-select-trigger-bg-hover:     var(--primitive-color-dark-850);           /* #282828 / #2a2a2a */
+  --semantic-select-trigger-text:         var(--primitive-color-text-50);            /* #ffffff */
+  --semantic-select-trigger-border:       rgba(255, 255, 255, 0.1);
+  --semantic-select-trigger-border-hover: rgba(255, 255, 255, 0.18);
+  --semantic-select-trigger-border-focus: var(--primitive-color-amber-500);          /* #feb635 */
+  --semantic-select-trigger-radius:       var(--primitive-radius-6);                 /* 6px */
+  
+  --semantic-select-chevron-color:        var(--primitive-color-zinc-400);           /* #999999 / #a3a3a3 */
+  --semantic-select-chevron-active:       var(--primitive-color-amber-500);          /* #feb635 */
+
+  --semantic-select-menu-bg:              var(--primitive-color-background-900);     /* #141414 */
+  --semantic-select-menu-border:          var(--primitive-color-dark-850);           /* #282828 */
+  --semantic-select-menu-radius:          var(--primitive-radius-6);                 /* 8px concentric */
+  --semantic-select-menu-shadow:          0 12px 28px -4px rgba(0, 0, 0, 0.8), 0 4px 12px rgba(0, 0, 0, 0.5);
+
+  --semantic-select-option-radius:        var(--primitive-radius-6);                 /* 6px */
+  --semantic-select-option-text:          var(--primitive-color-zinc-300);           /* #d4d4d8 */
+  --semantic-select-option-bg-hover:      var(--primitive-color-background-750);     /* #242424 */
+  --semantic-select-option-text-hover:    var(--primitive-color-text-50);            /* #ffffff */
+  
+  --semantic-select-option-bg-selected:   transparent;                               /* Clean transparent background */
+  --semantic-select-option-text-selected: var(--primitive-color-amber-500);          /* #feb635 */
+
+  /* Status Semantics */
+  --semantic-status-success:            var(--primitive-color-success-500);
+  --semantic-status-danger:             var(--primitive-color-error-500);
+
+  /* Dedicated Red Alert State Gradients (Timer Card) */
+  --semantic-gradient-danger-glow-center: var(--primitive-color-error-50);
+  --semantic-gradient-danger-glow-core:   var(--primitive-color-error-500);
+  --semantic-gradient-danger-glow-edge:   var(--primitive-color-error-950);
+  --semantic-gradient-danger-border-top:  var(--primitive-color-error-200);
+  --semantic-gradient-danger-border-mid:  var(--primitive-color-error-500);
+  --semantic-gradient-danger-border-bottom: var(--primitive-color-error-950);
+  
+  --semantic-hero-card-danger-glow: radial-gradient(circle at 50% 120%,
+    var(--semantic-gradient-danger-glow-center) 0%,
+    var(--semantic-gradient-danger-glow-core) 50%,
+    var(--semantic-gradient-danger-glow-edge) 100%
+  );
+  --semantic-hero-card-danger-border: linear-gradient(180deg,
+    var(--semantic-gradient-danger-border-top) 0%,
+    var(--semantic-gradient-danger-border-mid) 50%,
+    var(--semantic-gradient-danger-border-bottom) 100%
+  );
+
+  /* Native Amber Gradients */
+  --bm-hero-card-glow: radial-gradient(circle at 50% 120%, 
+    #ffffff 0%, 
+    #ffe4c1 17%, 
+    #ff9f20 30%, 
+    #b3711a 50%, 
+    #422d11 80%, 
+    #191919 100%
+  );
+  --bm-hero-card-border: linear-gradient(180deg, #f2e1c9 0%, #e79629 15%, #4f3717 100%);
+  --bm-tier-bar-bg: linear-gradient(180deg, #0f0d0b 0%, #27221d 100%);
+  --bm-tier-bar-border: linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.2) 100%);
+  --bm-tier-pill-active-bg: linear-gradient(180deg, #272420 0%, #333333 100%);
+  --bm-tier-pill-active-border: linear-gradient(180deg, rgba(255, 255, 255, 0.40) 0%, rgba(107, 103, 97, 0.40) 100%);
+  /* Primary CTA Button State Machine Tokens (from Simple Component System) */
+  --bm-btn-cta-bg-default: linear-gradient(180deg, #ffcf4b 0%, #da8d00 100%);
+  --bm-btn-cta-stroke-default: linear-gradient(180deg, #ffd1b5 0%, #da8d00 100%);
+  --bm-btn-cta-bg-hover: linear-gradient(180deg, #ffbb00 0%, #b16800 100%);
+  --bm-btn-cta-stroke-hover: linear-gradient(180deg, #ffd1b5 0%, #b16800 100%);
+  --bm-btn-cta-bg-pressed: linear-gradient(180deg, #ffbb00 0%, #8b4800 100%);
+  --bm-btn-cta-stroke-pressed: linear-gradient(180deg, #ffd1b5 0%, #8b4800 100%);
+
+  /* Stop Session CTA Tokens */
+  --bm-btn-cta-stop-bg-default: #242424;
+  --bm-btn-cta-stop-stroke-default: linear-gradient(180deg, #fe9a9a 0%, #d70606 100%);
+  --bm-btn-cta-stop-bg-hover: #2e2e2e;
+  --bm-btn-cta-stop-stroke-hover: linear-gradient(180deg, #fe9a9a 0%, #d70606 100%);
+  --bm-btn-cta-stop-bg-pressed: #1a1a1a;
+  --bm-btn-cta-stop-stroke-pressed: linear-gradient(180deg, #fe7171 0%, #a40303 100%);
+  --bm-btn-cta-stop-text: #fe3b3b;
+
+  /* Tier Modal Card Backgrounds (Subtle, Non-Overpowering Bottom Glow over Solid #1A1A1A) */
+  --bm-tier-card-glow: radial-gradient(ellipse 90% 65% at 50% 120%, 
+    rgba(255, 255, 255, 0.35) 0%, 
+    rgba(255, 228, 193, 0.30) 17%, 
+    rgba(255, 159, 32, 0.25) 30%, 
+    rgba(66, 45, 17, 0.15) 75%, 
+    transparent 100%
+  ), #1a1a1a;
+
+  --bm-tier-card-danger-glow: radial-gradient(ellipse 90% 65% at 50% 120%, 
+    rgba(255, 240, 240, 0.35) 0%, 
+    rgba(254, 154, 154, 0.30) 17%, 
+    rgba(254, 59, 59, 0.25) 35%, 
+    rgba(49, 0, 0, 0.15) 75%, 
+    transparent 100%
+  ), #1a1a1a;
+
+  /* =========================================================================
+     INTERVENTION MODALS UNIFIED SEMANTIC TOKENS
+     ========================================================================= */
+  --semantic-modal-width:               520px;
+  --semantic-modal-padding:             48px 24px 24px;
+  --semantic-modal-radius:              var(--primitive-radius-24); /* 24px */
+
+  /* Modal Title Typography & Color */
+  --semantic-modal-title-size:          var(--primitive-fontSize-28, 28px); /* 24px */
+  --semantic-modal-title-weight:        300;
+  --semantic-modal-title-line-height:   1.4;
+  --semantic-modal-title-letter-spacing: 0px;
+  --semantic-modal-title-color:         var(--primitive-color-text-50); /* #FFFFFF */
+  --semantic-modal-title-max-width:     456px;
+
+  /* Modal Component Spacing & Rhythms */
+  --semantic-modal-gap-icon-bottom:     24px;
+  --semantic-modal-gap-title-bottom:    32px;
+  --semantic-modal-gap-timer-bottom:    32px;
+  --semantic-modal-gap-progress-bottom: 48px;
+  --semantic-modal-gap-key-bottom:      24px;
+  --semantic-modal-gap-cta-bottom:      16px;
+
+  /* Modal 1px Border Stroke: Bottom-to-Top Radiant Amber Gradient (1:1 with Screen 1 Hero Card) */
+  --semantic-modal-border: linear-gradient(to top, #f2e1c9 0%, #e79629 15%, #4f3717 100%);
+
+  /* Backward Compatibility Aliases */
+  --bm-btn-cta-bg: var(--bm-btn-cta-bg-default);
+  --bm-btn-cta-inner-stroke: var(--bm-btn-cta-stroke-default);
+  --bm-btn-secondary-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(69, 69, 69, 0.04) 100%);
+
+  /* Secondary Button Interactive Opacities */
+  --semantic-opacity-btn-secondary-default: var(--primitive-opacity-100);
+  --semantic-opacity-btn-secondary-hover:   var(--primitive-opacity-50);
+  --semantic-opacity-btn-secondary-disabled: var(--primitive-opacity-50);
+
+  /* Legacy Backward-Compatibility Aliases */
+  --bm-screen-bg:               var(--semantic-surface-canvas);
+  --bm-dial-box-bg:             var(--semantic-surface-input-well);
+  --bm-chip-bg-default:         var(--semantic-surface-chip-default);
+  --bm-chip-bg-active:          var(--semantic-surface-chip-active);
+  --bm-btn-secondary-bg:        var(--semantic-surface-btn-secondary);
+  --bm-btn-secondary-text:      var(--semantic-text-btn-secondary-default);
+  --bm-tab-active-indicator:    var(--semantic-stroke-tab-indicator);
+  --bm-border-subtle:           var(--semantic-stroke-divider);
+  --bm-radius-micro:            var(--semantic-radius-chip);
+  --bm-radius-control:          var(--semantic-radius-control);
+  --bm-radius-tier-pill:        var(--semantic-radius-tier-pill);
+  --bm-radius-card:             var(--semantic-radius-card);
+  --bm-radius-window:           var(--semantic-radius-window);
+  --bm-radius-pill:             var(--semantic-radius-badge);
+}
+
+/* =========================================================================
+   3. COMPOSITE TYPOGRAPHY UTILITY CLASSES
+   ========================================================================= */
+.typography-hero-clock {
+  font-family: var(--primitive-fontFamily-mono);
+  font-size: var(--primitive-fontSize-54);
+  font-weight: 500;
+  letter-spacing: -4.32px;
+  line-height: 1.3;
+}
+
+.typography-modal-timer {
+  font-family: var(--primitive-fontFamily-mono);
+  font-size: var(--primitive-fontSize-48);
+  font-weight: 500;
+  letter-spacing: -3.84px;
+  line-height: 1.2;
+}
+
+.typography-modal-heading {
+  font-family: var(--primitive-fontFamily-ui);
+  font-size: var(--semantic-modal-title-size);
+  font-weight: var(--semantic-modal-title-weight);
+  letter-spacing: var(--semantic-modal-title-letter-spacing);
+  line-height: var(--semantic-modal-title-line-height);
+  color: var(--semantic-modal-title-color);
+  max-width: var(--semantic-modal-title-max-width);
+}
+
+.typography-brand-header {
+  font-family: var(--primitive-fontFamily-brand);
+  font-size: var(--primitive-fontSize-16);
+  font-weight: 500;
+  letter-spacing: 0px;
+  line-height: 1.2;
+}
+
+.typography-subheading {
+  font-family: var(--primitive-fontFamily-ui);
+  font-size: var(--primitive-fontSize-16);
+  font-weight: 500;
+  letter-spacing: 0px;
+  line-height: 1.2;
+}
+
+.typography-input-digit {
+  font-family: var(--primitive-fontFamily-mono);
+  font-size: var(--primitive-fontSize-16);
+  font-weight: 500;
+  letter-spacing: -1.28px;
+  line-height: 1.2;
+}
+
+.typography-action-btn {
+  font-family: var(--primitive-fontFamily-ui);
+  font-size: var(--primitive-fontSize-14);
+  font-weight: 500;
+  letter-spacing: -0.28px;
+  line-height: 1.2;
+}
+
+.typography-tab-label {
+  font-family: var(--primitive-fontFamily-ui);
+  font-size: var(--primitive-fontSize-14);
+  font-weight: 400;
+  letter-spacing: -0.28px;
+  line-height: 1.2;
+}
+
+.typography-menu-item {
+  font-family: var(--primitive-fontFamily-ui);
+  font-size: var(--primitive-fontSize-14);
+  font-weight: 400;
+  letter-spacing: 0px;
+  line-height: 1.2;
+}
+
+.typography-body-description {
+  font-family: var(--primitive-fontFamily-sans);
+  font-size: var(--primitive-fontSize-12);
+  font-weight: 400;
+  letter-spacing: 0px;
+  line-height: 1.3;
+}
+
+.typography-section-header {
+  font-family: var(--primitive-fontFamily-ui);
+  font-size: var(--primitive-fontSize-11);
+  font-weight: 400;
+  letter-spacing: 0.44px;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.typography-caption {
+  font-family: var(--primitive-fontFamily-sans);
+  font-size: var(--primitive-fontSize-10);
+  font-weight: 400;
+  letter-spacing: 0px;
+  line-height: 1.2;
+}

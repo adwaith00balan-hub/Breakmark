@@ -1,45 +1,103 @@
 /* =========================================================================
-   FOOTER STYLES (Penpot CTA Gradient & Secondary Buttons)
+   FOOTER STYLES (Penpot Component System: CTA & Secondary Buttons)
+   1:1 Match with Library Components: CTA, Secondary button, Pause Button
    ========================================================================= */
 
-/* CTA Start Session Button (Warm Gold Gradient) */
-.bm-cta-btn {
-  background: linear-gradient(180deg, #ffcf4b 0%, #ff7b00 100%);
+/* Primary CTA Button: 138 × 44px, radius 6px */
+.bm-btn-cta {
+  width: 138px;
+  height: 44px;
+  border-radius: var(--bm-radius-control);
+  background: var(--bm-btn-cta-bg-default);
+  color: var(--bm-btn-cta-text);
+  font-family: Roboto, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   position: relative;
+  transition: all 120ms ease;
+  user-select: none;
 }
-.bm-cta-btn::before {
+
+.bm-btn-cta:hover {
+  background: var(--bm-btn-cta-bg-hover);
+}
+
+.bm-btn-cta:active {
+  background: var(--bm-btn-cta-bg-pressed);
+  transform: scale(0.98);
+}
+
+/* Inner highlight stroke for CTA (from Penpot Stroke gradient #FFEACC -> #FF9400) */
+.bm-btn-cta::before {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(180deg, #ffeacc 0%, #ff9400 100%);
+  background: var(--bm-border-btn-cta-stroke);
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   pointer-events: none;
 }
 
-/* Secondary Button Gradient Border */
+/* Secondary Action Button: Pause (102 × 44px), Preview (144 × 44px) */
 .bm-btn-secondary {
-  background: #242424;
+  height: 44px;
+  border-radius: var(--bm-radius-control);
+  background: var(--bm-btn-secondary-bg-default);
+  color: var(--bm-btn-secondary-text);
+  font-family: Roboto, sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   position: relative;
+  transition: all 120ms ease;
+  user-select: none;
 }
+
+.bm-btn-secondary:hover {
+  background: var(--bm-btn-secondary-bg-hover);
+  color: #ffffff;
+}
+
+.bm-btn-secondary:active {
+  background: var(--bm-btn-secondary-bg-pressed);
+  transform: scale(0.98);
+}
+
+/* Glass border stroke for Secondary Buttons (from Penpot Linear #FFFFFF 20% -> #454545 4%) */
 .bm-btn-secondary::before {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(180deg, rgba(255,255,255,0.20) 0%, rgba(69,69,69,0.04) 100%);
+  background: var(--bm-border-btn-secondary);
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   pointer-events: none;
 }
 
-/* Footer separator line */
+/* Specific button widths directly matching Frame 112 & 111 */
+.bm-btn-pause {
+  width: 102px;
+}
+
+.bm-btn-preview {
+  width: 144px;
+}
+
+/* 472px Footer top separator line */
 .bm-footer-sep {
   height: 2px;
-  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.06) 30%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.06) 70%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.06) 30%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0.06) 70%, transparent 100%);
 }
