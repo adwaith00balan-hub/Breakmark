@@ -29,6 +29,7 @@ export const state = {
   afkDetection: true,
   afkThresholdMins: 3,
   presentationShield: true,
+  closeToTray: true,
   startupLaunch: true,
   
   // Break session runtime

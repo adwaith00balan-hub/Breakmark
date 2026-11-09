@@ -5,7 +5,8 @@ import './header.css';
 import { state } from '../../core/state.js';
 import { showToast } from '../../core/toast.js';
 
-export function initHeader() {
+export function initHeader(callbacks = {}) {
+  const { onStopSession } = callbacks;
   const mainHub = document.getElementById('mainControlHub');
   const taskbarActiveLine = document.getElementById('taskbarActiveLine');
   const btnWinMinimize = document.getElementById('btnWinMinimize');
@@ -117,7 +118,14 @@ export function initHeader() {
   if (btnWinClose) {
     btnWinClose.addEventListener('click', () => {
       toggleHubWindow(false);
-      showToast("Running quietly in background", "info");
+      if (state.closeToTray) {
+        showToast("BreakMark minimized to tray", "info");
+      } else {
+        if (typeof onStopSession === 'function') {
+          onStopSession();
+        }
+        showToast("Session stopped. App closed.", "power", "red");
+      }
     });
   }
 

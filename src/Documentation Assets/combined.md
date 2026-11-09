@@ -580,7 +580,9 @@ Automatic system-level safeguards preventing disruptions, screen burn-in, or sta
 
 • **Natural Reset Rule:** If user is away for $\ge$ break duration, returning to the desk resets session to zero with toast: *"Welcome back. Session refreshed."* |
 | **Presentation Shield** | Checkbox Toggle | Suppresses modals/lockouts during full-screen apps, screen sharing, or presentations, converting them to silent tray pulses. |
+| **Minimize to Tray on Close** | Checkbox Toggle | • Default: Active (`true`).<br>• **Enabled:** Clicking the window `✕` close button minimizes the window to the system tray while keeping the focus clock/break daemon actively running in the background.<br>• **Disabled:** Clicking `✕` stops any active timer and terminates session cleanly. |
 | **Startup Launch** | Checkbox Toggle | Automatically adds app to system startup registry. |
+| **Send Feedback Action** | Label Button (Footer Right) | Temporarily hidden (`hidden` class) for initial launch release to prevent visual bloat, keeping the markup and handlers intact for subsequent releases. |
 
 #### E. Persistent Sticky Footer (Auto-Save Architecture)
 

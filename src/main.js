@@ -240,7 +240,15 @@ let interventions;
 document.addEventListener('DOMContentLoaded', () => {
   if (window.lucide) window.lucide.createIcons();
 
-  const { toggleHubWindow } = initHeader();
+  const { toggleHubWindow } = initHeader({
+    onStopSession: () => {
+      clearInterval(state.workTimerId);
+      clearInterval(state.breakTimerId);
+      state.status = 'stopped';
+      state.currentWorkRemaining = state.workDurationSec;
+      updateStatusDisplay();
+    }
+  });
 
   interventions = initInterventions({
     onBreakComplete: startWorkClock,

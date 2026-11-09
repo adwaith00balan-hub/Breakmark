@@ -556,6 +556,22 @@
 
             <div class="penpot-settings-divider"></div>
 
+            <!-- Minimize to Tray on Close -->
+            <div class="flex items-center justify-between">
+              <div class="pr-3">
+                <div class="text-[16px] font-normal text-white" style="font-family: Roboto, sans-serif;">Minimize to Tray on Close</div>
+                <div class="text-[12px] text-[#999999] font-sans mt-0.5">Keep timer running in the background when closing the window</div>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                <input id="toggleCloseToTray" type="checkbox" checked class="sr-only penpot-switch-input">
+                <div class="penpot-switch-track">
+                  <div class="penpot-switch-knob"></div>
+                </div>
+              </label>
+            </div>
+
+            <div class="penpot-settings-divider"></div>
+
             <!-- Launch at Startup (Section / LaunchAtStartup: 472 × 65px) -->
             <div class="flex items-center justify-between">
               <div class="pr-3">
@@ -571,8 +587,8 @@
             </div>
           </div>
 
-          <!-- Bottom Action: Send Feedback (Label Button in bottom-right just above footer dock) -->
-          <div class="pt-10 pb-1 flex justify-end">
+          <!-- Bottom Action: Send Feedback (Temporarily hidden for clean v1 release) -->
+          <div class="pt-10 pb-1 flex justify-end hidden">
             <button id="btnFeedback" type="button" class="penpot-label-btn" title="Send Feedback">
               <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
               <span>Send Feedback</span>

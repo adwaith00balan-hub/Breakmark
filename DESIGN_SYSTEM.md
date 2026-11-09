@@ -654,6 +654,12 @@ The BreakMark design system establishes a unified **Secondary Button Ecosystem**
 |   | Silence all alerts and interventions in full screen |   |
 |   +-----------------------------------------------------+   |
 |                                                             |
+|   WINDOW & BACKGROUND LIFECYCLE                             |
+|   +-----------------------------------------------------+   |
+|   | Minimize to Tray on Close                    [ (○) ]|   |
+|   | Keep timer running in the background when closing   |   |
+|   +-----------------------------------------------------+   |
+|                                                             |
 |   SYSTEM STARTUP                                            |
 |   +-----------------------------------------------------+   |
 |   | Launch at Startup                            [ (○) ]|   |
@@ -667,7 +673,9 @@ The BreakMark design system establishes a unified **Secondary Button Ecosystem**
 
 * **Auto-Pause on Away Card:** `472 × 133px`, toggle switch + Inactivity Stepper (`338 × 30px`).
 * **Presentation Shield Card:** `472 × 83px`, full-screen meeting quiet-mode toggle.
+* **Minimize to Tray on Close Card:** `472 × 83px`, default `true`. When enabled, window `✕` minimizes the app to system tray while timer ticks quietly in the background; when disabled, closing the window stops active sessions and cleans up runtime.
 * **Launch at Startup Card:** `472 × 83px`, Windows boot startup toggle.
+* **Send Feedback Action:** Temporarily hidden via CSS utility (`hidden`) in initial v1 release to preserve zero-bloat focus, with full markup and event listeners retained for seamless activation in future minor releases.
 
 ### 6.4 Tier 2 Popup Modal (`670 × 437px`)
 

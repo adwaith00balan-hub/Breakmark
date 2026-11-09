@@ -11,6 +11,7 @@ export function initAdvancedTab() {
     btnAfkDec: document.getElementById('btnAfkDec'),
     btnAfkInc: document.getElementById('btnAfkInc'),
     togglePresentation: document.getElementById('togglePresentation'),
+    toggleCloseToTray: document.getElementById('toggleCloseToTray'),
     toggleStartup: document.getElementById('toggleStartup'),
   };
 
@@ -45,6 +46,12 @@ export function initAdvancedTab() {
   if (elements.togglePresentation) {
     elements.togglePresentation.addEventListener('change', (e) => {
       state.presentationShield = e.target.checked;
+    });
+  }
+
+  if (elements.toggleCloseToTray) {
+    elements.toggleCloseToTray.addEventListener('change', (e) => {
+      state.closeToTray = e.target.checked;
     });
   }
 
