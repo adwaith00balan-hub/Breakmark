@@ -1,52 +1,36 @@
-# FocusUtility - Core Desktop Ergonomic Intervention Prototype
+# BreakMark - Timer Tab & Window Shell UI Restyling Plan
 
-A production-grade, interactive exploratory prototype built with **Tailwind CSS**, **Lucide Icons**, and vanilla JavaScript conforming to the **shadcn/ui Zinc theme** and ergonomic intervention specifications.
+## Overview
+Restyle the Timer tab and main window shell (`mainControlHub`) to precisely match the Figma redesign ("Screen 1: Timer Tab - Redesigned") and its CSS specification, while preserving 100% of existing JavaScript logic, element IDs, event listeners, and timers.
 
-## Status: Clean Restoration
-The experimental Storyboard & Exporter module has been completely removed per user request:
-- Removed Storyboard trigger button from the top simulation rig toolbar.
-- Removed full-screen Storyboard modal and sidebar checklist DOM containers.
-- Removed external JSZip CDN dependency.
-- Removed state registry and multi-format export functions (`generateStandaloneSvg`, `exportMultiBoardSvg`, `exportZipBundle`, etc.).
-- Restored clean application state, verified via `compile_applet` and `lint_applet`.
+## Planned Changes
 
----
+1. **Main Window Shell (`mainControlHub`)**:
+   - Dimensions: `width: 520px; height: 669px` (pitch black background `#0D0D0D`, border-radius `16px`).
+   - Header Bar (`Frame 91`): BreakMark SVG logo, window controls (minimize, maximize, close).
+   - Tab Bar (`Frame 125`): 3 tabs (Timer, Sounds & Alerts, Advanced). Active tab ("Timer") styled with bottom border `#FEB635`, text color `#E6E6E6`. Inactive tabs colored `#808080`.
 
-## 1. Core Ergonomic Architecture & Features
+2. **Hero Countdown Card (`heroCountdownCard` / `Frame 128`)**:
+   - Background `#191919`, border-radius `12px`, padding `32px 0px 20px`, gap `16px`.
+   - Countdown typography: JetBrains Mono 54px, weight 500, letter-spacing `-0.08em`, color `rgba(255, 255, 255, 0.95)`.
+   - Status Pill (`Ready to focus`): border `1px solid #BAB4AB`, radius `31px`, padding `6px 10px`, font JetBrains Mono 12px, color `#BAB4AB`.
+   - Radial gradient blur backlight glow (`Rectangle 26`).
 
-1. **shadcn/ui Zinc Design System:**
-   - Palette: `bg-zinc-950` window canvas, `bg-zinc-900` elevated surfaces, `border-zinc-800` 1px borders, `text-zinc-100` primary text, `text-zinc-400` muted copy, and `text-zinc-500` micro-labels.
-   - Typography: Inter system sans-serif paired with `font-mono tabular-nums` (JetBrains Mono) across all timers, segmented duration inputs, volume readouts, and countdown displays.
+3. **Intervention Tier Selector (`Frame 126` / `Frame 99`)**:
+   - Section header: "Intervention Tier" (uppercase, tracking, 11px, `rgba(255, 255, 255, 0.5)`).
+   - Container background: `linear-gradient(180deg, #0F0D0B 0%, #27221D 100%)`, border-radius `12px`, padding `4px`.
+   - Active tier button ("Timed"): background `linear-gradient(180deg, #272420 0%, #333333 100%)`, border-radius `10px`, text `#F7F7F7`. Inactive buttons text `#999999`.
 
-2. **Desktop Simulation Environment:**
-   - Subtle dot-grid dark workspace canvas.
-   - Mock Windows/OS Taskbar (`h-12 bg-zinc-900/80 border-t border-zinc-800 backdrop-blur-md`) with Start, active taskbar app pill, OS clock, and system icons.
-   - Interactive System Tray Icon:
-     - Hover tooltip showing live remaining time.
-     - Left-Click: Toggles Main Control Hub visibility.
-     - Right-Click: Custom contextual menu with live status, Take Break Now, Pause Timer, Open Settings, and Quit.
-   - Simulation Rig (Top Floating Pill): Jump to `00:02`, Simulate `3m AFK`, Reset Timer, and Toggle Hub.
+4. **Work Duration & Break Duration Sections (`Frame 118` & `Frame 117`)**:
+   - Section headers: "Work Duration" / "Break Duration" (uppercase, 11px, `rgba(255, 255, 255, 0.5)`).
+   - Input containers: background `#1F1F1F`, border-radius `6px`, padding `16px 24px`, inputs JetBrains Mono 16px white, labels `#A1A1AA`.
+   - Preset chips (`Sub Buttons`): background `#1A1A1A`, border-radius `4px`, padding `18px 6px`, text `#808080` (active `#333333` fill, text `#FAFAFA`).
 
-3. **Main Control Hub (Strictly 520 × 440 px):**
-   - **Header Bar:** FocusUtility mark, live status pill, minimize/maximize/close actions.
-   - **Tab 1: Timer Setup (Default):**
-     - 4-Tier Intervention Selector: Ambient, Popup, Timed (Default), Strict.
-     - Segmented Work Duration inputs (`[ HH ] : [ MM ]`) with presets and a `< 05m` validation guard.
-     - Segmented Break Length inputs (`[ MM ] : [ SS ]`) with dynamic visibility.
-   - **Tab 2: Sounds & Alerts:**
-     - Start Alert Chime dropdown, volume slider, and instant Web Audio test player.
-     - Break Over Chime with test player.
-     - Mute Safeguard: Inline amber alert if volume is dragged to 0%.
-     - Pre-break heads-up toggle.
-   - **Tab 3: Advanced:**
-     - Natural Desk Break (AFK awareness) with inactivity stepper.
-     - Presentation Shield.
-     - System Startup toggle.
-   - **Sticky Global Footer:**
-     - Preview Break UI, Pause / Resume, and Start Session / Save Changes.
+5. **Global Sticky Footer (`Frame 131` / `Frame 127`)**:
+   - Height `79px`, padding `0px 24px`, top `588px`.
+   - Preview Break & Pause buttons: background `#242424`, border-radius `6px`, padding `12px 20px`, text `#D4D4D8`.
+   - Start Session CTA button: background `linear-gradient(180deg, #FFCF4B -7.14%, #DA8D00 100%)`, border-radius `6px`, padding `12px 20px`, text `#282828`.
 
-4. **All 4 Intervention Surfaces Active:**
-   - **Tier 1 (Ambient):** Tray icon blinks for 2s + 1-second edge breathing screen pulse + subtle chime without popup windows.
-   - **Tier 2 (Popup Card - 380 × 220 px):** Centered prompt with rotating ergonomic tip and 300ms input debounce.
-   - **Tier 3 (Timed Break - 420 × 280 px [Default]):** Monospace digital countdown, animated progress bar, rotating eye-rest tips, Skip Break (Esc), and cheating detection.
-   - **Tier 4 (Strict Overlay):** Fullscreen 80% blackout with backdrop blur, centered countdown, and 3-second Esc hold emergency exit.
+## Verification
+- Run `compile_applet` and verify no build errors.
+- Verify all interactive controls, timers, audio triggers, and presets remain fully functional.
