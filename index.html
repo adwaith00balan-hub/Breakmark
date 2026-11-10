@@ -4,11 +4,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BreakMark - Health Utility Break Reminder</title>
+  <title>BreakMark - Focus & Break Reminder Utility</title>
   <meta name="description"
-    content="Desktop break reminder utility app for Windows 11 and macOS adhering to the BreakMark design system specification." />
+    content="Lightweight offline desktop break reminder utility app for Windows 11 and macOS." />
   <meta property="og:title" content="BreakMark" />
-  <meta property="og:description" content="Desktop Health Utility Break Reminder" />
+  <meta property="og:description" content="Lightweight Offline Desktop Break Reminder" />
 
   <!-- Google Fonts: Space Grotesk, Roboto, Inter, JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -500,7 +500,7 @@
         </div>
 
         <!-- ==================== TAB 3: ADVANCED (Penpot Screen 3: 520 × 669px) ==================== -->
-        <div id="tabAdvanced" role="tabpanel" aria-labelledby="tabBtnAdvanced" class="tab-panel hidden flex flex-col justify-between select-none min-h-full pt-6 pb-4">
+        <div id="tabAdvanced" role="tabpanel" aria-labelledby="tabBtnAdvanced" class="tab-panel hidden flex flex-col justify-between select-none grow shrink-0 pt-6 pb-3">
           
           <div class="flex flex-col">
             <!-- Auto-Pause on Away (Section / AutoPauseOnAway: 472 × 110px) -->
@@ -587,10 +587,16 @@
             </div>
           </div>
 
-          <!-- Bottom Action: Send Feedback (Temporarily hidden for clean v1 release) -->
-          <div class="pt-10 pb-1 flex justify-end hidden">
-            <button id="btnFeedback" type="button" class="penpot-label-btn" title="Send Feedback">
-              <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
+          <!-- Bottom Utility Row: Version + MIT License (Left) & Send Feedback (Right) -->
+          <div class="pt-4 flex items-center justify-between text-[12px] font-sans text-[var(--semantic-text-color-muted)]">
+            <div class="flex items-center gap-2">
+              <span>BreakMark v1.0</span>
+              <span aria-hidden="true">·</span>
+              <button id="btnOpenLicense" type="button" class="p-0 bg-transparent border-none text-inherit font-inherit cursor-pointer transition-colors duration-150 hover:text-[var(--semantic-text-color-primary)] active:scale-[0.98]" title="View MIT License">
+                <span>MIT License</span>
+              </button>
+            </div>
+            <button id="btnFeedback" type="button" class="p-0 bg-transparent border-none text-inherit font-inherit cursor-pointer transition-colors duration-150 hover:text-[var(--semantic-text-color-primary)] active:scale-[0.98]" title="Send Feedback">
               <span>Send Feedback</span>
             </button>
           </div>
@@ -622,6 +628,39 @@
       </footer>
     </main>
 
+  </div>
+
+  <!-- MODAL: MIT LICENSE (Offline In-App License Viewer) -->
+  <div id="modalMitLicense" role="dialog" aria-modal="true" aria-labelledby="modalMitLicenseTitle"
+    class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-6 select-none animate-in fade-in duration-200">
+    <div class="bm-edit-phrase-card" style="max-width: 460px;">
+      <div class="bm-modal-stroke-overlay"></div>
+
+      <div class="bm-edit-phrase-header">
+        <h3 id="modalMitLicenseTitle" class="bm-edit-phrase-title">MIT License · BreakMark v1.0</h3>
+        <button id="btnDismissMitLicense" type="button" class="bm-edit-phrase-close" title="Close (Esc)">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="rounded-[8px] bg-[#141414] border border-white/[0.08] p-3.5 max-h-[260px] overflow-y-auto select-text">
+        <pre class="whitespace-pre-wrap font-mono text-[10.5px] leading-relaxed text-[#a1a1aa]">MIT License
+
+Copyright (c) 2026 Adwaith Balan
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</pre>
+      </div>
+
+      <div class="bm-edit-phrase-actions">
+        <button id="btnCloseMitLicense" type="button" class="bm-btn-secondary-cancel">
+          Close
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL: EDIT CUSTOM REMINDER (Full Desktop Window Overlay & Floating 24px Dialog Card) -->

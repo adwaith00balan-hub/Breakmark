@@ -308,16 +308,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Feedback Action Button (Advanced Tab 3)
-  const btnFeedback = document.getElementById('btnFeedback');
-  if (btnFeedback) {
-    btnFeedback.addEventListener('click', () => {
-      showToast("Opening feedback form...", "info");
-      // Placeholder: in desktop environment, shell open or window open
-      // window.open('https://forms.google.com/...', '_blank');
-    });
-  }
-
   // Activity & Auto-Pause Inactivity Monitor
   let lastActiveTimestamp = Date.now();
   let idleCheckIntervalId = null;

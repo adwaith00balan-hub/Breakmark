@@ -1,6 +1,8 @@
-# Google Material Sounds - BreakMark Sound Library
+# BreakMark Sound Library (Optional Custom Audio)
 
-Place your downloaded Google Material Sound audio files into this directory (`public/sounds/`).
+> **Note:** BreakMark ships with **zero external third-party audio files** by default. All 6 built-in notification tones (`Zen Chime`, `Subtle Bell`, `Gentle Gong`, `Digital Pip`, `Double Ping`, `Resonance`) are generated procedurally in code via the Web Audio API.
+
+If you personally wish to drop in your own downloaded Google Material Sound audio files into this directory (`public/sounds/`):
 
 ## 1. Download Source
 Download the official open-source sound archive from Google:

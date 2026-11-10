@@ -3,6 +3,7 @@
 // =========================================================================
 import './advanced.css';
 import { state } from '../../core/state.js';
+import { showToast } from '../../core/toast.js';
 
 export function initAdvancedTab() {
   const elements = {
@@ -13,6 +14,11 @@ export function initAdvancedTab() {
     togglePresentation: document.getElementById('togglePresentation'),
     toggleCloseToTray: document.getElementById('toggleCloseToTray'),
     toggleStartup: document.getElementById('toggleStartup'),
+    btnOpenLicense: document.getElementById('btnOpenLicense'),
+    modalMitLicense: document.getElementById('modalMitLicense'),
+    btnDismissMitLicense: document.getElementById('btnDismissMitLicense'),
+    btnCloseMitLicense: document.getElementById('btnCloseMitLicense'),
+    btnFeedback: document.getElementById('btnFeedback'),
   };
 
   if (elements.btnAfkDec) {
@@ -58,6 +64,46 @@ export function initAdvancedTab() {
   if (elements.toggleStartup) {
     elements.toggleStartup.addEventListener('change', (e) => {
       state.startupLaunch = e.target.checked;
+    });
+  }
+
+  // MIT License In-App Modal
+  const openLicenseModal = () => {
+    if (!elements.modalMitLicense) return;
+    elements.modalMitLicense.classList.remove('hidden');
+    if (window.lucide) window.lucide.createIcons();
+  };
+
+  const closeLicenseModal = () => {
+    if (!elements.modalMitLicense) return;
+    elements.modalMitLicense.classList.add('hidden');
+  };
+
+  if (elements.btnOpenLicense) {
+    elements.btnOpenLicense.addEventListener('click', openLicenseModal);
+  }
+  if (elements.btnDismissMitLicense) {
+    elements.btnDismissMitLicense.addEventListener('click', closeLicenseModal);
+  }
+  if (elements.btnCloseMitLicense) {
+    elements.btnCloseMitLicense.addEventListener('click', closeLicenseModal);
+  }
+  if (elements.modalMitLicense) {
+    elements.modalMitLicense.addEventListener('click', (e) => {
+      if (e.target === elements.modalMitLicense) closeLicenseModal();
+    });
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && elements.modalMitLicense && !elements.modalMitLicense.classList.contains('hidden')) {
+      closeLicenseModal();
+    }
+  });
+
+  // Send Feedback Action (Matches website footer mailto)
+  if (elements.btnFeedback) {
+    elements.btnFeedback.addEventListener('click', () => {
+      showToast("Opening email client for feedback...", "info");
+      window.location.href = 'mailto:adwaith00balan@gmail.com?subject=BreakMark%20v1.0%20Feedback';
     });
   }
 }

@@ -1,0 +1,73 @@
+/* ==========================================================================
+   BreakMark Website — Design Tokens & DTCG Specification
+   Source: BreakMark Design System (Penpot V3) & Notion High-Fidelity Specs
+   ========================================================================== */
+
+:root {
+  /* Surfaces & Canvas (Obsidian Spectrum) */
+  --bm-bg-canvas: #0D0D0D;           /* background.950 / primary obsidian canvas */
+  --bm-bg-card: #141414;             /* background.900 / floating card surface */
+  --bm-bg-container: #191919;        /* background.850 / nested container surface */
+  --bm-bg-well: #1F1F1F;             /* background.800 / input & icon wells */
+  --bm-bg-control: #242424;          /* background.750 / secondary control fill */
+  --bm-bg-active-pill: #333333;      /* background.700 / active segment pill */
+
+  /* Brand Amber Optical Spectrum */
+  --bm-amber-300: #FFD1B5;           /* Specular highlight stop */
+  --bm-amber-400: #FFCF4B;           /* Primary CTA top stop */
+  --bm-amber-500: #FEB635;           /* Primary Brand Accent */
+  --bm-amber-600: #DA8D00;           /* Primary CTA bottom stop */
+  --bm-amber-700: #B16800;           /* Deep honey amber */
+  --bm-amber-glow: rgba(254, 182, 53, 0.16);
+
+  /* Danger / Strict Spectrum */
+  --bm-error-200: #FE9A9A;
+  --bm-error-500: #FE3B3B;
+
+  /* Typography Contrast Ladder */
+  --bm-text-white: #FFFFFF;          /* text.50 / headings */
+  --bm-text-active: #E5E5E5;         /* text.100 / active labels */
+  --bm-text-hero-sub: #CCCCCC;       /* text.200 / hero subhead contrast */
+  --bm-text-body: #9B9B9B;           /* text.500 / body text */
+  --bm-text-muted: #6D6D6D;          /* text.700 / metadata & captions */
+  --bm-text-inverse: #282828;        /* text.900 / dark ink on amber buttons */
+
+  /* Modal & Card Optical Gradients (From App Penpot Specs) */
+  --bm-tier-card-glow: radial-gradient(ellipse 90% 65% at 50% 120%,
+    rgba(255, 255, 255, 0.30) 0%,
+    rgba(255, 228, 193, 0.26) 17%,
+    rgba(255, 159, 32, 0.22) 32%,
+    rgba(66, 45, 17, 0.14) 75%,
+    transparent 100%
+  ), #1A1A1A;
+
+  --bm-tier-card-danger-glow: radial-gradient(ellipse 90% 65% at 50% 120%,
+    rgba(255, 240, 240, 0.28) 0%,
+    rgba(254, 154, 154, 0.24) 17%,
+    rgba(254, 59, 59, 0.22) 35%,
+    rgba(49, 0, 0, 0.16) 75%,
+    transparent 100%
+  ), #1A1A1A;
+
+  --bm-modal-border: linear-gradient(180deg, rgba(255, 255, 255, 0.40) 0%, rgba(107, 103, 97, 0.40) 100%);
+  --bm-tier-bar-border: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 100%);
+  --bm-btn-secondary-border: linear-gradient(180deg, rgba(255, 255, 255, 0.296) 0%, rgba(69, 69, 69, 0.04) 100%);
+
+  /* Corner Radii */
+  --bm-radius-micro: 4px;            /* Steppers, chips, keys */
+  --bm-radius-control: 6px;          /* Buttons, dropdowns */
+  --bm-radius-card: 8px;             /* Timer card, glider pill */
+  --bm-radius-menu: 12px;            /* Segmented containers, menus */
+  --bm-radius-window: 16px;          /* Desktop application frame */
+  --bm-radius-modal: 24px;           /* Tier dialog cards, showcase cards */
+
+  /* Web Macro Spacing */
+  --bm-space-section-desktop: 128px;
+  --bm-space-section-mobile: 80px;
+
+  /* Fonts */
+  --bm-font-brand: 'Space Grotesk', -apple-system, sans-serif;
+  --bm-font-ui: 'Roboto', -apple-system, sans-serif;
+  --bm-font-body: 'Inter', -apple-system, sans-serif;
+  --bm-font-mono: 'JetBrains Mono', monospace;
+}
