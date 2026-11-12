@@ -1,0 +1,128 @@
+name: Release BreakMark
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: 'Create or update a GitHub Release with built installers'
+        required: true
+        type: boolean
+        default: false
+      release_tag:
+        description: 'Release tag to publish when Publish Release is checked (e.g. v1.0.0)'
+        required: true
+        type: string
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build (${{ matrix.label }})
+    runs-on: ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Windows x64 (.exe)
+            platform: windows-latest
+            rust_targets: ''
+            artifact_name: breakmark-windows-nsis
+            bundle_path: src-tauri/target/release/bundle/nsis/*.exe
+          - label: macOS Universal (.dmg)
+            platform: macos-latest
+            rust_targets: aarch64-apple-darwin,x86_64-apple-darwin
+            artifact_name: breakmark-macos-dmg
+            bundle_path: src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Setup Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust_targets }}
+
+      - name: Cache Rust dependencies
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+          shared-key: ${{ matrix.platform }}
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build Windows NSIS installer (.exe)
+        if: matrix.platform == 'windows-latest'
+        run: npm run tauri build
+
+      - name: Build macOS Universal disk image (.dmg)
+        if: matrix.platform == 'macos-latest'
+        run: npm run tauri build -- --target universal-apple-darwin
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: ${{ matrix.bundle_path }}
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    if: ${{ startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download built installers
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Generate SHA-256 checksums
+        shell: bash
+        run: |
+          ls -la release-assets
+          (cd release-assets && sha256sum *.exe *.dmg > SHA256SUMS.txt)
+          cat release-assets/SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || inputs.release_tag }}
+          target_commitish: ${{ github.sha }}
+          name: BreakMark ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || inputs.release_tag }}
+          generate_release_notes: true
+          draft: false
+          prerelease: false
+          body: |
+            ### BreakMark Desktop Installers (100% Offline · MIT License)
+
+            - **Windows 10 / 11 (x64):** Download the `.exe` NSIS installer. Runs cleanly in your System Tray. If Windows SmartScreen appears on an unsigned indie release, choose **More info → Run anyway**.
+            - **macOS 12+ (Apple Silicon & Intel):** Download the Universal `.dmg` disk image and drag `BreakMark.app` into **Applications**. Runs cleanly as a Menu Bar utility without cluttering the Dock. On first launch if Gatekeeper warns about an unsigned app, right-click `BreakMark.app` → **Open**.
+
+            BreakMark makes zero network requests, collects zero telemetry, and is provided "as is" under the [MIT License](${{ github.server_url }}/${{ github.repository }}/blob/main/LICENSE).
+          files: |
+            release-assets/*.exe
+            release-assets/*.dmg
+            release-assets/SHA256SUMS.txt

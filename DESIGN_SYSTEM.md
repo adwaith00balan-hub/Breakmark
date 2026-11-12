@@ -700,10 +700,11 @@ The BreakMark design system establishes a unified **Secondary Button Ecosystem**
 ```
 
 * **Backdrop:** `#000000`/80 with 16px backdrop blur.
-* **Floating Card:** `435 × 304px`, radius `24px`, 1px directional border stroke.
-* **Coffee Badge:** `70 × 70px` circle, `#1F1F1F` well with amber stroke gradient.
-* **Prompt:** "Take 3 deep belly breaths and look into distance" (`24px Roboto 500`).
-* **Button:** Got It CTA `105 × 40px` (`6px` radius) with thumbs-up icon.
+* **Floating Card:** Semantic width `520px`, radius `24px`, 1px directional border stroke.
+* **Grouping Structure:**
+  * **Group A (Directive Unit):** Coffee Badge (`64 × 64px`) + Directive Title (`28px Roboto 300`) with an intra-group gap of `16px` (`--semantic-modal-gap-intra-header`).
+  * **Macro Gap Exemption:** Dedicated half-scale macro gap of `32px` (`--semantic-modal-gap-group-tier2`, half of the standard `64px` macro gap) separating the Directive Unit from the action CTA.
+  * **Group B (Action CTA):** Got It CTA button `104 × 40px` (`6px` radius) with thumbs-up icon.
 
 ### 6.5 Tier 3 Timed Break Modal (`668 × 526px`)
 
@@ -712,30 +713,35 @@ The BreakMark design system establishes a unified **Secondary Button Ecosystem**
 |  [ Backdrop: #000000/85 with 16px Blur ]                              |
 |                                                                       |
 |           +-----------------------------------------------+           |
-|           |                     ( ☕ )                    |           |
-|           |             (70x70px Amber Circle)            |           |
+|           |        "Look at an object 20 feet away"       |           |
+|           |                                               |           |
+|           |           ↕ (Macro Group Gap)                 |           |
 |           |                                               |           |
 |           |                     00:35                     |           |
 |           |           (48px JetBrains Mono 500)           |           |
-|           |                                               |           |
+|           |                 ↕ (Intra Timer Gap)           |           |
 |           |        [█████████████████░░░░░░░░░░]          |           |
-|           |           (310x5px Progress Rail)             |           |
+|           |           (340x6px Progress Rail)             |           |
 |           |                                               |           |
-|           |   "Focus your eyes on an object at            |           |
-|           |    least 20 feet away for 20s"                |           |
-|           |                             Skip Break (Esc)  |           |
-|           |                       (Muted right-aligned)   |           |
+|           |           ↕ (Macro Group Gap)                 |           |
+|           |                                               |           |
+|           |   Rest your eyes            Skip Break (Esc)  |           |
+|           |   (Muted status)       (Muted right-aligned)  |           |
 |           +-----------------------------------------------+           |
-|                 (Floating Dialog Card: 479x367px, r:24px)             |
+|                 (Floating Dialog Card: 520px, r:24px)                 |
 |                                                                       |
 +-----------------------------------------------------------------------+
 ```
 
 * **Backdrop:** `#000000`/85 with 16px backdrop blur.
-* **Floating Card:** `479 × 367px`, radius `24px`, 1px directional border stroke.
-* **Coffee Badge:** `70 × 70px` circle, `#1F1F1F` well with amber stroke gradient.
-* **Countdown Clock:** `00:35` in `48px` / `54px` JetBrains Mono digits.
-* **Progress Rail:** `310 × 5px` track, smooth linear countdown animation.
+* **Floating Card:** `520px` universal width, radius `24px`, 1px directional border stroke.
+* **Streamlined Header:** Coffee badge removed to eliminate visual clutter and dedicate maximum focus to the directive tip and timer.
+* **Macro Grouping Hierarchy:**
+  * **Group A (Directive):** Directive Title (`#tier3TipText`).
+  * **Macro Gap:** `--semantic-modal-gap-group`.
+  * **Group B (Hero Timer):** Countdown Clock (`48px` JetBrains Mono 500) + Progress Rail (`340 × 6px`) (`--semantic-modal-gap-intra-timer` gap).
+  * **Macro Gap:** `--semantic-modal-gap-group`.
+  * **Group C (Actions):** Skip Break (Esc) and Cheating Notice.
 * **Ergonomic Tip:** `14px Inter 400` white text.
 * **Skip Action:** `Skip Break (Esc)` right-aligned in `12px Inter` muted text.
 
@@ -746,34 +752,32 @@ The BreakMark design system establishes a unified **Secondary Button Ecosystem**
 |  [ Fullscreen Blackout: #000000/90 + 24px Blur + Input Block ]        |
 |                                                                       |
 |           +-----------------------------------------------+           |
+|           |          STEP AWAY FROM DISPLAY               |           |
+|           |              (28px Roboto 300)                |           |
+|           |                                               |           |
+|           |           ↕ 40px (Macro Group Gap)            |           |
+|           |                                               |           |
 |           |                     00:35                     |           |
 |           |           (64px JetBrains Mono 500)           |           |
 |           |                                               |           |
-|           |          STEP AWAY FROM THE DISPLAY!          |           |
-|           |              (24px Roboto 500)                |           |
-|           |                                               |           |
-|           |     All keyboard & mouse input is blocked.    |           |
-|           |     Rest your eyes until the break finishes.  |           |
+|           |           ↕ 40px (Macro Group Gap)            |           |
 |           |                                               |           |
 |           |                    [ ⚷ ]                      |           |
-|           |              (Emergency Key Icon)             |           |
-|           |                                               |           |
-|           |           HOLD ESC 10s TO OVERRIDE            |           |
-|           |         (Emergency Escape Hold Info)          |           |
+|           |              (Emergency Key Ring)             |           |
+|           |                 ↕ 12px (Intra)                |           |
+|           |          Hold ESC for 10s to exit             |           |
 |           +-----------------------------------------------+           |
-|                 (Floating Dialog Card: 479x413px, r:24px)             |
+|                 (Floating Dialog Card: 520px, r:24px)                 |
 |                                                                       |
 +-----------------------------------------------------------------------+
 ```
 
 * **Backdrop:** `#000000`/90 with 24px backdrop blur (blocks all desktop input).
-* **Floating Card:** `479 × 413px`, radius `24px`.
-  * **Default State:** Brand subtle amber bottom diffusion over solid `#1A1A1A` (`var(--bm-tier-card-glow)`).
-  * **Emergency ESC Hold State:** Dynamically transitions to subtle danger red glow (`var(--bm-tier-card-danger-glow)`) and danger border while `ESC` is held down; reverts to brand amber immediately upon release.
-* **Countdown:** `00:35` in `64px JetBrains Mono 500` positioned at the top.
-* **Headline:** "Step Away From the Display!" (`24px Roboto 500`).
-* **Prompt:** "All keyboard & mouse input is blocked. Rest your eyes until the break finishes."
-* **Emergency Exit:** Emergency Key Icon with animated progress indicator and "HOLD ESC 10s TO OVERRIDE" readout.
+* **Floating Card:** `520px` universal semantic width, radius `24px`.
+* **Macro Grouping Hierarchy:**
+  * **Group A (Headline):** `28px Roboto 300` Directive Title (`margin-bottom: 40px`).
+  * **Group B (Hero Clock):** `64px JetBrains Mono 500` Countdown Clock (`margin-bottom: 40px`).
+  * **Group C (Emergency Exit):** Emergency Key Ring (`68 × 68px`) + "Hold ESC for 10s to exit" (`12px` intra-group gap).
 
 ### 6.7 Windows 11 Taskbar & System Tray Menu (`1200 × 436px`)
 

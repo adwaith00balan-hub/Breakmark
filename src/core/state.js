@@ -4,11 +4,11 @@
 
 export const state = {
   tier: 3, // 1: Ambient, 2: Popup, 3: Timed (Default), 4: Strict
-  workDurationSec: 30 * 60, // 30 minutes (Default)
-  breakDurationSec: 5 * 60,  // 5 minutes (Default)
+  workDurationSec: 45 * 60, // 45 minutes (Default)
+  breakDurationSec: 3 * 60,  // 3 minutes (Default)
   
-  currentWorkRemaining: 30 * 60,
-  currentBreakRemaining: 5 * 60,
+  currentWorkRemaining: 45 * 60,
+  currentBreakRemaining: 3 * 60,
   
   status: 'running', // 'running' | 'paused' | 'stopped' | 'break' | 'afk'
   isWindowOpen: true,
@@ -17,7 +17,7 @@ export const state = {
   startSound: 'zen',
   endSound: 'zen',
   startVolume: 0.7,
-  endVolume: 0.85,
+  endVolume: 0.7,
 
   // Rest Prompts
   promptSource: 'curated', // 'curated' | 'custom'
@@ -34,8 +34,13 @@ export const state = {
   
   // Break session runtime
   activeBreakTier: null,
+  isBreakPreview: false,
+  preBreakSnapshot: null,
   breakTimerId: null,
   workTimerId: null,
+  workEndTimestamp: null,
+  pauseEndTimestamp: null,
+  pauseAutoResumeTimerId: null,
   isCheatingTriggered: false,
   escHoldStartTime: null,
   escHoldTimerId: null,
@@ -43,6 +48,85 @@ export const state = {
   isAfkSimulated: false,
   speedMultiplier: 1,
 };
+
+const SETTINGS_STORAGE_KEY = 'breakmark_settings_v1';
+const VALID_SOUNDS = ['zen', 'bell', 'gong', 'pip', 'ping', 'resonance'];
+
+export function loadSettings() {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (!saved || typeof saved !== 'object') return;
+
+    if ([1, 2, 3, 4].includes(saved.tier)) state.tier = saved.tier;
+    if (typeof saved.workDurationSec === 'number' && Number.isFinite(saved.workDurationSec) && saved.workDurationSec >= 60) {
+      state.workDurationSec = Math.min(12 * 3600 + 59 * 60, Math.floor(saved.workDurationSec));
+    }
+    if (typeof saved.breakDurationSec === 'number' && Number.isFinite(saved.breakDurationSec) && saved.breakDurationSec > 0) {
+      state.breakDurationSec = Math.min(59 * 60 + 59, Math.floor(saved.breakDurationSec));
+    }
+    if (VALID_SOUNDS.includes(saved.startSound)) state.startSound = saved.startSound;
+    if (VALID_SOUNDS.includes(saved.endSound)) state.endSound = saved.endSound;
+    if (typeof saved.startVolume === 'number' && Number.isFinite(saved.startVolume)) {
+      state.startVolume = Math.min(1, Math.max(0, saved.startVolume));
+    }
+    if (typeof saved.endVolume === 'number' && Number.isFinite(saved.endVolume)) {
+      state.endVolume = Math.min(1, Math.max(0, saved.endVolume));
+    }
+    if (saved.promptSource === 'curated' || saved.promptSource === 'custom') {
+      state.promptSource = saved.promptSource;
+    }
+    if (Array.isArray(saved.customPrompts)) {
+      state.customPrompts = saved.customPrompts
+        .filter((p) => typeof p === 'string' && p.trim().length > 0)
+        .map((p) => p.trim().slice(0, 60))
+        .slice(0, 8);
+    }
+    if (typeof saved.preBreakHeadsUp === 'boolean') state.preBreakHeadsUp = saved.preBreakHeadsUp;
+    if (typeof saved.afkDetection === 'boolean') state.afkDetection = saved.afkDetection;
+    if (typeof saved.afkThresholdMins === 'number' && Number.isFinite(saved.afkThresholdMins)) {
+      state.afkThresholdMins = Math.min(15, Math.max(1, Math.round(saved.afkThresholdMins)));
+    }
+    if (typeof saved.presentationShield === 'boolean') state.presentationShield = saved.presentationShield;
+    if (typeof saved.closeToTray === 'boolean') state.closeToTray = saved.closeToTray;
+    if (typeof saved.startupLaunch === 'boolean') state.startupLaunch = saved.startupLaunch;
+  } catch (_) {
+    // Ignore storage read/parse errors
+  }
+
+  state.currentWorkRemaining = state.workDurationSec;
+  state.currentBreakRemaining = state.breakDurationSec;
+}
+
+export function saveSettings() {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    const payload = {
+      tier: state.tier,
+      workDurationSec: state.workDurationSec,
+      breakDurationSec: state.breakDurationSec,
+      startSound: state.startSound,
+      endSound: state.endSound,
+      startVolume: state.startVolume,
+      endVolume: state.endVolume,
+      promptSource: state.promptSource,
+      customPrompts: Array.isArray(state.customPrompts) ? state.customPrompts.slice(0, 8) : [],
+      preBreakHeadsUp: state.preBreakHeadsUp,
+      afkDetection: state.afkDetection,
+      afkThresholdMins: state.afkThresholdMins,
+      presentationShield: state.presentationShield,
+      closeToTray: state.closeToTray,
+      startupLaunch: state.startupLaunch,
+    };
+    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(payload));
+  } catch (_) {
+    // Ignore storage write errors
+  }
+}
+
+loadSettings();
 
 export const ergonomicTips = [
   "Look at an object 20 feet away to relax your eyes.",
@@ -69,8 +153,15 @@ export function formatTimeDigital(totalSec) {
 }
 
 export function formatHeroCountdown(totalSec) {
-  const m = Math.floor(totalSec / 60);
-  const s = totalSec % 60;
+  const safe = Math.max(0, Math.floor(Number.isFinite(totalSec) ? totalSec : 0));
+  if (safe >= 3600) {
+    const h = Math.floor(safe / 3600);
+    const m = Math.floor((safe % 3600) / 60);
+    const s = safe % 60;
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+  const m = Math.floor(safe / 60);
+  const s = safe % 60;
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
@@ -82,7 +173,7 @@ export function formatStatusDisplay(totalSec) {
   if (h > 0) {
     return `${h}h ${m}m left`;
   } else if (m > 0) {
-    return `${m}m ${s > 0 ? s + 's' : ''} left`;
+    return `${m}m${s > 0 ? ' ' + s + 's' : ''} left`;
   } else {
     return `${s}s left`;
   }

@@ -5,7 +5,7 @@ import './taskbar.css';
 import { state } from '../../core/state.js';
 import { showToast } from '../../core/toast.js';
 
-export function initTaskbar({ toggleHubWindow, triggerBreak, updateStatusDisplay }) {
+export function initTaskbar({ toggleHubWindow, triggerBreak, updateStatusDisplay, pauseForDuration, clearPauseAutoResume, cancelBreak }) {
   const elements = {
     desktopTaskbar: document.getElementById('desktopTaskbar'),
     taskbarAppPill: document.getElementById('taskbarAppPill'),
@@ -105,28 +105,55 @@ export function initTaskbar({ toggleHubWindow, triggerBreak, updateStatusDisplay
   }
 
   if (elements.menuPause30m) {
-    elements.menuPause30m.addEventListener('click', () => {
+    elements.menuPause30m.addEventListener('click', async () => {
       elements.trayContextMenu.classList.add('hidden');
-      state.status = 'paused';
-      updateStatusDisplay();
+      state.isBreakPreview = false;
+      state.preBreakSnapshot = null;
+      if (cancelBreak) await cancelBreak();
+      if (state.currentWorkRemaining <= 0) state.currentWorkRemaining = state.workDurationSec;
+      if (pauseForDuration) {
+        pauseForDuration(30 * 60 * 1000, '30-minute pause ended — work session resumed.');
+      } else {
+        state.status = 'paused';
+        updateStatusDisplay();
+      }
       showToast("Timer paused for 30 minutes", "pause", "amber");
     });
   }
 
   if (elements.menuPause1h) {
-    elements.menuPause1h.addEventListener('click', () => {
+    elements.menuPause1h.addEventListener('click', async () => {
       elements.trayContextMenu.classList.add('hidden');
-      state.status = 'paused';
-      updateStatusDisplay();
+      state.isBreakPreview = false;
+      state.preBreakSnapshot = null;
+      if (cancelBreak) await cancelBreak();
+      if (state.currentWorkRemaining <= 0) state.currentWorkRemaining = state.workDurationSec;
+      if (pauseForDuration) {
+        pauseForDuration(60 * 60 * 1000, '1-hour pause ended — work session resumed.');
+      } else {
+        state.status = 'paused';
+        updateStatusDisplay();
+      }
       showToast("Timer paused for 1 hour", "pause", "amber");
     });
   }
 
   if (elements.menuPauseTomorrow) {
-    elements.menuPauseTomorrow.addEventListener('click', () => {
+    elements.menuPauseTomorrow.addEventListener('click', async () => {
       elements.trayContextMenu.classList.add('hidden');
-      state.status = 'paused';
-      updateStatusDisplay();
+      state.isBreakPreview = false;
+      state.preBreakSnapshot = null;
+      if (cancelBreak) await cancelBreak();
+      if (state.currentWorkRemaining <= 0) state.currentWorkRemaining = state.workDurationSec;
+      const now = new Date();
+      const tomorrow9am = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 9, 0, 0, 0);
+      const msUntilTomorrow = Math.max(60 * 1000, tomorrow9am.getTime() - now.getTime());
+      if (pauseForDuration) {
+        pauseForDuration(msUntilTomorrow, 'Good morning! BreakMark work session resumed.');
+      } else {
+        state.status = 'paused';
+        updateStatusDisplay();
+      }
       showToast("Timer paused until tomorrow morning", "moon", "amber");
     });
   }
@@ -139,13 +166,26 @@ export function initTaskbar({ toggleHubWindow, triggerBreak, updateStatusDisplay
   }
 
   if (elements.menuItemQuit) {
-    elements.menuItemQuit.addEventListener('click', () => {
+    elements.menuItemQuit.addEventListener('click', async () => {
       elements.trayContextMenu.classList.add('hidden');
       toggleHubWindow(false);
-      clearInterval(state.workTimerId);
+      if (clearPauseAutoResume) clearPauseAutoResume();
+      if (state.workTimerId) {
+        clearInterval(state.workTimerId);
+        state.workTimerId = null;
+      }
+      state.workEndTimestamp = null;
+      state.isBreakPreview = false;
+      state.preBreakSnapshot = null;
+      if (cancelBreak) await cancelBreak();
+      if (state.breakTimerId) {
+        clearInterval(state.breakTimerId);
+        state.breakTimerId = null;
+      }
       state.status = 'stopped';
+      state.currentWorkRemaining = state.workDurationSec;
       updateStatusDisplay();
-      showToast("FocusUtility suspended. Click tray to restart.", "power", "red");
+      showToast("BreakMark suspended. Click tray to restart.", "power", "red");
     });
   }
 

@@ -4,7 +4,7 @@
 import './footer.css';
 import { state } from '../../core/state.js';
 
-export function initFooter({ triggerBreak, startClock, updateStatusDisplay, readInputsToState }) {
+export function initFooter({ triggerBreak, startClock, updateStatusDisplay, readInputsToState, clearPauseAutoResume, cancelBreak }) {
   const elements = {
     btnPreviewBreak: document.getElementById('btnPreviewBreak'),
     btnPauseResume: document.getElementById('btnPauseResume'),
@@ -15,10 +15,10 @@ export function initFooter({ triggerBreak, startClock, updateStatusDisplay, read
     startStopLabel: document.getElementById('startStopLabel'),
   };
 
-  // Left: Preview Break
+  // Left: Preview Break (Preserves current focus/stopped/paused session state)
   if (elements.btnPreviewBreak) {
     elements.btnPreviewBreak.addEventListener('click', () => {
-      triggerBreak(state.tier);
+      triggerBreak(state.tier, { isPreview: true });
     });
   }
 
@@ -26,26 +26,40 @@ export function initFooter({ triggerBreak, startClock, updateStatusDisplay, read
   if (elements.btnPauseResume) {
     elements.btnPauseResume.addEventListener('click', () => {
       if (state.status === 'running') {
+        if (clearPauseAutoResume) clearPauseAutoResume();
+        if (state.workTimerId) {
+          clearInterval(state.workTimerId);
+          state.workTimerId = null;
+        }
+        state.workEndTimestamp = null;
         state.status = 'paused';
         updateStatusDisplay();
       } else if (state.status === 'paused' || state.status === 'afk') {
-        startClock();
+        startClock({ resetRemaining: false });
       }
     });
   }
 
   // Right: Start / Stop Session CTA
   if (elements.btnStartStop) {
-    elements.btnStartStop.addEventListener('click', () => {
-      if (state.status === 'running' || state.status === 'paused' || state.status === 'afk') {
-        if (state.workTimerId) clearInterval(state.workTimerId);
+    elements.btnStartStop.addEventListener('click', async () => {
+      if (state.status === 'running' || state.status === 'paused' || state.status === 'afk' || state.status === 'break') {
+        if (clearPauseAutoResume) clearPauseAutoResume();
+        if (state.workTimerId) {
+          clearInterval(state.workTimerId);
+          state.workTimerId = null;
+        }
+        state.workEndTimestamp = null;
+        state.isBreakPreview = false;
+        state.preBreakSnapshot = null;
+        if (cancelBreak) await cancelBreak();
         state.status = 'stopped';
         state.currentWorkRemaining = state.workDurationSec;
         updateStatusDisplay();
       } else {
-        if (!readInputsToState()) return;
+        if (!readInputsToState({ normalize: true })) return;
         state.currentWorkRemaining = state.workDurationSec;
-        startClock();
+        startClock({ resetRemaining: true });
       }
     });
   }

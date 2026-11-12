@@ -275,12 +275,19 @@
   --semantic-modal-title-color:         var(--primitive-color-text-50); /* #FFFFFF */
   --semantic-modal-title-max-width:     456px;
 
-  /* Modal Component Spacing & Rhythms */
-  --semantic-modal-gap-icon-bottom:     24px;
-  --semantic-modal-gap-title-bottom:    32px;
-  --semantic-modal-gap-timer-bottom:    32px;
-  --semantic-modal-gap-progress-bottom: 48px;
-  --semantic-modal-gap-key-bottom:      24px;
+  /* Modal Component Spacing & Rhythms (Macro Grouping & Micro Intra-Group Hierarchy) */
+  --semantic-modal-gap-group:           64px; /* Macro gap between functional groups across all tiers */
+  --semantic-modal-gap-group-tier2:     16px; /* Tier 2 Macro gap exception (half of standard macro gap) */
+  --semantic-modal-gap-intra-header:    16px; /* Micro gap: Coffee Badge -> Directive Title */
+  --semantic-modal-gap-intra-timer:     32px; /* Micro gap: Timer Digits -> Progress Bar Track */
+  --semantic-modal-gap-intra-emergency: 16px; /* Micro gap: SVG Key Ring -> Hold ESC Instruction */
+
+  /* Backward Compatibility Aliases */
+  --semantic-modal-gap-icon-bottom:     var(--semantic-modal-gap-intra-header);
+  --semantic-modal-gap-title-bottom:    var(--semantic-modal-gap-group);
+  --semantic-modal-gap-timer-bottom:    var(--semantic-modal-gap-intra-timer);
+  --semantic-modal-gap-progress-bottom: var(--semantic-modal-gap-group);
+  --semantic-modal-gap-key-bottom:      var(--semantic-modal-gap-intra-emergency);
   --semantic-modal-gap-cta-bottom:      16px;
 
   /* Modal 1px Border Stroke: Bottom-to-Top Radiant Amber Gradient (1:1 with Screen 1 Hero Card) */

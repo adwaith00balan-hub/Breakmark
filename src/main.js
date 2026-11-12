@@ -3,7 +3,18 @@
 // =========================================================================
 import './styles/base.css';
 import { state, formatHeroCountdown, formatStatusDisplay } from './core/state.js';
+import { initLocalIcons, setLucideIcon } from './core/icons.js';
 import { showToast } from './core/toast.js';
+import {
+  isTauri,
+  isOverlayWindow,
+  isBackdropWindow,
+  syncTrayState,
+  syncTimerMode,
+  getSystemIdleSeconds,
+  listenBridgeEvent,
+  revealMainWindow,
+} from './core/tauri-bridge.js';
 
 import { initHeader } from './components/header/header.js';
 import { initFooter } from './components/footer/footer.js';
@@ -12,12 +23,15 @@ import { initTaskbar } from './components/taskbar/taskbar.js';
 import { initTimerTab } from './pages/timer/timer.js';
 import { initSoundsTab } from './pages/sounds/sounds.js';
 import { initAdvancedTab } from './pages/advanced/advanced.js';
-import { initInterventions } from './pages/interventions/interventions.js';
+import { initInterventions, initOverlayMode, initBackdropMode } from './pages/interventions/interventions.js';
+
+let timerTab = null;
 
 // Global UI updater
 function updateStatusDisplay() {
   const remaining = state.currentWorkRemaining;
   const timeText = formatStatusDisplay(remaining);
+  const desktopTauri = isTauri();
 
   const heroCountdownCard = document.getElementById('heroCountdownCard');
   const heroCountdown = document.getElementById('heroCountdown');
@@ -27,19 +41,21 @@ function updateStatusDisplay() {
   const systemTrayIcon = document.getElementById('systemTrayIcon');
   const trayMenuStatusPill = document.getElementById('trayMenuStatusPill');
   const btnPauseResume = document.getElementById('btnPauseResume');
-  const pauseResumeIcon = document.getElementById('pauseResumeIcon');
   const pauseResumeLabel = document.getElementById('pauseResumeLabel');
   const btnStartStop = document.getElementById('btnStartStop');
-  const startStopIcon = document.getElementById('startStopIcon');
   const startStopLabel = document.getElementById('startStopLabel');
   const previewTileTime = document.getElementById('previewTileTime');
   const previewTileLabel = document.getElementById('previewTileLabel');
   const taskbarActiveLine = document.getElementById('taskbarActiveLine');
 
+  let nativeTooltip = 'BreakMark';
+  let nativeMenuStatus = '● Ready to focus';
+  let nativeIconVariant = 'active';
+
   if (state.status === 'running') {
     if (heroCountdownCard) heroCountdownCard.classList.add('is-running');
     if (heroCountdown) heroCountdown.textContent = formatHeroCountdown(remaining);
-    
+
     // Check if break is imminent (< 60s) -> Variant 2: "About to end"
     if (remaining <= 60 && remaining > 0) {
       if (heroCountdownCard) heroCountdownCard.classList.add('about-to-end');
@@ -56,16 +72,23 @@ function updateStatusDisplay() {
     }
 
     const tierNames = { 1: 'Ambient', 2: 'Popup', 3: 'Timed', 4: 'Strict' };
-    const trayDynamicTooltip = `Break in ${timeText} (Tier ${state.tier}: ${tierNames[state.tier]})`;
-    
+    const isImminent = remaining <= 60 && remaining > 0;
+    const isHeadsUpPulsing = state.preBreakHeadsUp && isImminent;
+    const trayDynamicTooltip = isHeadsUpPulsing
+      ? `Break soon in ${timeText} (Tier ${state.tier}: ${tierNames[state.tier]})`
+      : `Break in ${timeText} (Tier ${state.tier}: ${tierNames[state.tier]})`;
+    nativeTooltip = trayDynamicTooltip;
+    nativeMenuStatus = isImminent ? '● About to End' : `● Focusing: ${timeText}`;
+    nativeIconVariant = isHeadsUpPulsing && remaining % 2 === 0 ? 'paused' : 'active';
+
     // Status Dot Color: Red if break is imminent (< 60s), otherwise Green (Emerald)
-    const dotBg = (remaining <= 60 && remaining > 0) ? 'bg-[#ef4444]' : 'bg-[#22c55e]';
+    const dotBg = isImminent ? 'bg-[#ef4444]' : 'bg-[#22c55e]';
     if (trayStatusDot) trayStatusDot.className = `absolute -top-[2px] -left-[2px] w-[7px] h-[7px] rounded-full ${dotBg} ring-[1.5px] ring-[#0c0c0e] shadow-sm`;
-    
+
     if (trayTooltip) trayTooltip.textContent = trayDynamicTooltip;
     if (systemTrayIcon) systemTrayIcon.title = trayDynamicTooltip;
     if (trayMenuStatusPill) {
-      if (remaining <= 60 && remaining > 0) {
+      if (isImminent) {
         trayMenuStatusPill.textContent = `● About to End`;
         trayMenuStatusPill.className = "text-[#fe7171] font-medium";
       } else {
@@ -78,16 +101,20 @@ function updateStatusDisplay() {
       btnPauseResume.disabled = false;
       btnPauseResume.classList.remove('opacity-40', 'cursor-not-allowed', 'pointer-events-none');
     }
-    if (pauseResumeIcon) pauseResumeIcon.setAttribute('data-lucide', 'pause');
+    setLucideIcon(document.getElementById('pauseResumeIcon'), 'pause');
     if (pauseResumeLabel) pauseResumeLabel.textContent = 'Pause';
 
     if (btnStartStop) {
       btnStartStop.className = "penpot-btn-cta-stop";
     }
-    if (startStopIcon) startStopIcon.setAttribute('data-lucide', 'square');
+    setLucideIcon(document.getElementById('startStopIcon'), 'square');
     if (startStopLabel) startStopLabel.textContent = 'Stop Session';
 
   } else if (state.status === 'paused') {
+    nativeTooltip = 'Paused: Idle';
+    nativeMenuStatus = `● Paused (${timeText})`;
+    nativeIconVariant = 'paused';
+
     if (heroCountdownCard) {
       heroCountdownCard.classList.remove('about-to-end');
       heroCountdownCard.classList.remove('is-running');
@@ -110,16 +137,20 @@ function updateStatusDisplay() {
       btnPauseResume.disabled = false;
       btnPauseResume.classList.remove('opacity-40', 'cursor-not-allowed', 'pointer-events-none');
     }
-    if (pauseResumeIcon) pauseResumeIcon.setAttribute('data-lucide', 'play');
+    setLucideIcon(document.getElementById('pauseResumeIcon'), 'play');
     if (pauseResumeLabel) pauseResumeLabel.textContent = 'Resume';
 
     if (btnStartStop) {
       btnStartStop.className = "penpot-btn-cta-stop";
     }
-    if (startStopIcon) startStopIcon.setAttribute('data-lucide', 'square');
+    setLucideIcon(document.getElementById('startStopIcon'), 'square');
     if (startStopLabel) startStopLabel.textContent = 'Stop Session';
 
   } else if (state.status === 'stopped') {
+    nativeTooltip = 'Paused: Idle';
+    nativeMenuStatus = `● Ready (${formatStatusDisplay(state.workDurationSec)})`;
+    nativeIconVariant = 'paused';
+
     if (heroCountdownCard) {
       heroCountdownCard.classList.remove('about-to-end');
       heroCountdownCard.classList.remove('is-running');
@@ -142,16 +173,21 @@ function updateStatusDisplay() {
       btnPauseResume.disabled = true;
       btnPauseResume.classList.add('opacity-40', 'cursor-not-allowed', 'pointer-events-none');
     }
-    if (pauseResumeIcon) pauseResumeIcon.setAttribute('data-lucide', 'pause');
+    setLucideIcon(document.getElementById('pauseResumeIcon'), 'pause');
     if (pauseResumeLabel) pauseResumeLabel.textContent = 'Pause';
 
     if (btnStartStop) {
       btnStartStop.className = "penpot-btn-cta";
     }
-    if (startStopIcon) startStopIcon.setAttribute('data-lucide', 'play');
+    setLucideIcon(document.getElementById('startStopIcon'), 'play');
     if (startStopLabel) startStopLabel.textContent = 'Start Session';
 
   } else if (state.status === 'afk') {
+    const afkMins = Math.floor(state.afkAwaySeconds / 60);
+    nativeTooltip = `Paused: Idle (${afkMins}m AFK)`;
+    nativeMenuStatus = `● Idle (${afkMins}m)`;
+    nativeIconVariant = 'paused';
+
     if (heroCountdownCard) {
       heroCountdownCard.classList.remove('about-to-end');
       heroCountdownCard.classList.remove('is-running');
@@ -163,10 +199,10 @@ function updateStatusDisplay() {
     }
 
     if (trayStatusDot) trayStatusDot.className = "absolute -top-[2px] -left-[2px] w-[7px] h-[7px] rounded-full bg-[#22d3ee] ring-[1.5px] ring-[#0c0c0e] shadow-sm";
-    if (trayTooltip) trayTooltip.textContent = `Paused: Idle (${Math.floor(state.afkAwaySeconds / 60)}m AFK)`;
+    if (trayTooltip) trayTooltip.textContent = `Paused: Idle (${afkMins}m AFK)`;
     if (systemTrayIcon) systemTrayIcon.title = trayTooltip.textContent;
     if (trayMenuStatusPill) {
-      trayMenuStatusPill.textContent = `● Idle (${Math.floor(state.afkAwaySeconds / 60)}m)`;
+      trayMenuStatusPill.textContent = `● Idle (${afkMins}m)`;
       trayMenuStatusPill.className = "text-[#feb635] font-medium";
     }
 
@@ -174,14 +210,67 @@ function updateStatusDisplay() {
       btnPauseResume.disabled = false;
       btnPauseResume.classList.remove('opacity-40', 'cursor-not-allowed', 'pointer-events-none');
     }
-    if (pauseResumeIcon) pauseResumeIcon.setAttribute('data-lucide', 'play');
+    setLucideIcon(document.getElementById('pauseResumeIcon'), 'play');
     if (pauseResumeLabel) pauseResumeLabel.textContent = 'Resume';
 
     if (btnStartStop) {
       btnStartStop.className = "penpot-btn-cta-stop";
     }
-    if (startStopIcon) startStopIcon.setAttribute('data-lucide', 'square');
+    setLucideIcon(document.getElementById('startStopIcon'), 'square');
     if (startStopLabel) startStopLabel.textContent = 'Stop Session';
+
+  } else if (state.status === 'break') {
+    nativeTooltip = 'BreakMark: Break in progress';
+    nativeMenuStatus = '● Break in progress';
+    nativeIconVariant = 'active';
+
+    if (heroCountdownCard) {
+      heroCountdownCard.classList.remove('about-to-end');
+      heroCountdownCard.classList.remove('is-running');
+    }
+    if (heroCountdown) heroCountdown.textContent = formatHeroCountdown(remaining);
+    if (heroCountdownLabel) {
+      heroCountdownLabel.className = "penpot-status-pill paused";
+      heroCountdownLabel.textContent = "Break in progress";
+    }
+
+    if (trayStatusDot) trayStatusDot.className = "absolute -top-[2px] -left-[2px] w-[7px] h-[7px] rounded-full bg-[#38bdf8] ring-[1.5px] ring-[#0c0c0e] shadow-sm";
+    if (trayTooltip) trayTooltip.textContent = "Break in progress";
+    if (systemTrayIcon) systemTrayIcon.title = "Break in progress";
+    if (trayMenuStatusPill) {
+      trayMenuStatusPill.textContent = `● Break in progress`;
+      trayMenuStatusPill.className = "text-[#38bdf8] font-medium";
+    }
+
+    if (btnPauseResume) {
+      btnPauseResume.disabled = true;
+      btnPauseResume.classList.add('opacity-40', 'cursor-not-allowed', 'pointer-events-none');
+    }
+    setLucideIcon(document.getElementById('pauseResumeIcon'), 'pause');
+    if (pauseResumeLabel) pauseResumeLabel.textContent = 'Pause';
+
+    if (btnStartStop) {
+      btnStartStop.className = "penpot-btn-cta-stop";
+    }
+    setLucideIcon(document.getElementById('startStopIcon'), 'square');
+    if (startStopLabel) startStopLabel.textContent = 'Stop Session';
+  }
+
+  if (desktopTauri) {
+    const timerMode =
+      state.status === 'break'
+        ? 2
+        : state.status === 'running' ||
+          state.status === 'afk' ||
+          (state.status === 'paused' && Boolean(state.pauseEndTimestamp))
+        ? 1
+        : 0;
+    syncTimerMode(timerMode);
+    syncTrayState({
+      tooltip: nativeTooltip,
+      menuStatus: nativeMenuStatus,
+      iconVariant: nativeIconVariant,
+    });
   }
 
   if (previewTileTime) {
@@ -194,12 +283,13 @@ function updateStatusDisplay() {
     else if (state.status === 'paused') previewTileLabel.textContent = "SESSION PAUSED";
     else if (state.status === 'stopped') previewTileLabel.textContent = "READY TO FOCUS";
     else if (state.status === 'afk') previewTileLabel.textContent = "AWAY FROM KEYBOARD";
+    else if (state.status === 'break') previewTileLabel.textContent = "BREAK IN PROGRESS";
   }
 
   if (taskbarActiveLine) {
     if (state.status === 'running') {
       taskbarActiveLine.className = "w-4 h-1 bg-blue-500 rounded-full mx-auto mt-0.5 transition-all shadow-[0_0_8px_rgba(59,130,246,0.7)]";
-    } else if (state.status === 'paused') {
+    } else if (state.status === 'paused' || state.status === 'break') {
       taskbarActiveLine.className = "w-2.5 h-1 bg-amber-500 rounded-full mx-auto mt-0.5 transition-all";
     } else {
       taskbarActiveLine.className = "w-1.5 h-1 bg-zinc-600 rounded-full mx-auto mt-0.5 transition-all";
@@ -212,38 +302,193 @@ function updateStatusDisplay() {
     if (systemTrayIcon) systemTrayIcon.classList.remove('animate-pulse');
   }
 
-  if (window.lucide) window.lucide.createIcons();
+  timerTab?.syncStartButtonState?.();
 }
 
-function startWorkClock() {
-  if (state.workTimerId) clearInterval(state.workTimerId);
-  state.status = 'running';
+let lastActiveTimestamp = Date.now();
+let lastObservedOsIdle = 0;
+let afkStartedAt = null;
+let lastWorkTickAt = Date.now();
+let pauseResumeToastMsg = 'Pause period ended — focus session resumed.';
+const SLEEP_JUMP_THRESHOLD_MS = 90000;
+
+function tickWorkClock() {
+  if (state.status !== 'running' || !state.workEndTimestamp) return;
+
+  const now = Date.now();
+  const tickDelta = now - lastWorkTickAt;
+  lastWorkTickAt = now;
+
+  // Flow 4 Safeguard: System sleep / lid close resets session cleanly on wake
+  if (state.speedMultiplier === 1 && tickDelta > SLEEP_JUMP_THRESHOLD_MS) {
+    lastActiveTimestamp = now;
+    state.currentWorkRemaining = state.workDurationSec;
+    state.workEndTimestamp = now + state.workDurationSec * 1000;
+    updateStatusDisplay();
+    showToast('System woke from sleep. Work session reset cleanly.', 'timer');
+    return;
+  }
+
+  const nextRemaining = Math.max(
+    0,
+    Math.ceil(((state.workEndTimestamp - now) * state.speedMultiplier) / 1000)
+  );
+
+  if (nextRemaining !== state.currentWorkRemaining) {
+    state.currentWorkRemaining = nextRemaining;
+    updateStatusDisplay();
+  }
+
+  if (nextRemaining === 0) {
+    if (state.workTimerId) {
+      clearInterval(state.workTimerId);
+      state.workTimerId = null;
+    }
+    state.workEndTimestamp = null;
+    interventions.triggerBreakSession(state.tier, { isPreview: false });
+  }
+}
+
+function clearPauseAutoResume() {
+  if (state.pauseAutoResumeTimerId) {
+    clearTimeout(state.pauseAutoResumeTimerId);
+    state.pauseAutoResumeTimerId = null;
+  }
+  state.pauseEndTimestamp = null;
+}
+
+function checkTimedPauseExpiry() {
+  if (state.status !== 'paused' || !state.pauseEndTimestamp) return false;
+  if (Date.now() < state.pauseEndTimestamp) return false;
+  const msg = pauseResumeToastMsg || 'Pause period ended — focus session resumed.';
+  clearPauseAutoResume();
+  startWorkClock({ resetRemaining: false });
+  showToast(msg, 'play');
+  return true;
+}
+
+function pauseForDuration(durationMs, resumeToastMessage = 'Pause period ended — focus session resumed.') {
+  clearPauseAutoResume();
+  if (state.workTimerId) {
+    clearInterval(state.workTimerId);
+    state.workTimerId = null;
+  }
+  state.workEndTimestamp = null;
+  state.status = 'paused';
   updateStatusDisplay();
 
-  state.workTimerId = setInterval(() => {
-    if (state.status !== 'running') return;
+  if (typeof durationMs === 'number' && durationMs > 0) {
+    const scaledMs = Math.max(50, durationMs / state.speedMultiplier);
+    state.pauseEndTimestamp = Date.now() + scaledMs;
+    pauseResumeToastMsg = resumeToastMessage;
+    state.pauseAutoResumeTimerId = setTimeout(() => {
+      checkTimedPauseExpiry();
+    }, scaledMs);
+  }
+}
 
-    if (state.currentWorkRemaining > 0) {
-      state.currentWorkRemaining = Math.max(0, state.currentWorkRemaining - 1);
-      updateStatusDisplay();
+function startWorkClock({ resetRemaining = false } = {}) {
+  clearPauseAutoResume();
+  lastActiveTimestamp = Date.now();
+  lastObservedOsIdle = 0;
+  afkStartedAt = null;
+  state.afkAwaySeconds = 0;
+  if (state.workTimerId) clearInterval(state.workTimerId);
+  if (resetRemaining || state.currentWorkRemaining <= 0) {
+    state.currentWorkRemaining = state.workDurationSec;
+  }
 
-      if (state.currentWorkRemaining === 0) {
-        clearInterval(state.workTimerId);
-        interventions.triggerBreakSession(state.tier);
+  state.status = 'running';
+  const remainingMs = (state.currentWorkRemaining * 1000) / state.speedMultiplier;
+  state.workEndTimestamp = Date.now() + remainingMs;
+  lastWorkTickAt = Date.now();
+  updateStatusDisplay();
+
+  const tickMs = Math.max(50, Math.min(250, Math.floor(1000 / state.speedMultiplier)));
+  state.workTimerId = setInterval(tickWorkClock, tickMs);
+}
+
+function onPreviewComplete(snap) {
+  if (!snap) {
+    state.status = 'stopped';
+    state.currentWorkRemaining = state.workDurationSec;
+    updateStatusDisplay();
+    return;
+  }
+
+  state.currentWorkRemaining = snap.remaining ?? state.workDurationSec;
+
+  if (snap.status === 'running') {
+    startWorkClock({ resetRemaining: false });
+  } else if (snap.status === 'paused') {
+    state.status = 'paused';
+    if (snap.pauseEndTimestamp) {
+      const remainingPauseMs = snap.pauseEndTimestamp - Date.now();
+      if (remainingPauseMs <= 0) {
+        const msg = pauseResumeToastMsg || 'Pause period ended — focus session resumed.';
+        clearPauseAutoResume();
+        startWorkClock({ resetRemaining: false });
+        showToast(msg, 'play');
+        return;
       }
+      clearPauseAutoResume();
+      state.pauseEndTimestamp = snap.pauseEndTimestamp;
+      state.pauseAutoResumeTimerId = setTimeout(() => {
+        checkTimedPauseExpiry();
+      }, remainingPauseMs);
     }
-  }, 1000 / state.speedMultiplier);
+    updateStatusDisplay();
+  } else if (snap.status === 'afk') {
+    state.status = 'afk';
+    updateStatusDisplay();
+  } else {
+    state.status = 'stopped';
+    state.currentWorkRemaining = state.workDurationSec;
+    updateStatusDisplay();
+  }
 }
 
 // Bootstrap all sub-components
 let interventions;
-document.addEventListener('DOMContentLoaded', () => {
-  if (window.lucide) window.lucide.createIcons();
+document.addEventListener('DOMContentLoaded', async () => {
+  initLocalIcons();
+
+  // Monitor-spanning transparent break overlay window entrypoint (?window=overlay)
+  if (isOverlayWindow()) {
+    document.documentElement.classList.add('is-overlay-root');
+    document.documentElement.style.background = 'transparent';
+    document.body.classList.add('is-overlay');
+    await initOverlayMode();
+    return;
+  }
+
+  // Secondary monitor Tier 4 backdrop scrim window entrypoint (?window=backdrop)
+  if (isBackdropWindow()) {
+    document.documentElement.classList.add('is-backdrop-root');
+    document.documentElement.style.background = 'transparent';
+    document.body.classList.add('is-backdrop');
+    await initBackdropMode();
+    return;
+  }
+
+  const desktopTauri = isTauri();
+  if (desktopTauri) {
+    document.documentElement.classList.add('is-tauri-root');
+    document.documentElement.style.background = 'transparent';
+    document.body.classList.add('is-tauri');
+  }
 
   const { toggleHubWindow } = initHeader({
-    onStopSession: () => {
-      clearInterval(state.workTimerId);
-      clearInterval(state.breakTimerId);
+    onStopSession: async () => {
+      clearPauseAutoResume();
+      if (state.workTimerId) {
+        clearInterval(state.workTimerId);
+        state.workTimerId = null;
+      }
+      state.workEndTimestamp = null;
+      state.isBreakPreview = false;
+      state.preBreakSnapshot = null;
+      if (interventions) await interventions.cancelActiveBreak();
       state.status = 'stopped';
       state.currentWorkRemaining = state.workDurationSec;
       updateStatusDisplay();
@@ -251,30 +496,78 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   interventions = initInterventions({
-    onBreakComplete: startWorkClock,
+    onBreakComplete: () => startWorkClock({ resetRemaining: true }),
+    onPreviewComplete,
     updateStatusDisplay,
+    pauseForDuration,
+    clearPauseAutoResume,
   });
 
-  const timerTab = initTimerTab({
+  timerTab = initTimerTab({
     onStateChange: updateStatusDisplay,
     triggerBreak: interventions.triggerBreakSession,
   });
 
   initSoundsTab();
-  initAdvancedTab();
+  initAdvancedTab({
+    onAfkToggleChange: (enabled) => {
+      if (!enabled && state.status === 'afk') {
+        showToast('Auto-pause disabled. Session resumed.', 'play');
+        startWorkClock({ resetRemaining: false });
+      }
+    },
+  });
 
   initFooter({
     triggerBreak: interventions.triggerBreakSession,
     startClock: startWorkClock,
     updateStatusDisplay,
     readInputsToState: timerTab.readInputsToState,
+    clearPauseAutoResume,
+    cancelBreak: () => interventions.cancelActiveBreak(),
   });
 
-  initTaskbar({
-    toggleHubWindow,
-    triggerBreak: interventions.triggerBreakSession,
-    updateStatusDisplay,
-  });
+  if (desktopTauri) {
+    listenBridgeEvent('breakmark://tray-action', async (action) => {
+      if (action === 'break-now') {
+        if (state.status === 'break' && !state.isBreakPreview) return;
+        interventions.triggerBreakSession(state.tier, { isPreview: false });
+      } else if (action === 'pause-30m') {
+        state.isBreakPreview = false;
+        state.preBreakSnapshot = null;
+        await interventions.cancelActiveBreak();
+        if (state.currentWorkRemaining <= 0) state.currentWorkRemaining = state.workDurationSec;
+        pauseForDuration(30 * 60 * 1000, '30-minute pause ended — work session resumed.');
+        showToast("Timer paused for 30 minutes", "pause", "amber");
+      } else if (action === 'pause-1h') {
+        state.isBreakPreview = false;
+        state.preBreakSnapshot = null;
+        await interventions.cancelActiveBreak();
+        if (state.currentWorkRemaining <= 0) state.currentWorkRemaining = state.workDurationSec;
+        pauseForDuration(60 * 60 * 1000, '1-hour pause ended — work session resumed.');
+        showToast("Timer paused for 1 hour", "pause", "amber");
+      } else if (action === 'pause-tomorrow') {
+        state.isBreakPreview = false;
+        state.preBreakSnapshot = null;
+        await interventions.cancelActiveBreak();
+        if (state.currentWorkRemaining <= 0) state.currentWorkRemaining = state.workDurationSec;
+        const now = new Date();
+        const tomorrow9am = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 9, 0, 0, 0);
+        const msUntilTomorrow = Math.max(60 * 1000, tomorrow9am.getTime() - now.getTime());
+        pauseForDuration(msUntilTomorrow, 'Good morning! BreakMark work session resumed.');
+        showToast("Timer paused until tomorrow morning", "moon", "amber");
+      }
+    });
+  } else {
+    initTaskbar({
+      toggleHubWindow,
+      triggerBreak: interventions.triggerBreakSession,
+      updateStatusDisplay,
+      pauseForDuration,
+      clearPauseAutoResume,
+      cancelBreak: () => interventions.cancelActiveBreak(),
+    });
+  }
 
   // Input modality tracking: only activate focus rings when navigating via keyboard
   window.addEventListener('keydown', (e) => {
@@ -293,50 +586,125 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Global Keyboard Navigation (Section 9: WCAG AAA & Keyboard Mapping)
   window.addEventListener('keydown', (e) => {
-    const tag = document.activeElement?.tagName?.toLowerCase();
-    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if (e.code !== 'Space' || e.ctrlKey || e.metaKey || e.altKey) return;
 
-    if (e.code === 'Space') {
-      e.preventDefault();
-      const btnStartStop = document.getElementById('btnStartStop');
-      const btnPauseResume = document.getElementById('btnPauseResume');
-      if (state.status === 'running' || state.status === 'paused') {
-        if (btnPauseResume && !btnPauseResume.disabled) btnPauseResume.click();
-      } else if (state.status === 'stopped') {
-        if (btnStartStop && !btnStartStop.disabled) btnStartStop.click();
-      }
+    const active = document.activeElement;
+    const interactiveSelector =
+      'button, a[href], input, textarea, select, label, [role="button"], [role="tab"], [role="option"], [role="menuitem"], [contenteditable="true"]';
+    if (
+      (active && typeof active.closest === 'function' && active.closest(interactiveSelector)) ||
+      (e.target && typeof e.target.closest === 'function' && e.target.closest(interactiveSelector))
+    ) {
+      return;
+    }
+
+    if (document.querySelector('.bm-custom-select.is-open')) return;
+
+    const modalIds = [
+      'modalEditPhrase',
+      'modalMitLicense',
+      'tier2PopupModal',
+      'tier3TimedModal',
+      'tier4StrictOverlay',
+      'trayContextMenu',
+    ];
+    const anyModalOrMenuOpen = modalIds.some((id) => {
+      const el = document.getElementById(id);
+      return el && !el.classList.contains('hidden');
+    });
+    if (anyModalOrMenuOpen || state.status === 'break') return;
+
+    e.preventDefault();
+    const btnStartStop = document.getElementById('btnStartStop');
+    const btnPauseResume = document.getElementById('btnPauseResume');
+    if (state.status === 'running' || state.status === 'paused') {
+      if (btnPauseResume && !btnPauseResume.disabled) btnPauseResume.click();
+    } else if (state.status === 'stopped') {
+      if (btnStartStop && !btnStartStop.disabled) btnStartStop.click();
     }
   });
 
   // Activity & Auto-Pause Inactivity Monitor
-  let lastActiveTimestamp = Date.now();
-  let idleCheckIntervalId = null;
+  let isPollingIdle = false;
+  let lastIdlePollAt = 0;
+
+  function resumeFromAfk(awayDurationSec) {
+    state.status = 'running';
+    state.afkAwaySeconds = 0;
+    lastObservedOsIdle = 0;
+    afkStartedAt = null;
+
+    // Natural Break Rule: If away for >= break duration, refresh session to default
+    if (awayDurationSec >= state.breakDurationSec) {
+      state.currentWorkRemaining = state.workDurationSec;
+      showToast("Welcome back! Natural break detected: Session refreshed.", "coffee");
+    } else {
+      showToast("Welcome back! Session resumed.", "play");
+    }
+    startWorkClock({ resetRemaining: false });
+  }
 
   function markUserActive() {
-    lastActiveTimestamp = Date.now();
+    const now = Date.now();
+    const wallSinceLast = Math.floor((now - lastActiveTimestamp) / 1000);
+    lastActiveTimestamp = now;
     if (state.status === 'afk') {
-      const awayDurationSec = state.afkAwaySeconds;
-      state.status = 'running';
-      state.afkAwaySeconds = 0;
-
-      // Natural Break Rule: If away for >= break duration, refresh session to default
-      if (awayDurationSec >= state.breakDurationSec) {
-        state.currentWorkRemaining = state.workDurationSec;
-        showToast("Welcome back! Natural break detected: Session refreshed.", "coffee");
-      } else {
-        showToast("Welcome back! Session resumed.", "play");
-      }
-      startWorkClock();
+      const elapsedWallAfk = afkStartedAt ? Math.floor((now - afkStartedAt) / 1000) : wallSinceLast;
+      resumeFromAfk(Math.max(state.afkAwaySeconds, elapsedWallAfk));
     }
   }
 
-  ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart'].forEach(eventName => {
-    window.addEventListener(eventName, markUserActive, { passive: true });
-  });
+  if (!desktopTauri) {
+    ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart'].forEach(eventName => {
+      window.addEventListener(eventName, markUserActive, { passive: true });
+    });
+  }
 
-  // Check every second for idle threshold
-  idleCheckIntervalId = setInterval(() => {
+  async function checkBackgroundSecond() {
+    checkTimedPauseExpiry();
     if (!state.afkDetection) return;
+    if (desktopTauri) {
+      if (state.status !== 'running' && state.status !== 'afk') return;
+      const now = Date.now();
+      if (isPollingIdle || now - lastIdlePollAt < 850) return;
+      isPollingIdle = true;
+      lastIdlePollAt = now;
+      try {
+        const osIdle = await getSystemIdleSeconds();
+        if (osIdle === null || !state.afkDetection) return;
+
+        if (state.status === 'running') {
+          const thresholdSeconds = (state.afkThresholdMins || 3) * 60;
+          if (osIdle >= thresholdSeconds) {
+            state.status = 'afk';
+            state.afkAwaySeconds = osIdle;
+            lastObservedOsIdle = osIdle;
+            afkStartedAt = Date.now() - osIdle * 1000;
+            if (state.workTimerId) {
+              clearInterval(state.workTimerId);
+              state.workTimerId = null;
+            }
+            state.workEndTimestamp = null;
+            updateStatusDisplay();
+            showToast(`Inactivity detected (${state.afkThresholdMins}m). Session auto-paused.`, "coffee");
+          }
+        } else if (state.status === 'afk') {
+          const elapsedWallAfk = afkStartedAt ? Math.floor((Date.now() - afkStartedAt) / 1000) : osIdle;
+          const userReturned = osIdle < 3 || (lastObservedOsIdle > 0 && osIdle < lastObservedOsIdle);
+          if (userReturned) {
+            const awayDurationSec = Math.max(state.afkAwaySeconds, lastObservedOsIdle, elapsedWallAfk);
+            resumeFromAfk(awayDurationSec);
+          } else {
+            lastObservedOsIdle = osIdle;
+            state.afkAwaySeconds = Math.max(state.afkAwaySeconds, osIdle, elapsedWallAfk);
+            updateStatusDisplay();
+          }
+        }
+      } finally {
+        isPollingIdle = false;
+      }
+      return;
+    }
 
     if (state.status === 'running') {
       const idleSeconds = Math.floor((Date.now() - lastActiveTimestamp) / 1000);
@@ -345,7 +713,12 @@ document.addEventListener('DOMContentLoaded', () => {
       if (idleSeconds >= thresholdSeconds) {
         state.status = 'afk';
         state.afkAwaySeconds = idleSeconds;
-        clearInterval(state.workTimerId);
+        afkStartedAt = Date.now() - idleSeconds * 1000;
+        if (state.workTimerId) {
+          clearInterval(state.workTimerId);
+          state.workTimerId = null;
+        }
+        state.workEndTimestamp = null;
         updateStatusDisplay();
         showToast(`Inactivity detected (${state.afkThresholdMins}m). Session auto-paused.`, "coffee");
       }
@@ -353,12 +726,33 @@ document.addEventListener('DOMContentLoaded', () => {
       state.afkAwaySeconds = Math.floor((Date.now() - lastActiveTimestamp) / 1000);
       updateStatusDisplay();
     }
-  }, 1000);
+  }
+
+  // Check every second for timed-pause expiry and idle threshold
+  setInterval(checkBackgroundSecond, 1000);
+
+  if (desktopTauri) {
+    listenBridgeEvent('breakmark://bg-tick', () => {
+      tickWorkClock();
+      interventions.tickActiveBreak?.();
+      checkBackgroundSecond();
+    });
+  }
 
   // Initial Clock Start
-  startWorkClock();
+  startWorkClock({ resetRemaining: true });
+
+  if (desktopTauri) {
+    requestAnimationFrame(() => {
+      revealMainWindow();
+    });
+  }
 
   setTimeout(() => {
-    showToast("BreakMark active in system tray. 30m work session running.", "timer");
+    const startMins = Math.round(state.workDurationSec / 60);
+    const hrs = Math.floor(startMins / 60);
+    const mins = startMins % 60;
+    const label = hrs > 0 ? (mins > 0 ? `${hrs}h ${mins}m` : `${hrs}h`) : `${mins}m`;
+    showToast(`BreakMark active in system tray. ${label} work session running.`, "timer");
   }, 500);
 });

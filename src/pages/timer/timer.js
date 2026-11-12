@@ -3,7 +3,7 @@
 // Penpot Screen 1 Redesign
 // =========================================================================
 import './timer.css';
-import { state } from '../../core/state.js';
+import { state, saveSettings } from '../../core/state.js';
 import { showToast } from '../../core/toast.js';
 
 export function initTimerTab({ onStateChange, triggerBreak }) {
@@ -37,22 +37,18 @@ export function initTimerTab({ onStateChange, triggerBreak }) {
       const h = parseInt(btn.dataset.h) || 0;
       const m = parseInt(btn.dataset.m) || 0;
       const sec = (h * 3600) + (m * 60);
-      if (sec === state.workDurationSec) {
-        btn.classList.add('active');
-      } else {
-        btn.classList.remove('active');
-      }
+      const isMatch = sec === state.workDurationSec;
+      btn.classList.toggle('active', isMatch);
+      btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
     });
 
     elements.presetBreakButtons.forEach(btn => {
       const m = parseInt(btn.dataset.m) || 0;
       const s = parseInt(btn.dataset.s) || 0;
       const sec = (m * 60) + s;
-      if (sec === state.breakDurationSec) {
-        btn.classList.add('active');
-      } else {
-        btn.classList.remove('active');
-      }
+      const isMatch = sec === state.breakDurationSec;
+      btn.classList.toggle('active', isMatch);
+      btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
     });
   }
 
@@ -72,29 +68,67 @@ export function initTimerTab({ onStateChange, triggerBreak }) {
   }
 
   // Read Input Fields into State
-  function readInputsToState() {
-    const h = parseInt(elements.inputWorkH ? elements.inputWorkH.value : 0) || 0;
-    const m = parseInt(elements.inputWorkM ? elements.inputWorkM.value : 0) || 0;
+  function clampInt(raw, min, max, fallback = 0) {
+    const parsed = parseInt(raw, 10);
+    if (!Number.isFinite(parsed)) return fallback;
+    return Math.min(max, Math.max(min, parsed));
+  }
+
+  function sanitizeNumericField(input, min, max) {
+    if (!input) return 0;
+    const raw = String(input.value ?? '').trim();
+    if (raw === '') return 0;
+    const clamped = clampInt(raw, min, max, 0);
+    if (String(clamped) !== raw) {
+      input.value = clamped;
+    }
+    return clamped;
+  }
+
+  function isWorkDurationValid() {
+    const h = clampInt(elements.inputWorkH?.value, 0, 12, 0);
+    const m = clampInt(elements.inputWorkM?.value, 0, 59, 0);
+    return (h * 3600) + (m * 60) >= 60;
+  }
+
+  function syncStartButtonState(isValid = isWorkDurationValid()) {
+    if (elements.workValidationAlert) {
+      elements.workValidationAlert.classList.toggle('hidden', isValid);
+    }
+    if (elements.btnStartStop) {
+      const shouldDisable = state.status === 'stopped' && !isValid;
+      elements.btnStartStop.disabled = shouldDisable;
+      elements.btnStartStop.classList.toggle('opacity-50', shouldDisable);
+      elements.btnStartStop.classList.toggle('cursor-not-allowed', shouldDisable);
+    }
+  }
+
+  function readInputsToState({ normalize = false } = {}) {
+    const h = sanitizeNumericField(elements.inputWorkH, 0, 12);
+    const m = sanitizeNumericField(elements.inputWorkM, 0, 59);
     const totalWorkSec = (h * 3600) + (m * 60);
 
-    const bm = parseInt(elements.inputBreakM ? elements.inputBreakM.value : 0) || 0;
-    const bs = parseInt(elements.inputBreakS ? elements.inputBreakS.value : 0) || 0;
+    const bm = sanitizeNumericField(elements.inputBreakM, 0, 59);
+    const bs = sanitizeNumericField(elements.inputBreakS, 0, 59);
     const totalBreakSec = (bm * 60) + bs;
 
-    // Minimum session is 1 minute (60 seconds)
-    if (totalWorkSec < 60) {
-      if (elements.workValidationAlert) elements.workValidationAlert.classList.remove('hidden');
-      if (elements.btnStartStop) {
-        elements.btnStartStop.disabled = true;
-        elements.btnStartStop.classList.add('opacity-50', 'cursor-not-allowed');
+    if (normalize) {
+      if (elements.inputWorkH && String(elements.inputWorkH.value).trim() === '') elements.inputWorkH.value = h;
+      if (elements.inputWorkM && String(elements.inputWorkM.value).trim() === '') elements.inputWorkM.value = m;
+      if (totalBreakSec <= 0) {
+        if (elements.inputBreakM) elements.inputBreakM.value = 0;
+        if (elements.inputBreakS) elements.inputBreakS.value = 30;
+      } else {
+        if (elements.inputBreakM && String(elements.inputBreakM.value).trim() === '') elements.inputBreakM.value = bm;
+        if (elements.inputBreakS && String(elements.inputBreakS.value).trim() === '') elements.inputBreakS.value = bs;
       }
+    }
+
+    // Minimum session is 1 minute (60 seconds); never disable Stop Session while active
+    const isValid = totalWorkSec >= 60;
+    syncStartButtonState(isValid);
+    if (!isValid) {
       return false;
-    } else {
-      if (elements.workValidationAlert) elements.workValidationAlert.classList.add('hidden');
-      if (elements.btnStartStop) {
-        elements.btnStartStop.disabled = false;
-        elements.btnStartStop.classList.remove('opacity-50', 'cursor-not-allowed');
-      }
     }
 
     state.workDurationSec = totalWorkSec;
@@ -104,20 +138,19 @@ export function initTimerTab({ onStateChange, triggerBreak }) {
     }
 
     updatePresetChipsUI();
+    saveSettings();
     if (onStateChange) onStateChange();
     return true;
   }
 
   // Tier selection logic
-  function setTier(tierNumber) {
+  function setTier(tierNumber, { persist = true } = {}) {
     state.tier = tierNumber;
     elements.tierButtons.forEach(btn => {
       const t = parseInt(btn.dataset.tier);
-      if (t === tierNumber) {
-        btn.classList.add('active');
-      } else {
-        btn.classList.remove('active');
-      }
+      const isSelected = t === tierNumber;
+      btn.classList.toggle('active', isSelected);
+      btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
     });
 
     // Hardware-accelerated fluid glide to active tier (gap: 4px, width: calc((100% - 20px) / 4))
@@ -137,15 +170,27 @@ export function initTimerTab({ onStateChange, triggerBreak }) {
       }
     }
 
-    // End sound is dimmed when Tier 1 or 2 is active (no completion chime in untimed modes)
+    // End sound is dimmed and non-interactive when Tier 1 or 2 is active (no completion chime in untimed modes)
     if (elements.endSoundPanel) {
-      if (tierNumber === 1 || tierNumber === 2) {
-        elements.endSoundPanel.classList.add('opacity-40', 'pointer-events-none');
-      } else {
-        elements.endSoundPanel.classList.remove('opacity-40', 'pointer-events-none');
+      const isDisabled = tierNumber === 1 || tierNumber === 2;
+      elements.endSoundPanel.classList.toggle('opacity-40', isDisabled);
+      elements.endSoundPanel.classList.toggle('pointer-events-none', isDisabled);
+      elements.endSoundPanel.inert = isDisabled;
+      elements.endSoundPanel
+        .querySelectorAll('button, input')
+        .forEach((ctrl) => {
+          ctrl.disabled = isDisabled;
+        });
+      if (isDisabled) {
+        const openSelect = elements.endSoundPanel.querySelector('.bm-custom-select.is-open');
+        if (openSelect) {
+          openSelect.classList.remove('is-open');
+          openSelect.querySelector('.bm-select-trigger')?.setAttribute('aria-expanded', 'false');
+        }
       }
     }
 
+    if (persist) saveSettings();
     if (onStateChange) onStateChange();
   }
 
@@ -172,11 +217,14 @@ export function initTimerTab({ onStateChange, triggerBreak }) {
     });
   });
 
-  // Live input changes
+  // Live input changes & blur normalization
   [elements.inputWorkH, elements.inputWorkM, elements.inputBreakM, elements.inputBreakS].forEach(input => {
     if (input) {
       input.addEventListener('input', () => {
-        readInputsToState();
+        readInputsToState({ normalize: false });
+      });
+      input.addEventListener('blur', () => {
+        readInputsToState({ normalize: true });
       });
     }
   });
@@ -259,12 +307,15 @@ export function initTimerTab({ onStateChange, triggerBreak }) {
 
   // Initial populate
   updateInputsFromState();
-  setTier(state.tier);
+  setTier(state.tier, { persist: false });
+  syncStartButtonState();
 
   return {
     updateInputsFromState,
     readInputsToState,
     setTier,
     switchTab,
+    syncStartButtonState,
+    isWorkDurationValid,
   };
 }

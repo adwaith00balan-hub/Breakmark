@@ -2,12 +2,21 @@
 // ADVANCED / SYSTEM HARMONY TAB COMPONENT
 // =========================================================================
 import './advanced.css';
-import { state } from '../../core/state.js';
+import { state, saveSettings } from '../../core/state.js';
 import { showToast } from '../../core/toast.js';
+import {
+  isTauri,
+  syncCloseToTray,
+  syncAutostart,
+  isAutostartEnabled,
+  openExternalUrl,
+} from '../../core/tauri-bridge.js';
 
-export function initAdvancedTab() {
+export function initAdvancedTab({ onAfkToggleChange } = {}) {
+  const desktopTauri = isTauri();
   const elements = {
     toggleAfk: document.getElementById('toggleAfk'),
+    afkSettingsSubpanel: document.getElementById('afkSettingsSubpanel'),
     inputAfkMins: document.getElementById('inputAfkMins'),
     btnAfkDec: document.getElementById('btnAfkDec'),
     btnAfkInc: document.getElementById('btnAfkInc'),
@@ -21,62 +30,148 @@ export function initAdvancedTab() {
     btnFeedback: document.getElementById('btnFeedback'),
   };
 
+  function syncAfkSubpanelState() {
+    if (!elements.afkSettingsSubpanel) return;
+    const isDisabled = !state.afkDetection;
+    elements.afkSettingsSubpanel.classList.toggle('opacity-40', isDisabled);
+    elements.afkSettingsSubpanel.classList.toggle('pointer-events-none', isDisabled);
+    elements.afkSettingsSubpanel.inert = isDisabled;
+    elements.afkSettingsSubpanel
+      .querySelectorAll('button, input')
+      .forEach((ctrl) => {
+        ctrl.disabled = isDisabled;
+      });
+  }
+
+  // Hydrate Advanced UI from persisted state
+  if (elements.toggleAfk) elements.toggleAfk.checked = !!state.afkDetection;
+  if (elements.inputAfkMins) elements.inputAfkMins.value = state.afkThresholdMins;
+  if (elements.togglePresentation) elements.togglePresentation.checked = !!state.presentationShield;
+  if (elements.toggleCloseToTray) elements.toggleCloseToTray.checked = !!state.closeToTray;
+  if (elements.toggleStartup) elements.toggleStartup.checked = !!state.startupLaunch;
+  syncAfkSubpanelState();
+
+  if (desktopTauri) {
+    syncCloseToTray(state.closeToTray);
+    (async () => {
+      const osEnabled = await isAutostartEnabled();
+      if (osEnabled !== null && osEnabled !== Boolean(state.startupLaunch)) {
+        await syncAutostart(Boolean(state.startupLaunch));
+      }
+    })();
+  }
+
   if (elements.btnAfkDec) {
     elements.btnAfkDec.addEventListener('click', () => {
-      const val = Math.max(1, (parseInt(elements.inputAfkMins.value) || 3) - 1);
+      const val = Math.max(1, (parseInt(elements.inputAfkMins.value, 10) || 3) - 1);
       elements.inputAfkMins.value = val;
       state.afkThresholdMins = val;
+      saveSettings();
     });
   }
 
   if (elements.btnAfkInc) {
     elements.btnAfkInc.addEventListener('click', () => {
-      const val = Math.min(15, (parseInt(elements.inputAfkMins.value) || 3) + 1);
+      const val = Math.min(15, (parseInt(elements.inputAfkMins.value, 10) || 3) + 1);
       elements.inputAfkMins.value = val;
       state.afkThresholdMins = val;
+      saveSettings();
     });
   }
 
   if (elements.inputAfkMins) {
     elements.inputAfkMins.addEventListener('input', (e) => {
-      state.afkThresholdMins = parseInt(e.target.value) || 3;
+      const raw = String(e.target.value ?? '').trim();
+      if (raw === '') return;
+      const parsed = parseInt(raw, 10);
+      if (Number.isFinite(parsed)) {
+        const clamped = Math.min(15, Math.max(1, parsed));
+        if (parsed < 1 || parsed > 15) {
+          e.target.value = clamped;
+        }
+        state.afkThresholdMins = clamped;
+      } else {
+        e.target.value = state.afkThresholdMins || 3;
+      }
+      saveSettings();
+    });
+
+    elements.inputAfkMins.addEventListener('blur', (e) => {
+      const parsed = parseInt(e.target.value, 10);
+      const clamped = Number.isFinite(parsed) ? Math.min(15, Math.max(1, parsed)) : 3;
+      e.target.value = clamped;
+      state.afkThresholdMins = clamped;
+      saveSettings();
     });
   }
 
   if (elements.toggleAfk) {
     elements.toggleAfk.addEventListener('change', (e) => {
       state.afkDetection = e.target.checked;
+      syncAfkSubpanelState();
+      saveSettings();
+      if (typeof onAfkToggleChange === 'function') {
+        onAfkToggleChange(state.afkDetection);
+      }
     });
   }
 
   if (elements.togglePresentation) {
     elements.togglePresentation.addEventListener('change', (e) => {
       state.presentationShield = e.target.checked;
+      saveSettings();
     });
   }
 
   if (elements.toggleCloseToTray) {
     elements.toggleCloseToTray.addEventListener('change', (e) => {
       state.closeToTray = e.target.checked;
+      saveSettings();
+      if (desktopTauri) syncCloseToTray(state.closeToTray);
     });
   }
 
   if (elements.toggleStartup) {
-    elements.toggleStartup.addEventListener('change', (e) => {
-      state.startupLaunch = e.target.checked;
+    elements.toggleStartup.addEventListener('change', async (e) => {
+      const next = e.target.checked;
+      state.startupLaunch = next;
+      saveSettings();
+      if (desktopTauri) {
+        const ok = await syncAutostart(next);
+        if (!ok) {
+          showToast("Could not update OS startup registration.", "alert-triangle", "amber");
+        }
+      }
     });
   }
 
   // MIT License In-App Modal
+  let lastLicenseTrigger = null;
+
   const openLicenseModal = () => {
     if (!elements.modalMitLicense) return;
+    lastLicenseTrigger = document.activeElement;
     elements.modalMitLicense.classList.remove('hidden');
     if (window.lucide) window.lucide.createIcons();
+    const initialFocus = elements.btnCloseMitLicense || elements.btnDismissMitLicense;
+    if (initialFocus && typeof initialFocus.focus === 'function') {
+      initialFocus.focus();
+    }
   };
 
   const closeLicenseModal = () => {
     if (!elements.modalMitLicense) return;
     elements.modalMitLicense.classList.add('hidden');
+    const restoreTarget =
+      lastLicenseTrigger && document.contains(lastLicenseTrigger)
+        ? lastLicenseTrigger
+        : elements.btnOpenLicense;
+    lastLicenseTrigger = null;
+    if (restoreTarget && typeof restoreTarget.focus === 'function') {
+      try {
+        restoreTarget.focus();
+      } catch (_) {}
+    }
   };
 
   if (elements.btnOpenLicense) {
@@ -94,16 +189,48 @@ export function initAdvancedTab() {
     });
   }
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && elements.modalMitLicense && !elements.modalMitLicense.classList.contains('hidden')) {
+    if (state.status === 'break') return;
+    if (!elements.modalMitLicense || elements.modalMitLicense.classList.contains('hidden')) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
       closeLicenseModal();
+      return;
+    }
+    if (e.key === 'Tab') {
+      const focusables = Array.from(
+        elements.modalMitLicense.querySelectorAll(
+          'button:not([disabled]), [tabindex]:not([tabindex="-1"]), a[href]'
+        )
+      );
+      if (focusables.length === 0) {
+        e.preventDefault();
+        return;
+      }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey) {
+        if (
+          document.activeElement === first ||
+          !elements.modalMitLicense.contains(document.activeElement)
+        ) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (
+        document.activeElement === last ||
+        !elements.modalMitLicense.contains(document.activeElement)
+      ) {
+        e.preventDefault();
+        first.focus();
+      }
     }
   });
 
   // Send Feedback Action (Matches website footer mailto)
   if (elements.btnFeedback) {
-    elements.btnFeedback.addEventListener('click', () => {
+    elements.btnFeedback.addEventListener('click', async () => {
       showToast("Opening email client for feedback...", "info");
-      window.location.href = 'mailto:adwaith00balan@gmail.com?subject=BreakMark%20v1.0%20Feedback';
+      await openExternalUrl('mailto:adwaith00balan@gmail.com?subject=BreakMark%20v1.0%20Feedback');
     });
   }
 }

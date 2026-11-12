@@ -18,7 +18,17 @@
   --bm-amber-500: #FEB635;           /* Primary Brand Accent */
   --bm-amber-600: #DA8D00;           /* Primary CTA bottom stop */
   --bm-amber-700: #B16800;           /* Deep honey amber */
+  --bm-amber-800: #8B4800;           /* Roasted ember amber */
+  --bm-amber-900: #612900;           /* Deep reddish-ember boundary */
+  --bm-amber-950: #4F1800;           /* Outer dark ember fade stop */
+  --bm-ember-red: #AF2A06;           /* Subtle signature reddish-ember outer halo */
   --bm-amber-glow: rgba(254, 182, 53, 0.16);
+
+  /* Glow, Bloom & Specular Motion Controls (0.0 to 1.0 intensity scale) */
+  --bm-specular-duration: 9s;        /* Left-to-right sweep duration (lower = faster) */
+  --bm-specular-bloom-opacity: 0.85; /* Traveling beam soft bloom intensity (0 = off, 1 = max) */
+  --bm-hero-radiator-opacity: 0.82;  /* Hero downward U-curve bloom intensity (0 = off, 1 = max) */
+  --bm-footer-bloom-opacity: 0.85;   /* Footer canopy arch bloom intensity (0 = off, 1 = max) */
 
   /* Danger / Strict Spectrum */
   --bm-error-200: #FE9A9A;
@@ -32,24 +42,26 @@
   --bm-text-muted: #6D6D6D;          /* text.700 / metadata & captions */
   --bm-text-inverse: #282828;        /* text.900 / dark ink on amber buttons */
 
-  /* Modal & Card Optical Gradients (From App Penpot Specs) */
+  /* Modal & Card Optical Gradients (Exact 1:1 Match with Main App Penpot Specs) */
   --bm-tier-card-glow: radial-gradient(ellipse 90% 65% at 50% 120%,
-    rgba(255, 255, 255, 0.30) 0%,
-    rgba(255, 228, 193, 0.26) 17%,
-    rgba(255, 159, 32, 0.22) 32%,
-    rgba(66, 45, 17, 0.14) 75%,
+    rgba(255, 255, 255, 0.35) 0%,
+    rgba(255, 228, 193, 0.30) 17%,
+    rgba(255, 159, 32, 0.25) 30%,
+    rgba(66, 45, 17, 0.15) 75%,
     transparent 100%
   ), #1A1A1A;
 
   --bm-tier-card-danger-glow: radial-gradient(ellipse 90% 65% at 50% 120%,
-    rgba(255, 240, 240, 0.28) 0%,
-    rgba(254, 154, 154, 0.24) 17%,
-    rgba(254, 59, 59, 0.22) 35%,
-    rgba(49, 0, 0, 0.16) 75%,
+    rgba(255, 240, 240, 0.35) 0%,
+    rgba(254, 154, 154, 0.30) 17%,
+    rgba(254, 59, 59, 0.25) 35%,
+    rgba(49, 0, 0, 0.15) 75%,
     transparent 100%
   ), #1A1A1A;
 
-  --bm-modal-border: linear-gradient(180deg, rgba(255, 255, 255, 0.40) 0%, rgba(107, 103, 97, 0.40) 100%);
+  --bm-modal-border: linear-gradient(to top, #F2E1C9 0%, #E79629 15%, #4F3717 100%);
+  --bm-hero-danger-border: linear-gradient(to top, #FE9A9A 0%, #FE3B3B 25%, #610D0D 100%);
+  --bm-glass-card-border: linear-gradient(180deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.12) 42%, rgba(255, 255, 255, 0.05) 100%);
   --bm-tier-bar-border: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 100%);
   --bm-btn-secondary-border: linear-gradient(180deg, rgba(255, 255, 255, 0.296) 0%, rgba(69, 69, 69, 0.04) 100%);
 

@@ -1,6 +1,7 @@
 // =========================================================================
 // OS TOAST NOTIFICATION ENGINE
 // =========================================================================
+import { renderIcons } from './icons.js';
 
 export function showToast(message, icon = 'info', type = 'default') {
   const container = document.getElementById('toastContainer');
@@ -19,12 +20,17 @@ export function showToast(message, icon = 'info', type = 'default') {
   if (type === 'amber') iconColor = 'text-amber-400';
   if (type === 'red') iconColor = 'text-red-400';
 
-  toast.innerHTML = `
-    <i data-lucide="${icon}" class="w-4 h-4 ${iconColor} shrink-0"></i>
-    <span>${message}</span>
-  `;
+  const iconEl = document.createElement('i');
+  iconEl.setAttribute('data-lucide', icon);
+  iconEl.className = `w-4 h-4 ${iconColor} shrink-0`;
+
+  const textEl = document.createElement('span');
+  textEl.textContent = String(message ?? '');
+
+  toast.appendChild(iconEl);
+  toast.appendChild(textEl);
   container.appendChild(toast);
-  if (window.lucide) window.lucide.createIcons();
+  renderIcons(toast);
 
   setTimeout(() => {
     toast.classList.add('opacity-0', 'transition-opacity', 'duration-300');

@@ -234,6 +234,11 @@ body.keyboard-nav .bm-phrase-input-capsule:focus-within {
   color: #ffffff;
 }
 
+body.keyboard-nav .bm-phrase-chip:focus-visible {
+  outline: none !important;
+  box-shadow: 0 0 0 2px #feb635 !important;
+}
+
 /* When hovering over the delete button, turn the chip border & text red */
 .bm-phrase-chip:has(.bm-phrase-chip-del:hover) {
   border-color: var(--primitive-color-error-100, #6e3d3d);

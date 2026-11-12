@@ -202,7 +202,7 @@
   padding: 1.25px;
   flex-shrink: 0;
   background: linear-gradient(180deg, #ebd1ad 0%, #e79629 15%, #34240f 100%);
-  margin-bottom: var(--semantic-modal-gap-icon-bottom);
+  margin-bottom: var(--semantic-modal-gap-intra-header, 16px);
 }
 
 .bm-modal-icon-badge-inner {
@@ -225,7 +225,12 @@
   max-width: var(--semantic-modal-title-max-width);
   margin-left: auto;
   margin-right: auto;
-  margin-bottom: var(--semantic-modal-gap-title-bottom);
+  margin-bottom: var(--semantic-modal-gap-group, 64px);
+}
+
+/* Tier 2 Modal Specific Macro Gap Exemption */
+#tier2PopupModal .bm-modal-title {
+  margin-bottom: var(--semantic-modal-gap-group-tier2, 32px);
 }
 
 .bm-modal-timer {
@@ -236,7 +241,7 @@
   color: var(--primitive-color-text-50);
   font-variant-numeric: tabular-nums;
   line-height: 1;
-  margin-bottom: var(--semantic-modal-gap-timer-bottom);
+  margin-bottom: var(--semantic-modal-gap-intra-timer, 16px);
 }
 
 .bm-modal-clock-hero {
@@ -247,7 +252,7 @@
   color: var(--primitive-color-text-50);
   font-variant-numeric: tabular-nums;
   line-height: 1;
-  margin-bottom: var(--semantic-modal-gap-timer-bottom);
+  margin-bottom: var(--semantic-modal-gap-intra-timer, 16px);
 }
 
 .bm-modal-progress-track {
@@ -256,7 +261,7 @@
   background-color: var(--primitive-color-background-900);
   border-radius: 9999px;
   overflow: hidden;
-  margin-bottom: var(--semantic-modal-gap-progress-bottom);
+  margin-bottom: var(--semantic-modal-gap-group, 40px);
 }
 
 .bm-modal-footer-skip {

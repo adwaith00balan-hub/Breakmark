@@ -1,31 +1,87 @@
 // =========================================================================
-// WEB AUDIO API SYNTHESIZER ENGINE
+// AUDIO ENGINE (Option B Drop-In Custom Sounds + Web Audio API Synthesizer)
 // =========================================================================
+import customSoundMap from 'virtual:custom-sounds';
 
 let audioCtx = null;
+let unlockListenersAttached = false;
+let activeCustomAudio = null;
+let activeCustomAudioTimer = null;
+
+function stopActiveCustomAudio() {
+  if (activeCustomAudioTimer) {
+    clearTimeout(activeCustomAudioTimer);
+    activeCustomAudioTimer = null;
+  }
+  if (activeCustomAudio) {
+    try {
+      activeCustomAudio.pause();
+      activeCustomAudio.currentTime = 0;
+    } catch (_) {}
+    activeCustomAudio = null;
+  }
+}
 
 export function getAudioContext() {
-  if (!audioCtx) {
+  if (!audioCtx && typeof window !== 'undefined') {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (AudioContextClass) {
       audioCtx = new AudioContextClass();
     }
   }
-  if (audioCtx && audioCtx.state === 'suspended') {
-    audioCtx.resume();
-  }
   return audioCtx;
 }
 
-export function playTone(type, volume) {
-  if (volume <= 0) return;
+export function attachAudioUnlockers() {
+  if (unlockListenersAttached || typeof window === 'undefined') return;
+  unlockListenersAttached = true;
+
+  const unlock = () => {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    if (ctx.state === 'running') {
+      cleanup();
+    }
+  };
+
+  const cleanup = () => {
+    window.removeEventListener('pointerdown', unlock, true);
+    window.removeEventListener('keydown', unlock, true);
+    window.removeEventListener('touchstart', unlock, true);
+  };
+
+  window.addEventListener('pointerdown', unlock, { passive: true, capture: true });
+  window.addEventListener('keydown', unlock, { passive: true, capture: true });
+  window.addEventListener('touchstart', unlock, { passive: true, capture: true });
+}
+
+attachAudioUnlockers();
+
+async function playSynthTone(type, volume) {
   const ctx = getAudioContext();
   if (!ctx) return;
+
+  if (ctx.state === 'suspended') {
+    try {
+      await ctx.resume();
+    } catch (_) {
+      // Autoplay blocked cleanly until first interaction
+    }
+  }
+  if (ctx.state !== 'running') return;
 
   const now = ctx.currentTime;
   const masterGain = ctx.createGain();
   masterGain.gain.setValueAtTime(volume * 0.4, now);
   masterGain.connect(ctx.destination);
+  setTimeout(() => {
+    try {
+      masterGain.disconnect();
+    } catch (_) {}
+  }, 3400);
 
   if (type === 'bell') {
     // Subtle Bell: Warm dual-harmonic sine bell
@@ -146,4 +202,37 @@ export function playTone(type, volume) {
     osc.start(now);
     osc.stop(now + 3.0);
   }
+}
+
+export async function playTone(type, volume) {
+  const safeVolume = Number.isFinite(volume) ? Math.min(1, Math.max(0, volume)) : 0;
+  if (safeVolume <= 0) return;
+
+  const customUrl = customSoundMap?.[type];
+  if (customUrl && typeof Audio !== 'undefined') {
+    try {
+      stopActiveCustomAudio();
+      const clip = new Audio(customUrl);
+      clip.volume = safeVolume;
+      activeCustomAudio = clip;
+      activeCustomAudioTimer = setTimeout(() => {
+        if (activeCustomAudio === clip) {
+          stopActiveCustomAudio();
+        }
+      }, 3000);
+      clip.addEventListener(
+        'ended',
+        () => {
+          if (activeCustomAudio === clip) stopActiveCustomAudio();
+        },
+        { once: true }
+      );
+      await clip.play();
+      return;
+    } catch (_) {
+      stopActiveCustomAudio();
+    }
+  }
+
+  await playSynthTone(type, safeVolume);
 }

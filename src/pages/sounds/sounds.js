@@ -2,7 +2,7 @@
 // SOUNDS & REST PROMPTS TAB COMPONENT
 // =========================================================================
 import './sounds.css';
-import { state } from '../../core/state.js';
+import { state, saveSettings } from '../../core/state.js';
 import { playTone } from '../../core/audio.js';
 import { showToast } from '../../core/toast.js';
 
@@ -42,9 +42,42 @@ export function initSoundsTab() {
     slider.style.background = `linear-gradient(to right, #ffaa31 0%, #ffaa31 ${val}%, #242424 ${val}%, #242424 100%)`;
   }
 
-  // Initialize slider track fills
-  if (elements.sliderStartVol) updateSliderTrack(elements.sliderStartVol);
-  if (elements.sliderEndVol) updateSliderTrack(elements.sliderEndVol);
+  function syncCustomSelectValue(containerId, selectEl, value) {
+    const container = document.getElementById(containerId);
+    if (!container || !selectEl) return;
+    const label = container.querySelector('.bm-select-label');
+    const options = container.querySelectorAll('.bm-select-option');
+    let matchedText = null;
+
+    options.forEach((opt) => {
+      const isMatch = opt.getAttribute('data-value') === value;
+      opt.classList.toggle('is-selected', isMatch);
+      opt.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+      if (isMatch) {
+        matchedText = opt.querySelector('span')?.textContent || value;
+      }
+    });
+
+    if (matchedText && label) label.textContent = matchedText;
+    selectEl.value = value;
+  }
+
+  // Hydrate initial slider & toggle values from persisted state
+  const initialStartPct = Math.round((state.startVolume ?? 0.7) * 100);
+  if (elements.sliderStartVol) {
+    elements.sliderStartVol.value = initialStartPct;
+    updateSliderTrack(elements.sliderStartVol);
+  }
+  if (elements.startVolReadout) elements.startVolReadout.textContent = `${initialStartPct}%`;
+
+  const initialEndPct = Math.round((state.endVolume ?? 0.7) * 100);
+  if (elements.sliderEndVol) {
+    elements.sliderEndVol.value = initialEndPct;
+    updateSliderTrack(elements.sliderEndVol);
+  }
+  if (elements.endVolReadout) elements.endVolReadout.textContent = `${initialEndPct}%`;
+  if (elements.togglePreBreak) elements.togglePreBreak.checked = !!state.preBreakHeadsUp;
+  checkMuteSafeguard();
 
   function checkMuteSafeguard() {
     if (state.endVolume === 0) {
@@ -60,8 +93,9 @@ export function initSoundsTab() {
     if (!container || !selectEl) return;
 
     const trigger = container.querySelector('.bm-select-trigger');
+    const menu = container.querySelector('.bm-select-menu');
     const label = container.querySelector('.bm-select-label');
-    const options = container.querySelectorAll('.bm-select-option');
+    const options = Array.from(container.querySelectorAll('.bm-select-option'));
 
     function toggleMenu(isOpen) {
       const willOpen = isOpen !== undefined ? isOpen : !container.classList.contains('is-open');
@@ -81,36 +115,89 @@ export function initSoundsTab() {
       }
     }
 
+    function selectOption(opt, { focusTrigger = false } = {}) {
+      if (!opt) return;
+      const val = opt.getAttribute('data-value');
+      const text = opt.querySelector('span')?.textContent || '';
+
+      options.forEach(o => {
+        o.classList.remove('is-selected');
+        o.setAttribute('aria-selected', 'false');
+      });
+      opt.classList.add('is-selected');
+      opt.setAttribute('aria-selected', 'true');
+
+      if (label) label.textContent = text;
+
+      selectEl.value = val;
+      selectEl.dispatchEvent(new Event('change'));
+
+      if (onSelect) onSelect(val);
+      toggleMenu(false);
+      if (focusTrigger) trigger.focus();
+    }
+
     trigger.addEventListener('click', (e) => {
+      if (trigger.disabled) return;
       e.stopPropagation();
       toggleMenu();
+    });
+
+    trigger.addEventListener('keydown', (e) => {
+      if (trigger.disabled) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        toggleMenu(true);
+        const selectedIdx = options.findIndex(o => o.classList.contains('is-selected'));
+        const fallbackIdx = e.key === 'ArrowUp' ? options.length - 1 : 0;
+        (options[selectedIdx >= 0 ? selectedIdx : fallbackIdx])?.focus();
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        const isOpen = container.classList.contains('is-open');
+        if (!isOpen) {
+          toggleMenu(true);
+          const selectedIdx = options.findIndex(o => o.classList.contains('is-selected'));
+          (options[selectedIdx >= 0 ? selectedIdx : 0])?.focus();
+        } else {
+          toggleMenu(false);
+        }
+      }
     });
 
     options.forEach(opt => {
       opt.addEventListener('click', (e) => {
         e.stopPropagation();
-        const val = opt.getAttribute('data-value');
-        const text = opt.querySelector('span')?.textContent || '';
-
-        // Update active class
-        options.forEach(o => {
-          o.classList.remove('is-selected');
-          o.setAttribute('aria-selected', 'false');
-        });
-        opt.classList.add('is-selected');
-        opt.setAttribute('aria-selected', 'true');
-
-        // Update trigger label
-        if (label) label.textContent = text;
-
-        // Sync hidden select element and fire change event
-        selectEl.value = val;
-        selectEl.dispatchEvent(new Event('change'));
-
-        if (onSelect) onSelect(val);
-        toggleMenu(false);
+        selectOption(opt);
       });
     });
+
+    if (menu) {
+      menu.addEventListener('keydown', (e) => {
+        if (options.length === 0) return;
+        const currentIdx = options.indexOf(document.activeElement);
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          options[(currentIdx + 1 + options.length) % options.length]?.focus();
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          options[(currentIdx - 1 + options.length) % options.length]?.focus();
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          options[0]?.focus();
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          options[options.length - 1]?.focus();
+        } else if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          e.stopPropagation();
+          if (currentIdx >= 0) {
+            selectOption(options[currentIdx], { focusTrigger: true });
+          }
+        } else if (e.key === 'Tab') {
+          toggleMenu(false);
+        }
+      });
+    }
 
     // Close on click outside
     document.addEventListener('click', (e) => {
@@ -122,6 +209,7 @@ export function initSoundsTab() {
     // Close on Escape
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && container.classList.contains('is-open')) {
+        e.preventDefault();
         toggleMenu(false);
         trigger.focus();
       }
@@ -130,23 +218,30 @@ export function initSoundsTab() {
 
   setupCustomSelect('customSelectStartSound', elements.selectStartSound, (val) => {
     state.startSound = val;
+    saveSettings();
   });
 
   setupCustomSelect('customSelectEndSound', elements.selectEndSound, (val) => {
     state.endSound = val;
+    saveSettings();
   });
+
+  syncCustomSelectValue('customSelectStartSound', elements.selectStartSound, state.startSound);
+  syncCustomSelectValue('customSelectEndSound', elements.selectEndSound, state.endSound);
 
   if (elements.selectStartSound) {
     elements.selectStartSound.addEventListener('change', (e) => {
       state.startSound = e.target.value;
+      saveSettings();
     });
   }
 
   if (elements.sliderStartVol) {
     elements.sliderStartVol.addEventListener('input', (e) => {
-      state.startVolume = parseInt(e.target.value) / 100;
+      state.startVolume = parseInt(e.target.value, 10) / 100;
       elements.startVolReadout.textContent = `${e.target.value}%`;
       updateSliderTrack(e.target);
+      saveSettings();
     });
   }
 
@@ -159,15 +254,17 @@ export function initSoundsTab() {
   if (elements.selectEndSound) {
     elements.selectEndSound.addEventListener('change', (e) => {
       state.endSound = e.target.value;
+      saveSettings();
     });
   }
 
   if (elements.sliderEndVol) {
     elements.sliderEndVol.addEventListener('input', (e) => {
-      state.endVolume = parseInt(e.target.value) / 100;
+      state.endVolume = parseInt(e.target.value, 10) / 100;
       elements.endVolReadout.textContent = `${e.target.value}%`;
       updateSliderTrack(e.target);
       checkMuteSafeguard();
+      saveSettings();
     });
   }
 
@@ -219,6 +316,9 @@ export function initSoundsTab() {
       const pill = document.createElement('div');
       pill.className = "bm-phrase-chip";
       pill.title = "Click to edit reminder";
+      pill.tabIndex = 0;
+      pill.setAttribute('role', 'button');
+      pill.setAttribute('aria-label', `Edit custom reminder: ${phrase}`);
 
       const text = document.createElement('span');
       text.textContent = phrase;
@@ -227,17 +327,42 @@ export function initSoundsTab() {
       const removeBtn = document.createElement('button');
       removeBtn.type = "button";
       removeBtn.title = "Delete phrase";
+      removeBtn.setAttribute('aria-label', `Delete reminder: ${phrase}`);
       removeBtn.className = "bm-phrase-chip-del";
       removeBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
 
+      removeBtn.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.stopPropagation();
+        }
+      });
+
       removeBtn.addEventListener('click', (e) => {
         e.stopPropagation();
+        const focusWasInList = elements.customPhrasesList.contains(document.activeElement);
         state.customPrompts.splice(idx, 1);
+        saveSettings();
         renderCustomPhrases();
+        if (focusWasInList) {
+          const remainingChips = elements.customPhrasesList.querySelectorAll('.bm-phrase-chip');
+          if (remainingChips.length > 0) {
+            remainingChips[Math.min(idx, remainingChips.length - 1)]?.focus();
+          } else {
+            elements.inputNewPhrase?.focus();
+          }
+        }
       });
 
       pill.addEventListener('click', () => {
         openEditModal(idx);
+      });
+
+      pill.addEventListener('keydown', (e) => {
+        if (e.target === removeBtn || removeBtn.contains(e.target)) return;
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openEditModal(idx);
+        }
       });
 
       pill.appendChild(text);
@@ -251,11 +376,14 @@ export function initSoundsTab() {
   // =========================================================================
   let editingPhraseIndex = null;
   let originalPhraseText = '';
+  let lastEditModalTrigger = null;
+  let editFocusTimeoutId = null;
 
   function openEditModal(idx) {
     const phrases = Array.isArray(state.customPrompts) ? state.customPrompts : [];
     if (idx < 0 || idx >= phrases.length) return;
 
+    lastEditModalTrigger = document.activeElement;
     editingPhraseIndex = idx;
     originalPhraseText = phrases[idx];
 
@@ -272,7 +400,12 @@ export function initSoundsTab() {
 
     if (window.lucide) window.lucide.createIcons();
 
-    setTimeout(() => {
+    if (editFocusTimeoutId) {
+      clearTimeout(editFocusTimeoutId);
+      editFocusTimeoutId = null;
+    }
+    editFocusTimeoutId = setTimeout(() => {
+      editFocusTimeoutId = null;
       if (elements.inputEditPhrase) {
         elements.inputEditPhrase.focus();
         elements.inputEditPhrase.select();
@@ -280,12 +413,32 @@ export function initSoundsTab() {
     }, 60);
   }
 
-  function closeEditModal() {
+  function closeEditModal({ restoreIndex = null } = {}) {
+    if (editFocusTimeoutId) {
+      clearTimeout(editFocusTimeoutId);
+      editFocusTimeoutId = null;
+    }
     if (elements.modalEditPhrase) {
       elements.modalEditPhrase.classList.add('hidden');
     }
     editingPhraseIndex = null;
     originalPhraseText = '';
+
+    let restoreTarget = null;
+    if (restoreIndex !== null && elements.customPhrasesList) {
+      const chips = elements.customPhrasesList.querySelectorAll('.bm-phrase-chip');
+      restoreTarget = chips[restoreIndex] || elements.inputNewPhrase;
+    } else if (lastEditModalTrigger && document.contains(lastEditModalTrigger)) {
+      restoreTarget = lastEditModalTrigger;
+    } else {
+      restoreTarget = elements.inputNewPhrase;
+    }
+    lastEditModalTrigger = null;
+    if (restoreTarget && typeof restoreTarget.focus === 'function') {
+      try {
+        restoreTarget.focus();
+      } catch (_) {}
+    }
   }
 
   function updateEditCounter(len) {
@@ -310,12 +463,14 @@ export function initSoundsTab() {
 
   function handleSaveEdit() {
     if (editingPhraseIndex === null || !elements.inputEditPhrase) return;
+    const savedIndex = editingPhraseIndex;
     const newText = elements.inputEditPhrase.value.trim();
     if (!newText || newText === originalPhraseText) return;
 
-    state.customPrompts[editingPhraseIndex] = newText;
+    state.customPrompts[savedIndex] = newText;
+    saveSettings();
     renderCustomPhrases();
-    closeEditModal();
+    closeEditModal({ restoreIndex: savedIndex });
     showToast("Custom reminder updated", "check-circle", "amber");
   }
 
@@ -351,11 +506,11 @@ export function initSoundsTab() {
   }
 
   if (elements.btnCancelEditPhrase) {
-    elements.btnCancelEditPhrase.addEventListener('click', closeEditModal);
+    elements.btnCancelEditPhrase.addEventListener('click', () => closeEditModal());
   }
 
   if (elements.btnDismissEditPhrase) {
-    elements.btnDismissEditPhrase.addEventListener('click', closeEditModal);
+    elements.btnDismissEditPhrase.addEventListener('click', () => closeEditModal());
   }
 
   if (elements.modalEditPhrase) {
@@ -365,6 +520,44 @@ export function initSoundsTab() {
       }
     });
   }
+
+  document.addEventListener('keydown', (e) => {
+    if (state.status === 'break') return;
+    if (!elements.modalEditPhrase || elements.modalEditPhrase.classList.contains('hidden')) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeEditModal();
+      return;
+    }
+    if (e.key === 'Tab') {
+      const focusables = Array.from(
+        elements.modalEditPhrase.querySelectorAll(
+          'button:not([disabled]), textarea:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      );
+      if (focusables.length === 0) {
+        e.preventDefault();
+        return;
+      }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey) {
+        if (
+          document.activeElement === first ||
+          !elements.modalEditPhrase.contains(document.activeElement)
+        ) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (
+        document.activeElement === last ||
+        !elements.modalEditPhrase.contains(document.activeElement)
+      ) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
 
   function handleAddPhrase() {
     if (!elements.inputNewPhrase) return;
@@ -378,6 +571,7 @@ export function initSoundsTab() {
     if (state.customPrompts.length >= 8) return;
 
     state.customPrompts.push(text);
+    saveSettings();
     elements.inputNewPhrase.value = '';
     if (elements.phraseInputCapsule) {
       elements.phraseInputCapsule.classList.remove('is-expanded');
@@ -447,14 +641,12 @@ export function initSoundsTab() {
   // Initial render of custom phrases
   renderCustomPhrases();
 
-  function setPromptSource(source) {
+  function setPromptSource(source, { persist = true } = {}) {
     state.promptSource = source;
     elements.promptSourceButtons.forEach(btn => {
-      if (btn.dataset.source === source) {
-        btn.classList.add('active');
-      } else {
-        btn.classList.remove('active');
-      }
+      const isSelected = btn.dataset.source === source;
+      btn.classList.toggle('active', isSelected);
+      btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
     });
 
     // Hardware-accelerated fluid glide to active prompt option
@@ -472,7 +664,12 @@ export function initSoundsTab() {
     } else {
       if (elements.customPromptsContainer) elements.customPromptsContainer.classList.add('hidden');
     }
+
+    if (persist) saveSettings();
   }
+
+  // Hydrate initial prompt source subpanel & glider from persisted state
+  setPromptSource(state.promptSource, { persist: false });
 
   elements.promptSourceButtons.forEach(btn => {
     btn.addEventListener('click', () => {
@@ -483,6 +680,7 @@ export function initSoundsTab() {
   if (elements.togglePreBreak) {
     elements.togglePreBreak.addEventListener('change', (e) => {
       state.preBreakHeadsUp = e.target.checked;
+      saveSettings();
     });
   }
 

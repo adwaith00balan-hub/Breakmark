@@ -10,6 +10,8 @@ export function initTierShowcase() {
 function initTransitionTheater() {
   const track = document.getElementById('transitionTheater');
   const titleEl = document.getElementById('transitionIsolatedTitle');
+  const titleRowEl = document.getElementById('transitionTitleRow');
+  const titleTailEl = document.getElementById('transitionTitleTail');
   const windowAnchor = document.getElementById('transitionWindowAnchor');
   const flipCard = document.getElementById('transitionFlipCard');
   const flipBackFace = flipCard ? flipCard.querySelector('.flip-face-back') : null;
@@ -24,6 +26,12 @@ function initTransitionTheater() {
 
   let rafPending = false;
   let navShiftAnimUntil = 0;
+  let cachedTailWidth = 0;
+  const reducedMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  const measureTailWidth = () => {
+    cachedTailWidth = titleTailEl ? titleTailEl.offsetWidth || 0 : 0;
+  };
 
   const updateTheater = () => {
     rafPending = false;
@@ -44,22 +52,31 @@ function initTransitionTheater() {
       requestUpdate();
     }
 
-    // On mobile / tablet (< 1024px), reset inline transforms for clean vertical stack
+    // On mobile / tablet (< 1024px), reset inline transforms for clean centered wrapping layout
     if (window.innerWidth < 1024) {
       titleEl.style.transform = '';
       titleEl.style.opacity = '';
+      if (titleRowEl) titleRowEl.style.transform = '';
+      if (titleTailEl) {
+        titleTailEl.style.opacity = '';
+        titleTailEl.style.visibility = '';
+        titleTailEl.style.maskImage = '';
+        titleTailEl.style.webkitMaskImage = '';
+        titleTailEl.style.transform = '';
+      }
       windowAnchor.style.transform = '';
       windowAnchor.style.opacity = '';
       windowAnchor.style.visibility = '';
       flipCard.style.transform = '';
       if (flipBackFace) flipBackFace.style.visibility = '';
       liveWindow.style.backgroundColor = '';
-      liveWindow.style.borderColor = '';
+      liveWindow.style.removeProperty('--live-window-stroke-alpha');
       liveWindow.style.boxShadow = '';
       if (cardInnerSelectorBar) cardInnerSelectorBar.style.boxShadow = '';
       dimElements.forEach((el) => {
         el.style.opacity = '';
       });
+      if (websiteTierBar) websiteTierBar.classList.remove('is-selector-hidden');
       if (websiteTierContainer) {
         websiteTierContainer.style.opacity = '';
         websiteTierContainer.style.pointerEvents = '';
@@ -75,29 +92,86 @@ function initTransitionTheater() {
     const rawProgress = -rect.top / scrollableDistance;
     const p = Math.min(1, Math.max(0, rawProgress));
 
+    if (!cachedTailWidth && titleTailEl) {
+      measureTailWidth();
+    }
+
+    // Phase 1 (0.00 -> 0.13): "4 Ways" rises into horizontal center, then glides left while " to Take a Break" unfolds rightward
+    // Phase 2 (0.13 -> 0.21): Full centered headline "4 Ways to Take a Break" rests crisply
+    // Phase 3 (0.19 -> 0.50): Headline softly fades out as live Timer Tab Screen 1 rises & flips 180deg into 0.62 center
+    // Phase 4 (0.50 -> 0.59): Brief centered rest on compact live Timer Tab Screen 1
+    // Phase 5 (0.59 -> 0.96): Parent card & child selector rise & scale 0.62 -> 1.00 together while card chrome dissolves into docked Tier Selector
+    const reducedMotion = reducedMotionMq.matches;
+    const unfoldT = Math.min(1, Math.max(0, (p - 0.01) / 0.12));
+    const easeUnfold = reducedMotion ? 1 : 1 - Math.pow(1 - unfoldT, 3);
+
+    if (titleRowEl && titleTailEl) {
+      if (reducedMotion) {
+        titleRowEl.style.transform = '';
+        titleTailEl.style.opacity = '1';
+        titleTailEl.style.visibility = 'visible';
+        titleTailEl.style.maskImage = 'none';
+        titleTailEl.style.webkitMaskImage = 'none';
+        titleTailEl.style.transform = '';
+      } else {
+        const rowShiftX = (1 - easeUnfold) * (cachedTailWidth * 0.5);
+        titleRowEl.style.transform = `translate3d(${rowShiftX.toFixed(1)}px, 0, 0)`;
+
+        if (unfoldT <= 0.001) {
+          titleTailEl.style.opacity = '0';
+          titleTailEl.style.visibility = 'hidden';
+          titleTailEl.style.maskImage = '';
+          titleTailEl.style.webkitMaskImage = '';
+          titleTailEl.style.transform = '';
+        } else if (unfoldT >= 0.995) {
+          titleTailEl.style.opacity = '1';
+          titleTailEl.style.visibility = 'visible';
+          titleTailEl.style.maskImage = 'none';
+          titleTailEl.style.webkitMaskImage = 'none';
+          titleTailEl.style.transform = '';
+        } else {
+          const slideDist = Math.min(92, Math.max(40, cachedTailWidth * 0.24));
+          const slidePx = slideDist * (1 - easeUnfold);
+          const overlapPct = (slidePx / Math.max(1, cachedTailWidth)) * 100;
+          const leftZeroPct = Math.min(68, overlapPct + (1 - unfoldT) * 14);
+          const fadeReachPct = Math.min(98, Math.max(leftZeroPct + 12, 82 - easeUnfold * 46));
+
+          const rightAlpha = Math.min(1, unfoldT / 0.42);
+          const leftPhase = Math.min(1, Math.max(0, (unfoldT - 0.52) / 0.46));
+          const leftAlpha = leftPhase * leftPhase * (3 - 2 * leftPhase);
+
+          const maskGrad = `linear-gradient(to right, rgba(0, 0, 0, ${leftAlpha.toFixed(3)}) 0%, rgba(0, 0, 0, ${leftAlpha.toFixed(3)}) ${leftZeroPct.toFixed(1)}%, rgba(0, 0, 0, ${rightAlpha.toFixed(3)}) ${fadeReachPct.toFixed(1)}%, rgba(0, 0, 0, ${rightAlpha.toFixed(3)}) 100%)`;
+
+          titleTailEl.style.opacity = '1';
+          titleTailEl.style.visibility = 'visible';
+          titleTailEl.style.maskImage = maskGrad;
+          titleTailEl.style.webkitMaskImage = maskGrad;
+          titleTailEl.style.transform = `translate3d(${(-slidePx).toFixed(1)}px, 0, 0)`;
+        }
+      }
+    }
+
     // Compact resting scale (~0.62) so the Timer Tab card feels well-proportioned
     const compactScale = Math.min(0.62, Math.max(0.45, (window.innerHeight - 150) / 669));
 
-    // Phase 1 (0.00 -> 0.12): Isolated "4 WAYS TO TAKE A BREAK" centered at full crispness
-    // Phase 2 (0.12 -> 0.48): Scaled-down entry from bottom + full 180deg horizontal spin flip to 0.62 center
-    // Phase 3 (0.48 -> 0.58): Brief centered rest on compact live Timer Tab Screen 1
-    // Phase 4 (0.58 -> 0.96): Parent card & child selector rise & scale 0.62 -> 1.00 TOGETHER while card shell dissolves (0.58 -> 0.92), leaving ONLY the selector at top dock (124.5px)
-    const enterT = Math.min(1, Math.max(0, (p - 0.12) / 0.36));
-    const easeEnter = 1 - Math.pow(1 - enterT, 3); // cubic ease-out
+    const enterT = Math.min(1, Math.max(0, (p - 0.19) / 0.31));
+    const easeEnter = 1 - Math.pow(1 - enterT, 3);
     const easeSpin = enterT < 0.5
       ? 2 * enterT * enterT
       : 1 - Math.pow(-2 * enterT + 2, 2) / 2;
 
-    const extractT = Math.min(1, Math.max(0, (p - 0.58) / 0.38));
+    const extractT = Math.min(1, Math.max(0, (p - 0.59) / 0.37));
     const easeExtract = extractT < 0.5
       ? 4 * extractT * extractT * extractT
       : 1 - Math.pow(-2 * extractT + 2, 3) / 2;
 
-    // Title stays crisp initially, recedes softly once spinning card expands past halfway
-    const titleFade = p < 0.22 ? 1 : Math.max(0, 1 - (p - 0.22) / 0.18);
-    const titleScale = 1 - Math.min(1, Math.max(0, (p - 0.22) / 0.22)) * 0.10;
+    // Headline rests briefly as "4 Ways to Take a Break", then fades smoothly out as Timer card rises
+    const fadeProgress = Math.min(1, Math.max(0, (p - 0.21) / 0.18));
+    const titleFade = 1 - fadeProgress;
+    const titleScale = 1 - fadeProgress * 0.08;
+    const titleShiftY = -fadeProgress * 14;
     titleEl.style.opacity = titleFade.toFixed(3);
-    titleEl.style.transform = `scale(${titleScale.toFixed(3)})`;
+    titleEl.style.transform = `translate3d(0, ${titleShiftY.toFixed(1)}px, 0) scale(${titleScale.toFixed(3)})`;
 
     // Scale: 0.31 -> 0.62 on entry, then 0.62 -> 1.00 together with Selector during upward travel
     const currentScale = extractT > 0
@@ -125,10 +199,10 @@ function initTransitionTheater() {
     }
 
     // Gradual dissolve of parent card chrome & sibling controls while Selector remains crisp (1.0)
-    const dissolveT = Math.min(1, Math.max(0, (p - 0.58) / 0.34));
+    const dissolveT = Math.min(1, Math.max(0, (p - 0.59) / 0.33));
     const shellAlpha = 1 - Math.pow(dissolveT, 0.85);
     liveWindow.style.backgroundColor = `rgba(13, 13, 13, ${shellAlpha.toFixed(3)})`;
-    liveWindow.style.borderColor = `rgba(255, 255, 255, ${(0.10 * shellAlpha).toFixed(3)})`;
+    liveWindow.style.setProperty('--live-window-stroke-alpha', shellAlpha.toFixed(3));
     liveWindow.style.boxShadow = shellAlpha <= 0.01
       ? 'none'
       : `0 36px 96px rgba(0, 0, 0, ${(0.94 * shellAlpha).toFixed(3)}), 0 12px 40px rgba(254, 182, 53, ${(0.08 * shellAlpha).toFixed(3)})`;
@@ -156,6 +230,10 @@ function initTransitionTheater() {
     windowAnchor.style.transform =
       `translate3d(0, ${cardY.toFixed(1)}px, 0) scale(${currentScale.toFixed(3)})`;
 
+    if (websiteTierBar) {
+      websiteTierBar.classList.toggle('is-selector-hidden', !stickyDocked);
+    }
+
     if (websiteTierContainer) {
       if (stickyDocked) {
         websiteTierContainer.style.opacity = '1';
@@ -175,11 +253,21 @@ function initTransitionTheater() {
   };
 
   window.addEventListener('scroll', requestUpdate, { passive: true });
-  window.addEventListener('resize', requestUpdate, { passive: true });
+  window.addEventListener('resize', () => {
+    measureTailWidth();
+    requestUpdate();
+  }, { passive: true });
   window.addEventListener('bm:nav-visibility-changed', () => {
     navShiftAnimUntil = performance.now() + 420;
     requestUpdate();
   });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      measureTailWidth();
+      requestUpdate();
+    }).catch(() => {});
+  }
+  measureTailWidth();
   updateTheater();
 }
 
@@ -335,7 +423,7 @@ function initStackedTiers() {
       let targetY;
       if (isDesktop) {
         const cardTop = DESKTOP_CARD_TOPS[idx] ?? DESKTOP_CARD_TOPS[DESKTOP_CARD_TOPS.length - 1];
-        const stackSeatDepth = idx === 3 ? 40 : 24;
+        const stackSeatDepth = idx === 3 ? 56 : 28;
         targetY = window.scrollY + targetTrigger.getBoundingClientRect().bottom - (cardTop - stackSeatDepth);
       } else {
         const approxTargetY = window.scrollY + targetTrigger.getBoundingClientRect().top - 100;
