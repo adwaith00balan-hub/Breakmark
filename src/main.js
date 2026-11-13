@@ -9,11 +9,15 @@ import {
   isTauri,
   isOverlayWindow,
   isBackdropWindow,
+  isTrayWindow,
+  hideTrayPopup,
+  emitToWindow,
   syncTrayState,
   syncTimerMode,
   getSystemIdleSeconds,
   listenBridgeEvent,
   revealMainWindow,
+  exitApp,
 } from './core/tauri-bridge.js';
 
 import { initHeader } from './components/header/header.js';
@@ -335,6 +339,9 @@ function tickWorkClock() {
   );
 
   if (nextRemaining !== state.currentWorkRemaining) {
+    if (nextRemaining === 60 && state.preBreakHeadsUp && state.status === 'running') {
+      showToast("Break incoming in 1 minute. Wrap up your current thought.", "timer", "amber");
+    }
     state.currentWorkRemaining = nextRemaining;
     updateStatusDisplay();
   }
@@ -448,10 +455,94 @@ function onPreviewComplete(snap) {
   }
 }
 
+// Dedicated Custom Penpot Tray Popup Window Controller (?window=tray)
+async function initTrayPopupMode() {
+  const trayMenu = document.getElementById('trayContextMenu');
+  if (!trayMenu) return;
+
+  initLocalIcons();
+
+  const statusPill = document.getElementById('trayMenuStatusPill');
+  const itemBreakNow = document.getElementById('menuItemBreakNow');
+  const itemPause30m = document.getElementById('menuPause30m');
+  const itemPause1h = document.getElementById('menuPause1h');
+  const itemPauseTomorrow = document.getElementById('menuPauseTomorrow');
+  const itemSettings = document.getElementById('menuItemSettings');
+  const itemQuit = document.getElementById('menuItemQuit');
+
+  if (itemBreakNow) {
+    itemBreakNow.addEventListener('click', async () => {
+      await hideTrayPopup();
+      await emitToWindow('main', 'breakmark://tray-action', 'break-now');
+    });
+  }
+  if (itemPause30m) {
+    itemPause30m.addEventListener('click', async () => {
+      await hideTrayPopup();
+      await emitToWindow('main', 'breakmark://tray-action', 'pause-30m');
+    });
+  }
+  if (itemPause1h) {
+    itemPause1h.addEventListener('click', async () => {
+      await hideTrayPopup();
+      await emitToWindow('main', 'breakmark://tray-action', 'pause-1h');
+    });
+  }
+  if (itemPauseTomorrow) {
+    itemPauseTomorrow.addEventListener('click', async () => {
+      await hideTrayPopup();
+      await emitToWindow('main', 'breakmark://tray-action', 'pause-tomorrow');
+    });
+  }
+  if (itemSettings) {
+    itemSettings.addEventListener('click', async () => {
+      await hideTrayPopup();
+      await revealMainWindow();
+    });
+  }
+  if (itemQuit) {
+    itemQuit.addEventListener('click', async () => {
+      await exitApp();
+    });
+  }
+
+  window.addEventListener('blur', () => {
+    hideTrayPopup();
+  });
+
+  await listenBridgeEvent('breakmark://tray-status-update', (payload) => {
+    if (!statusPill) return;
+    if (payload?.status) statusPill.textContent = payload.status;
+    const variant = payload?.variant || 'running';
+    statusPill.className =
+      variant === 'warning'
+        ? 'text-[#ef4444] font-medium'
+        : variant === 'paused'
+        ? 'text-[#f59e0b] font-medium'
+        : variant === 'stopped'
+        ? 'text-[#71717a] font-medium'
+        : 'text-[#22c55e] font-medium';
+  });
+
+  await listenBridgeEvent('breakmark://tray-popup-opened', async () => {
+    initLocalIcons();
+    await emitToWindow('main', 'breakmark://request-tray-status');
+  });
+}
+
 // Bootstrap all sub-components
 let interventions;
 document.addEventListener('DOMContentLoaded', async () => {
   initLocalIcons();
+
+  // Dedicated Custom Penpot Tray Popup Window entrypoint (?window=tray)
+  if (isTrayWindow()) {
+    document.documentElement.classList.add('is-tray-root');
+    document.documentElement.style.background = 'transparent';
+    document.body.classList.add('is-tray-popup');
+    await initTrayPopupMode();
+    return;
+  }
 
   // Monitor-spanning transparent break overlay window entrypoint (?window=overlay)
   if (isOverlayWindow()) {
@@ -557,6 +648,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         pauseForDuration(msUntilTomorrow, 'Good morning! BreakMark work session resumed.');
         showToast("Timer paused until tomorrow morning", "moon", "amber");
       }
+    });
+
+    listenBridgeEvent('breakmark://request-tray-status', () => {
+      updateStatusDisplay();
     });
   } else {
     initTaskbar({
@@ -744,7 +839,21 @@ document.addEventListener('DOMContentLoaded', async () => {
   state.currentWorkRemaining = state.workDurationSec;
   updateStatusDisplay();
 
+  const mainHub = document.getElementById('mainControlHub');
+  if (mainHub) {
+    mainHub.classList.add('hub-animate-in');
+  }
+
   if (desktopTauri) {
+    listenBridgeEvent('breakmark://window-revealed', () => {
+      if (mainHub) {
+        mainHub.classList.remove('hub-animate-out');
+        mainHub.classList.remove('hub-animate-in');
+        void mainHub.offsetWidth;
+        mainHub.classList.add('hub-animate-in');
+      }
+    });
+
     requestAnimationFrame(() => {
       revealMainWindow();
     });

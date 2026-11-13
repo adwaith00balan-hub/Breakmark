@@ -5,14 +5,15 @@ use std::sync::{
 use serde::Serialize;
 use tauri::{
     image::Image,
-    menu::{MenuBuilder, MenuItem, MenuItemBuilder, SubmenuBuilder},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
     AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, Position, Size, State,
     WebviewUrl, WebviewWindowBuilder, WindowEvent,
 };
+use tauri_plugin_notification::NotificationExt;
 
 const TRAY_ID: &str = "main-tray";
 const MAIN_LABEL: &str = "main";
+const TRAY_POPUP_LABEL: &str = "tray-popup";
 const OVERLAY_PREFIX: &str = "overlay";
 const BACKDROP_PREFIX: &str = "overlay-backdrop-";
 
@@ -38,7 +39,6 @@ struct AppRuntimeState {
     close_to_tray: AtomicBool,
     initial_show_done: AtomicBool,
     timer_mode: AtomicU8,
-    tray_status_item: Mutex<Option<MenuItem<tauri::Wry>>>,
     last_icon_variant: Mutex<Option<String>>,
     overlay_seq: AtomicU64,
     active_overlay_label: Mutex<Option<String>>,
@@ -206,6 +206,7 @@ fn show_main_window(app: &AppHandle) {
         let _ = window.unminimize();
         let _ = window.show();
         let _ = window.set_focus();
+        let _ = window.emit("breakmark://window-revealed", ());
     }
 }
 
@@ -222,14 +223,19 @@ fn toggle_main_window(app: &AppHandle) {
             let _ = window.unminimize();
             let _ = window.show();
             let _ = window.set_focus();
+            let _ = window.emit("breakmark://window-revealed", ());
         }
     }
 }
 
 #[tauri::command]
 fn reveal_main_window(app: AppHandle, state: State<'_, AppRuntimeState>) {
-    if !state.initial_show_done.swap(true, Ordering::SeqCst) {
-        show_main_window(&app);
+    state.initial_show_done.store(true, Ordering::SeqCst);
+    if let Some(window) = app.get_webview_window(MAIN_LABEL) {
+        let _ = window.unminimize();
+        let _ = window.show();
+        let _ = window.set_focus();
+        let _ = window.emit("breakmark://window-revealed", ());
     }
 }
 
@@ -261,17 +267,91 @@ fn update_tray_state(
                 #[cfg(target_os = "macos")]
                 let _ = tray.set_icon_as_template(true);
             }
-            *last_variant = Some(icon_variant);
+            *last_variant = Some(icon_variant.clone());
         }
     }
 
-    if let Ok(guard) = state.tray_status_item.lock() {
-        if let Some(item) = guard.as_ref() {
-            let _ = item.set_text(&menu_status);
-        }
-    }
+    // Broadcast live status & variant to custom Penpot tray popup window
+    let _ = app.emit_to(
+        TRAY_POPUP_LABEL,
+        "breakmark://tray-status-update",
+        serde_json::json!({
+            "status": menu_status,
+            "variant": icon_variant
+        }),
+    );
 
     Ok(())
+}
+
+#[tauri::command]
+fn hide_tray_popup(app: AppHandle) {
+    if let Some(win) = app.get_webview_window(TRAY_POPUP_LABEL) {
+        let _ = win.hide();
+    }
+}
+
+#[tauri::command]
+fn show_os_notification(app: AppHandle, title: String, body: String) {
+    let _ = app
+        .notification()
+        .builder()
+        .title(title)
+        .body(body)
+        .show();
+}
+
+fn toggle_tray_popup(app: &AppHandle, click_pos: PhysicalPosition<f64>) {
+    if let Some(win) = app.get_webview_window(TRAY_POPUP_LABEL) {
+        let is_vis = win.is_visible().unwrap_or(false);
+        if is_vis {
+            let _ = win.hide();
+            return;
+        }
+
+        let monitor = win
+            .current_monitor()
+            .ok()
+            .flatten()
+            .or_else(|| app.primary_monitor().ok().flatten());
+        let (mon_pos, mon_size, scale) = if let Some(m) = monitor {
+            (*m.position(), *m.size(), m.scale_factor())
+        } else {
+            (PhysicalPosition::new(0, 0), PhysicalSize::new(1920, 1080), 1.0)
+        };
+
+        let safe_scale = if scale > 0.0 { scale } else { 1.0 };
+        let popup_w = 384.0 * safe_scale;
+        let popup_h = 260.0 * safe_scale;
+
+        // In the 384px wide window, the 224px menu card is right-aligned.
+        // Align the center of the menu card with the click X coordinate.
+        let target_x = click_pos.x - (popup_w - (112.0 * safe_scale));
+        let clamped_x = target_x.clamp(
+            mon_pos.x as f64 + (8.0 * safe_scale),
+            (mon_pos.x + mon_size.width as i32) as f64 - popup_w - (8.0 * safe_scale),
+        );
+
+        let target_y = if click_pos.y > (mon_pos.y as f64 + (mon_size.height as f64 / 2.0)) {
+            // Taskbar is at the bottom: place popup above taskbar
+            click_pos.y - popup_h - (6.0 * safe_scale)
+        } else {
+            // Taskbar is at the top: place popup below taskbar
+            click_pos.y + (6.0 * safe_scale)
+        };
+        let clamped_y = target_y.clamp(
+            mon_pos.y as f64 + (8.0 * safe_scale),
+            (mon_pos.y + mon_size.height as i32) as f64 - popup_h - (8.0 * safe_scale),
+        );
+
+        let _ = win.set_position(Position::Physical(PhysicalPosition::new(
+            clamped_x as i32,
+            clamped_y as i32,
+        )));
+        let _ = win.show();
+        let _ = win.set_focus();
+        let _ = app.emit_to(TRAY_POPUP_LABEL, "breakmark://tray-popup-opened", ());
+    }
 }
 
 #[tauri::command]
@@ -677,11 +757,11 @@ pub fn run() {
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
             None,
         ))
+        .plugin(tauri_plugin_notification::init())
         .manage(AppRuntimeState {
             close_to_tray: AtomicBool::new(true),
             initial_show_done: AtomicBool::new(false),
             timer_mode: AtomicU8::new(1),
-            tray_status_item: Mutex::new(None),
             last_icon_variant: Mutex::new(None),
             overlay_seq: AtomicU64::new(0),
             active_overlay_label: Mutex::new(None),
@@ -690,72 +770,52 @@ pub fn run() {
             #[cfg(target_os = "macos")]
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
 
-            let status_item = MenuItemBuilder::with_id("status", "⏱️ BreakMark · Ready")
-                .enabled(true)
-                .build(app)?;
-            let break_now_item =
-                MenuItemBuilder::with_id("break_now", "☕ Take Break Now").build(app)?;
-            let pause_submenu = SubmenuBuilder::with_id(app, "pause_menu", "⏸️ Pause Timer")
-                .text("pause_30m", "30 Minutes")
-                .text("pause_1h", "1 Hour")
-                .text("pause_tomorrow", "Until Tomorrow")
-                .build()?;
-            let open_hub_item = MenuItemBuilder::with_id("open_hub", "⚙️ Open BreakMark").build(app)?;
-            let quit_item = MenuItemBuilder::with_id("quit", "✕ Quit BreakMark").build(app)?;
-
-            let tray_menu = MenuBuilder::new(app)
-                .item(&status_item)
-                .separator()
-                .item(&break_now_item)
-                .item(&pause_submenu)
-                .separator()
-                .item(&open_hub_item)
-                .item(&quit_item)
-                .build()?;
-
-            if let Ok(mut guard) = app.state::<AppRuntimeState>().tray_status_item.lock() {
-                *guard = Some(status_item);
-            }
+            // Pre-create dedicated custom Penpot tray popup window (transparent & frameless)
+            let _ = WebviewWindowBuilder::new(
+                app,
+                TRAY_POPUP_LABEL,
+                WebviewUrl::App("index.html?window=tray".into()),
+            )
+            .title("BreakMark Tray")
+            .inner_size(384.0, 260.0)
+            .decorations(false)
+            .transparent(true)
+            .always_on_top(true)
+            .skip_taskbar(true)
+            .shadow(false)
+            .resizable(false)
+            .closable(false)
+            .visible(false)
+            .focusable(true)
+            .build();
 
             let initial_icon = Image::from_bytes(TRAY_ICON_STOPPED)?;
             let mut tray_builder = TrayIconBuilder::with_id(TRAY_ID)
                 .icon(initial_icon)
-                .menu(&tray_menu)
                 .tooltip("BreakMark")
                 .show_menu_on_left_click(false)
                 .on_tray_icon_event(|tray, event| {
-                    if let TrayIconEvent::Click {
-                        button: MouseButton::Left,
-                        button_state: MouseButtonState::Up,
-                        ..
-                    } = event
-                    {
-                        toggle_main_window(tray.app_handle());
+                    match event {
+                        TrayIconEvent::Click {
+                            button: MouseButton::Left,
+                            button_state: MouseButtonState::Up,
+                            ..
+                        } => {
+                            if let Some(popup) = tray.app_handle().get_webview_window(TRAY_POPUP_LABEL) {
+                                let _ = popup.hide();
+                            }
+                            toggle_main_window(tray.app_handle());
+                        }
+                        TrayIconEvent::Click {
+                            button: MouseButton::Right,
+                            button_state: MouseButtonState::Up,
+                            position,
+                            ..
+                        } => {
+                            toggle_tray_popup(tray.app_handle(), position);
+                        }
+                        _ => {}
                     }
-                })
-                .on_menu_event(|app, event| match event.id().as_ref() {
-                    "break_now" => {
-                        let _ = app.emit_to(MAIN_LABEL, "breakmark://tray-action", "break-now");
-                    }
-                    "pause_30m" => {
-                        let _ = app.emit_to(MAIN_LABEL, "breakmark://tray-action", "pause-30m");
-                    }
-                    "pause_1h" => {
-                        let _ = app.emit_to(MAIN_LABEL, "breakmark://tray-action", "pause-1h");
-                    }
-                    "pause_tomorrow" => {
-                        let _ = app.emit_to(MAIN_LABEL, "breakmark://tray-action", "pause-tomorrow");
-                    }
-                    "open_hub" => {
-                        show_main_window(app);
-                    }
-                    "status" => {
-                        show_main_window(app);
-                    }
-                    "quit" => {
-                        app.exit(0);
-                    }
-                    _ => {}
                 });
 
             #[cfg(target_os = "macos")]
@@ -822,6 +882,10 @@ pub fn run() {
                         window.app_handle().exit(0);
                     }
                 }
+            } else if window.label() == TRAY_POPUP_LABEL {
+                if let WindowEvent::Focused(false) = event {
+                    let _ = window.hide();
+                }
             } else if window.label().starts_with(OVERLAY_PREFIX) {
                 if let WindowEvent::CloseRequested { api, .. } = event {
                     api.prevent_close();
@@ -833,6 +897,8 @@ pub fn run() {
             set_close_to_tray,
             set_timer_mode,
             reveal_main_window,
+            hide_tray_popup,
+            show_os_notification,
             get_system_idle_seconds,
             is_fullscreen_app_active,
             open_break_overlay,

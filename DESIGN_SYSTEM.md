@@ -31,14 +31,14 @@ BreakMark is an engineered desktop health utility application for **Windows 11**
 ### 2.2 Multi-Scale Platform Asset Matrix (Slide 10)
 | Platform Surface | Asset Size | Canvas / Safe Area | Target Visual State |
 | :--- | :--- | :--- | :--- |
-| **Desktop Application Icon** | `512 × 512px` + multi-res `.ico` (16–256) | ~15% safe margin (Windows Fluent Design) | Gold Hourglass/B vector centered with 72% bounding box and clear safe zone margin |
+| **Desktop Application Icon** | `512 × 512px` + multi-res `.ico` (16–256) | 100px (~19.5%) safe margin (Windows Fluent Design) | Gold Hourglass/B vector inside 312 × 312px bounding box centered within 512 × 512px canvas with symmetrical safe zone margin |
 | **Windows 11 Start Menu** | `64 × 64px` | `96px` container | Centered brand mark on acrylic tile with Fluent margin |
 | **Taskbar Dock Icon** | `40 × 40px` | `48px` dock height | `22 × 22px` SVG centered; active amber underline pill (`16 × 4px`) |
-| **Notification Toast Icon** | `32 × 32px` | `48px` toast header | Compact brand emblem; dispatches to native Windows Action Center |
-| **System Tray (Running)** | `32 × 32px` / `24 × 24px` / `16 × 16px` | Full tray slot | Amber BreakMark glyph + vibrant Green status dot (`#22C55E`) |
-| **System Tray (Warning < 60s)** | `32 × 32px` / `24 × 24px` / `16 × 16px` | Full tray slot | Amber BreakMark glyph + static Crimson warning dot (`#EF4444`) (calm, non-blinking) |
-| **System Tray (Paused)** | `32 × 32px` / `24 × 24px` / `16 × 16px` | Full tray slot | Amber BreakMark glyph + dual white pause bars badge |
-| **System Tray (Stopped / Ready)** | `32 × 32px` / `24 × 24px` / `16 × 16px` | Full tray slot | Refined monochrome neutral gray glyph (`#8E8E93`) |
+| **Notification Toast Icon** | `32 × 32px` | `48px` toast header | Compact brand emblem; dispatches to native Windows Action Center via `tauri-plugin-notification` |
+| **System Tray (Running)** | `32 × 32px` / `24 × 24px` / `16 × 16px` | 16 × 16px pixel grid | Amber BreakMark glyph + vibrant Green status dot (`#22C55E`) at top-left `(cx: 6.0, cy: 6.0, r: 5.0)`, 9.5px subtraction mask creating 3.5px air gap (clears rows 0–1, cols 0–1) |
+| **System Tray (Warning < 60s)** | `32 × 32px` / `24 × 24px` / `16 × 16px` | 16 × 16px pixel grid | Amber BreakMark glyph + static Crimson warning dot (`#EF4444`) at top-left with 3.5px air gap (calm, non-blinking) |
+| **System Tray (Paused)** | `32 × 32px` / `24 × 24px` / `16 × 16px` | 16 × 16px pixel grid | Amber BreakMark glyph + crisp antialiased white pause pillars (`||`) centered at `x = 4.5` and `x = 7.5` separated by 2px air gap |
+| **System Tray (Stopped / Ready)** | `32 × 32px` / `24 × 24px` / `16 × 16px` | 16 × 16px pixel grid | Refined monochrome neutral gray glyph (`#8E8E93`) |
 | **Window TitleBar Brand Mark** | `20 × 20px` | `115 × 19px` header | Combined Icon + `BREAKMARK` text |
 
 ---
@@ -478,9 +478,11 @@ The BreakMark design system establishes a unified **Secondary Button Ecosystem**
 * **Fill:** Active progress bar `#D4D4D8` / white with smooth linear width transition.
 
 ### Component 16: System Tray Context Menu & Submenu
-* **Context Menu:** `224 × 188px`, radius `12px`, background `#0D0D0D`/80 backdrop blur, border `#282828`.
-* **Header Status:** Brand title + `● 30m left` in `#22C55E`.
-* **Flyout Submenu:** `149 × 114px`, radius `12px`, 3 items (`30 minutes`, `1 hour`, `Until Tomorrow`).
+* **Penpot Frosted Glass Window (`tray-popup`):** Dedicated frameless transparent webview window (`384 × 260px`, radius `12px`), dynamically positioned above the system tray icon on right-click on the active monitor and auto-hiding on blur (`WindowEvent::Focused(false)` and JS blur). Uses obsidian glass (`#0D0D0D`/90) with `backdrop-blur-2xl` and `#282828` border stroke. Left-clicking the tray icon toggles the main window.
+* **Header Status:** Live reactive status pill (`#trayMenuStatusPill`) synced via `breakmark://tray-status-update` showing session state (e.g., `● Focusing: 45m left` in emerald `#22C55E`, `● About to End` in crimson `#FE7171`, or `● Paused` in amber `#FEB635`).
+* **Menu Items:** Hoverable action rows (`212 × 36px`, radius `8px`, hover background `#242424`) with Lucide icons (`coffee`, `pause-circle`, `settings`, `power`) and typography in `#FAFAFA`.
+* **Flyout Submenu:** Hoverable preset duration flyout (`149 × 114px`, radius `12px`, background `#0D0D0D`/90) offering `30 Minutes`, `1 Hour`, and `Until Tomorrow`.
+* **Action Routing:** Direct IPC dispatch via `breakmark://tray-action` to main window handlers (`break-now`, `pause-30m`, `pause-1h`, `pause-tomorrow`), `reveal_main_window` for settings, and `exit_app` for clean termination.
 
 ### Component 17: Label Button (Skip Break)
 * **Dimensions:** Natural text button, `12px Inter 400`, color `#999999` (`text-zinc-400`).
@@ -693,7 +695,7 @@ The BreakMark design system establishes a unified **Secondary Button Ecosystem**
 ```
 
 * **Auto-Pause on Away Card:** `472 × 133px`, toggle switch + Inactivity Stepper (`338 × 30px`).
-* **Presentation Shield Card:** `472 × 83px`, full-screen meeting and gaming quiet-mode toggle. Automatically pauses timer and postpones breaks when full-screen apps or presentations are detected natively via `SHQueryUserNotificationState` on Windows (`QUNS_RUNNING_D3D_FULL_SCREEN` / `QUNS_PRESENTATION_MODE` / `QUNS_BUSY`).
+* **Presentation Shield Card:** `472 × 83px`, full-screen meeting and gaming quiet-mode toggle (default `false` / disabled by default to ensure new users take expected breaks). When enabled, automatically pauses timer and postpones breaks when full-screen apps or presentations are detected natively via `SHQueryUserNotificationState` on Windows (`QUNS_RUNNING_D3D_FULL_SCREEN` / `QUNS_PRESENTATION_MODE` / `QUNS_BUSY`).
 * **Auto-Pause Media Players Card:** `472 × 83px`, default `false` (strictly opt-in). Emulates Win32 `VK_MEDIA_PLAY_PAUSE` keystroke when Strict breaks begin, and resumes playback upon completion or skip.
 * **Minimize to Tray on Close Card:** `472 × 83px`, default `true`. When enabled, window `✕` minimizes the app to system tray while timer ticks quietly in the background; when disabled, closing the window stops active sessions and cleans up runtime.
 * **Launch at Startup Card:** `472 × 83px`, Windows boot startup toggle via `tauri-plugin-autostart`.
@@ -774,7 +776,7 @@ The BreakMark design system establishes a unified **Secondary Button Ecosystem**
 
 ```text
 +-----------------------------------------------------------------------+
-|  [ Fullscreen Blackout: #0D0D0D/94 + backdrop-blur-xl + Input Block ] |
+|  [ Fullscreen Blackout: #0D0D0D/72 + backdrop-blur-xl + Input Block ] |
 |                                                                       |
 |           +-----------------------------------------------+           |
 |           |          STEP AWAY FROM DISPLAY               |           |
@@ -797,8 +799,9 @@ The BreakMark design system establishes a unified **Secondary Button Ecosystem**
 +-----------------------------------------------------------------------+
 ```
 
-* **Backdrop:** `#0D0D0D`/94 with `backdrop-blur-xl` frosted sensory detachment across all monitors.
+* **Backdrop Scrim:** `#0D0D0D`/72 with `backdrop-blur-xl` frosted sensory detachment across all monitors (calibrated down from 94% to 72% opacity to eliminate pitch-black darkness while preserving soft optical blur of the desktop workspace).
 * **Floating Card:** `520px` universal semantic width, radius `24px`, high-contrast `1.5px` border stroke.
+* **Emergency Exit Grace Period:** Holding `ESC` for 10 seconds activates the circular SVG progress ring, unlocks all displays, skips the break, and pauses the timer for a **10-minute grace period** (`10 * 60 * 1000`) before focusing auto-resumes.
 * **Zero-Flicker Reveal Handshake:** Window is spawned invisible (`visible: false`), rendering behind the scenes, and revealed via `requestAnimationFrame` IPC handshake only after WebView2 has fully painted DOM elements and styles, eliminating microsecond white screen flashes.
 * **Macro Grouping Hierarchy:**
   * **Group A (Headline):** `28px Roboto 300` Directive Title (`margin-bottom: 40px`).
@@ -811,8 +814,8 @@ The BreakMark design system establishes a unified **Secondary Button Ecosystem**
 +-----------------------------------------------------------------------+
 |  DESKTOP WORKSPACE                                                    |
 |                                                                       |
-|                                     +-----------------------+ [224px] |
-|                                     | ⏱️ BreakMark · Focus  |         |
+|                                     +-----------------------+ [384px] |
+|                                     | ● Focusing: 45m left  |         |
 |                                     |-----------------------|         |
 |                                     | ☕ Take Break Now      |         |
 |                                     | ⏸️ Pause Timer     >  |---------+
@@ -820,22 +823,22 @@ The BreakMark design system establishes a unified **Secondary Button Ecosystem**
 |                                     | ⚙️ Open BreakMark     | 1 Hour  |
 |                                     | ✕ Quit BreakMark      | Until...|
 |                                     +-----------------------+---------+
-|                                       (Tray Context Menu)   (Flyout)  |
+|                                  (Penpot Frosted Glass Window) (Flyout)|
 |                                                 │                     |
 +-------------------------------------------------▼---------------------+
-|  [⊞ Start]  [🔍]  [📁]  [🌐]      [☕ BreakMark]        12:45 PM 🔔  |
-|                                   ═════════════                       |
+|  [⊞ Start]  [🔍]  [📁]  [🌐]                  [☕]       12:45 PM 🔔  |
+|                                                                       |
 +-----------------------------------------------------------------------+
-  [ Windows 11 Centered Taskbar 48px Height ]
+  [ Windows 11 Taskbar Environment ]
 ```
 
 * **Taskbar Dock:** Height `48px`, centered icons, `16 × 4px` amber active underline.
-* **Tray Icons (4 States):**
-  1. `tray-running`: Amber glyph + Green dot (`#22C55E`).
+* **Tray Icons (4 States on 16 × 16px Grid):**
+  1. `tray-running`: Amber glyph + Green dot (`#22C55E`) anchored at top-left `(6, 6)`, 3.5px air gap (clears rows 0–1, cols 0–1).
   2. `tray-warning`: Amber glyph + Static Red warning dot (`#EF4444`) for $<60\text{s}$ remaining.
-  3. `tray-paused`: Amber glyph + Pause badge.
+  3. `tray-paused`: Amber glyph + crisp pause pillars (`||`) centered at `x = 4.5` and `x = 7.5` separated by 2px air gap.
   4. `tray-stopped`: Monochrome clean gray glyph (`#8E8E93`).
-* **Context Menu:** Native Win32 menu with high-contrast enabled status item (`⏱️ BreakMark · Focus (25:00)`), Unicode emojis, and Title Case pause sub-items (`30 Minutes`, `1 Hour`, `Until Tomorrow`).
+* **Custom Tray Popup Window (`tray-popup`):** Dedicated frameless, transparent webview popup window (`384 × 260px`, `12px` radius) positioned dynamically above the system tray on right-click. Built with Penpot design tokens (`#0D0D0D`/90, `backdrop-blur-2xl`, `#282828` border) and auto-hiding on blur. Left-click on tray icon toggles the main window. Direct IPC action dispatch routes controls seamlessly to the core state machine.
 
 ---
 
@@ -846,8 +849,10 @@ The BreakMark design system establishes a unified **Secondary Button Ecosystem**
 | **Tier 1 Ambient Edge Lighting** | Work timer hits `00:00` | `1.8s cubic-bezier(0.4, 0.0, 0.2, 1)` forwards | Realme UI Horizon Light: 4 center-out specular rails + multi-stop warm amber peripheral bloom |
 | **Tier Selector Tooltip Dwell** | Hover over tier segment button | `700ms ease-out` delay (Windows 11 Fluent Standard) | Opacity `0 -> 1`, translation `translateY(4px) -> translateY(0)`. Left-anchored on Tier 1, right-anchored on Tier 4 to eliminate edge clipping |
 | **Hybrid Input Box Auto-Grow** | Typing length $\ge 38$ chars | `160ms cubic-bezier(0.16, 1, 0.3, 1)` | Capsule height expands `48px -> 78px` in 2-line column layout; collapses $< 34$ chars or on submit |
-| **Modal Entrance (All Modals)** | Modal trigger / click | `220ms cubic-bezier(0.16, 1, 0.3, 1)` | Spring scale `0.96 -> 1.0`, opacity `0 -> 1.0` (`@keyframes bmAnimateIn`) |
-| **Modal Exit (All Modals)** | Close button / backdrop click | `160ms cubic-bezier(0.16, 1, 0.3, 1)` | Smooth scale `1.0 -> 0.96`, opacity `1.0 -> 0` (`@keyframes bmAnimateOut`) before DOM unmount |
+| **Modal Entrance (All Modals)** | Modal trigger / show IPC event | `340ms cubic-bezier(0.16, 1, 0.3, 1)` | Backdrop fade + fluid card entrance (`bmModalCardIn`: scale `0.94 -> 1.0`, `translateY(12px) -> translateY(0)`) |
+| **Modal Exit (All Modals)** | Close button / skip / backdrop click | `240ms cubic-bezier(0.16, 1, 0.3, 1)` | Backdrop fade + fluid card exit (`bmModalCardOut`: scale `1.0 -> 0.96`, `translateY(0) -> translateY(8px)`) with asynchronous lifecycle waiting 240ms before DOM unmount or window hiding |
+| **Main Control Hub Entrance** | App launch / restore from system tray | `340ms cubic-bezier(0.16, 1, 0.3, 1)` | Silky card entrance (`bmHubEntrance`: scale `0.94 -> 1.0`, `translateY(14px) -> translateY(0)`) |
+| **Main Control Hub Exit** | Minimize to tray / close button | `240ms cubic-bezier(0.16, 1, 0.3, 1)` | Silky card exit (`bmHubExit`: scale `1.0 -> 0.95`, `translateY(0) -> translateY(10px)`) before window hide/close |
 | **Tab Transitions** | Tab switch click | `200ms cubic-bezier(0.16, 1, 0.3, 1)` | Subtle 8px horizontal translation with silky ease |
 | **Zero-Flicker Overlay Reveal** | Break start / preview trigger | `requestAnimationFrame` IPC handshake | Invisible window instantiation -> DOM paint -> IPC reveal, completely preventing microsecond screen flashes |
 | **Tier 3 Skip Break Hover** | Hover on Skip Break (Esc) | `150ms ease` | Pure typography color transition `#999999 -> #FFFFFF` with zero background pill |

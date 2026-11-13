@@ -32,6 +32,45 @@ export function isBackdropWindow() {
   }
 }
 
+export function isTrayWindow() {
+  if (!isTauri() || typeof window === 'undefined') return false;
+  try {
+    return new URLSearchParams(window.location.search).get('window') === 'tray';
+  } catch (_) {
+    return false;
+  }
+}
+
+export async function hideTrayPopup() {
+  if (!isTauri()) return;
+  try {
+    await invoke('hide_tray_popup');
+  } catch (err) {
+    console.warn('[tauri-bridge] hide_tray_popup failed:', err);
+  }
+}
+
+export async function showOsNotification(title, body) {
+  if (!isTauri()) return;
+  try {
+    await invoke('show_os_notification', {
+      title: String(title ?? 'BreakMark'),
+      body: String(body ?? '')
+    });
+  } catch (err) {
+    console.warn('[tauri-bridge] show_os_notification failed:', err);
+  }
+}
+
+export async function exitApp() {
+  if (!isTauri()) return;
+  try {
+    await invoke('exit_app');
+  } catch (err) {
+    console.warn('[tauri-bridge] exit_app failed:', err);
+  }
+}
+
 let lastTraySyncKey = '';
 let lastTimerMode = null;
 

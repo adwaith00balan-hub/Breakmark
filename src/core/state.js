@@ -28,7 +28,7 @@ export const state = {
   preBreakHeadsUp: true,
   afkDetection: true,
   afkThresholdMins: 3,
-  presentationShield: true,
+  presentationShield: false,
   pauseMediaOnBreak: false,
   closeToTray: true,
   startupLaunch: true,

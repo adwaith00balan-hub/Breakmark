@@ -106,17 +106,18 @@ export function initHeader(callbacks = {}) {
     }
 
     if (state.isWindowOpen) {
-      mainHub.classList.remove('hidden', 'scale-95', 'opacity-0');
-      mainHub.classList.add('flex', 'scale-100', 'opacity-100');
+      mainHub.classList.remove('hidden', 'hub-animate-out');
+      mainHub.classList.add('flex', 'hub-animate-in');
       if (taskbarActiveLine) taskbarActiveLine.classList.remove('hidden');
     } else {
-      mainHub.classList.add('scale-95', 'opacity-0');
+      mainHub.classList.remove('hub-animate-in');
+      mainHub.classList.add('hub-animate-out');
       setTimeout(() => {
         if (!state.isWindowOpen) {
           mainHub.classList.add('hidden');
-          mainHub.classList.remove('flex');
+          mainHub.classList.remove('flex', 'hub-animate-out');
         }
-      }, 150);
+      }, 240);
       if (taskbarActiveLine) taskbarActiveLine.classList.add('hidden');
     }
   }
@@ -124,7 +125,13 @@ export function initHeader(callbacks = {}) {
   if (btnWinMinimize) {
     btnWinMinimize.addEventListener('click', () => {
       if (desktopTauri) {
-        hideHubToTray();
+        mainHub.classList.remove('hub-animate-in');
+        mainHub.classList.add('hub-animate-out');
+        setTimeout(async () => {
+          await hideHubToTray();
+          mainHub.classList.remove('hub-animate-out');
+          mainHub.classList.add('hub-animate-in');
+        }, 240);
         return;
       }
       toggleHubWindow(false);
@@ -141,14 +148,20 @@ export function initHeader(callbacks = {}) {
   if (btnWinClose) {
     btnWinClose.addEventListener('click', async () => {
       if (desktopTauri) {
-        if (state.closeToTray) {
-          await hideHubToTray();
-        } else {
-          if (typeof onStopSession === 'function') {
-            await onStopSession();
+        mainHub.classList.remove('hub-animate-in');
+        mainHub.classList.add('hub-animate-out');
+        setTimeout(async () => {
+          if (state.closeToTray) {
+            await hideHubToTray();
+          } else {
+            if (typeof onStopSession === 'function') {
+              await onStopSession();
+            }
+            await exitDesktopApp();
           }
-          await exitDesktopApp();
-        }
+          mainHub.classList.remove('hub-animate-out');
+          mainHub.classList.add('hub-animate-in');
+        }, 240);
         return;
       }
 

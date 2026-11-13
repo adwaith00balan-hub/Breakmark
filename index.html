@@ -508,7 +508,7 @@
                 <div class="text-[12px] text-[#999999] font-sans mt-0.5">Automatically pause timer and silence breaks during full-screen apps, games, or presentations</div>
               </div>
               <label class="relative inline-flex items-center cursor-pointer shrink-0">
-                <input id="togglePresentation" type="checkbox" checked aria-label="Presentation shield" class="sr-only penpot-switch-input">
+                <input id="togglePresentation" type="checkbox" aria-label="Presentation shield" class="sr-only penpot-switch-input">
                 <div class="penpot-switch-track">
                   <div class="penpot-switch-knob"></div>
                 </div>
@@ -679,7 +679,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
   <!-- INTERVENTION SURFACE 2: TIER 2 POPUP MODAL (Clean Windows Overlay & Single Floating Card) -->
   <div id="tier2PopupModal" role="dialog" aria-modal="true" aria-labelledby="tier2TipTitle"
-    class="fixed inset-0 z-50 bg-black/50 backdrop-blur-md hidden items-center justify-center p-6 select-none animate-in fade-in duration-200">
+    class="fixed inset-0 z-50 bg-black/50 backdrop-blur-md hidden items-center justify-center p-6 select-none">
     
     <!-- Floating Intervention Card (520px Universal Semantic Width, Radius: 24px) -->
     <div class="bm-modal-card">
@@ -710,7 +710,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
   <!-- INTERVENTION SURFACE 3: TIER 3 TIMED BREAK MODAL (Clean Windows Overlay & Single Floating Card) -->
   <div id="tier3TimedModal" role="dialog" aria-modal="true" aria-labelledby="tier3TipText"
-    class="fixed inset-0 z-50 bg-black/50 backdrop-blur-md hidden items-center justify-center p-6 select-none animate-in fade-in duration-200">
+    class="fixed inset-0 z-50 bg-black/50 backdrop-blur-md hidden items-center justify-center p-6 select-none">
     
     <!-- Floating Intervention Card (520px Universal Semantic Width, Radius: 24px) -->
     <div id="tier3Card" class="bm-modal-card">
@@ -746,7 +746,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
   <!-- INTERVENTION SURFACE 4: TIER 4 STRICT OVERLAY (Clean Windows Overlay & Single Floating Card) -->
   <div id="tier4StrictOverlay" role="dialog" aria-modal="true" aria-labelledby="tier4Headline" tabindex="-1"
-    class="fixed inset-0 z-50 bg-[#0d0d0d]/94 backdrop-blur-xl hidden flex-col items-center justify-center p-6 select-none outline-none">
+    class="fixed inset-0 z-50 bg-[#0d0d0d]/72 backdrop-blur-xl hidden flex-col items-center justify-center p-6 select-none outline-none">
     
     <!-- Floating Intervention Card (520px Universal Semantic Width, Radius: 24px) -->
     <div id="tier4Card" class="penpot-tier4-card shadow-2xl shadow-black/90">
@@ -785,7 +785,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
   <!-- SECONDARY MONITOR SCRIM (Used exclusively on secondary displays during multi-monitor Tier 4 strict blackouts) -->
   <div id="backdropScrimOverlay" aria-hidden="true"
-    class="fixed inset-0 z-50 bg-[#0d0d0d]/94 backdrop-blur-xl hidden select-none"></div>
+    class="fixed inset-0 z-50 bg-[#0d0d0d]/72 backdrop-blur-xl hidden select-none"></div>
 
   <!-- TOAST NOTIFICATION CONTAINER (Bottom-Right OS Style) -->
   <div id="toastContainer" class="fixed bottom-14 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>

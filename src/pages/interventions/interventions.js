@@ -260,12 +260,12 @@ export function initInterventions({
     if (outcome === 'emergency-exit') {
       state.currentWorkRemaining = state.workDurationSec;
       if (pauseForDuration) {
-        pauseForDuration(15 * 60 * 1000, '15-minute override ended — focus session resumed.');
+        pauseForDuration(10 * 60 * 1000, '10-minute grace period ended — focus session resumed.');
       } else {
         state.status = 'paused';
         if (updateStatusDisplay) updateStatusDisplay();
       }
-      showToast("Emergency override: Break skipped. Timer paused for 15m.", "alert-triangle", "red");
+      showToast("Emergency unlock: Break skipped. Timer paused for 10m.", "alert-triangle", "amber");
       return;
     }
 
@@ -279,6 +279,31 @@ export function initInterventions({
     }
   }
 
+  function openModalAnimated(modalEl, initialFocusEl) {
+    if (!modalEl) return;
+    modalEl.classList.remove('hidden', 'modal-exit');
+    modalEl.classList.add('flex', 'modal-enter');
+    renderIcons(modalEl);
+    if (initialFocusEl) {
+      trapFocusInModal(modalEl, initialFocusEl);
+    }
+  }
+
+  function closeModalAnimated(modalEl, onClosed) {
+    if (!modalEl || modalEl.classList.contains('hidden')) {
+      if (onClosed) onClosed();
+      return;
+    }
+    modalEl.classList.remove('modal-enter');
+    modalEl.classList.add('modal-exit');
+    setTimeout(() => {
+      modalEl.classList.add('hidden');
+      modalEl.classList.remove('flex', 'modal-exit');
+      releaseFocusFromModal();
+      if (onClosed) onClosed();
+    }, 240);
+  }
+
   async function closeDesktopOverlay(runId = null) {
     const targetLabel = activeOverlayLabel;
     activeOverlayLabel = null;
@@ -289,6 +314,8 @@ export function initInterventions({
         'breakmark://hide-overlay',
         runId !== null ? { runId } : {}
       );
+      // Wait for exit animation to play out smoothly
+      await new Promise((r) => setTimeout(r, 240));
     }
     await closeBreakOverlay();
   }
@@ -314,18 +341,9 @@ export function initInterventions({
       elements.ambientEdgeOverlay.classList.remove('opacity-100', 'ambient-screen-pulse');
       elements.ambientEdgeOverlay.classList.add('opacity-0');
     }
-    if (elements.tier2PopupModal) {
-      elements.tier2PopupModal.classList.add('hidden');
-      elements.tier2PopupModal.classList.remove('flex');
-    }
-    if (elements.tier3TimedModal) {
-      elements.tier3TimedModal.classList.add('hidden');
-      elements.tier3TimedModal.classList.remove('flex');
-    }
-    if (elements.tier4StrictOverlay) {
-      elements.tier4StrictOverlay.classList.add('hidden');
-      elements.tier4StrictOverlay.classList.remove('flex');
-    }
+    closeModalAnimated(elements.tier2PopupModal);
+    closeModalAnimated(elements.tier3TimedModal);
+    closeModalAnimated(elements.tier4StrictOverlay);
     resetTier4CardVisuals();
     releaseFocusFromModal();
   }
@@ -486,6 +504,7 @@ export function initInterventions({
       }
 
       if (tier === 1) {
+        showToast("Time for a micro-break! Look 20ft away for 20 seconds.", "coffee", "default");
         const tier1EndAt = Date.now() + 1850;
         const completeTier1 = async () => {
           if (isSettlingBreak || state.status !== 'break' || overlayRunSeq !== runId) return;
@@ -646,6 +665,7 @@ export function initInterventions({
     }
 
     if (tier === 1) {
+      showToast("Time for a micro-break! Look 20ft away for 20 seconds.", "coffee", "default");
       // TIER 1: AMBIENT NUDGE (1.8s Realme-Style Center-Out Organic Edge Breath)
       elements.ambientEdgeOverlay.classList.remove('opacity-0');
       elements.ambientEdgeOverlay.classList.add('opacity-100', 'ambient-screen-pulse');
@@ -666,14 +686,10 @@ export function initInterventions({
     } else if (tier === 2) {
       // TIER 2: POPUP MODAL (300ms Anti-Twitch Guard & 60s Abandonment Burn-In Guard)
       elements.tier2TipTitle.textContent = currentPrompt;
-      elements.tier2PopupModal.classList.remove('hidden');
-      elements.tier2PopupModal.classList.add('flex');
-      renderIcons(elements.tier2PopupModal);
+      openModalAnimated(elements.tier2PopupModal, elements.btnTier2GotIt);
 
       elements.btnTier2GotIt.disabled = true;
       elements.btnTier2GotIt.classList.add('opacity-50', 'cursor-not-allowed');
-
-      trapFocusInModal(elements.tier2PopupModal, elements.btnTier2GotIt);
 
       tier2GuardTimeout = setTimeout(() => {
         tier2GuardTimeout = null;
@@ -705,11 +721,7 @@ export function initInterventions({
       elements.tier3CheatingNotice?.classList.add('opacity-0');
       elements.tier3ProgressBar.classList.remove('progress-cheating-pulse');
 
-      elements.tier3TimedModal.classList.remove('hidden');
-      elements.tier3TimedModal.classList.add('flex');
-      renderIcons(elements.tier3TimedModal);
-
-      trapFocusInModal(elements.tier3TimedModal, elements.btnTier3Skip);
+      openModalAnimated(elements.tier3TimedModal, elements.btnTier3Skip);
 
       const durationMs = (totalDuration * 1000) / state.speedMultiplier;
       const breakEndAt = Date.now() + durationMs;
@@ -761,10 +773,9 @@ export function initInterventions({
             tier3FinishTimeout = null;
             tier3Completing = false;
             if (state.status !== 'break' || overlayRunSeq !== runId) return;
-            elements.tier3TimedModal.classList.add('hidden');
-            elements.tier3TimedModal.classList.remove('flex');
-            releaseFocusFromModal();
-            finishBreakOutcome({ outcome: 'complete' });
+            closeModalAnimated(elements.tier3TimedModal, () => {
+              finishBreakOutcome({ outcome: 'complete' });
+            });
           }, 600);
         }
       }, tickMs);
@@ -777,11 +788,7 @@ export function initInterventions({
       elements.tier4TimeLeft.textContent = formatTimeDigital(totalDuration);
       elements.tier4EscRing.style.strokeDashoffset = '188.5';
 
-      elements.tier4StrictOverlay.classList.remove('hidden');
-      elements.tier4StrictOverlay.classList.add('flex');
-      renderIcons(elements.tier4StrictOverlay);
-
-      trapFocusInModal(elements.tier4StrictOverlay, elements.tier4StrictOverlay);
+      openModalAnimated(elements.tier4StrictOverlay);
 
       const durationMs = (totalDuration * 1000) / state.speedMultiplier;
       const breakEndAt = Date.now() + durationMs;
@@ -800,11 +807,10 @@ export function initInterventions({
 
         if (state.speedMultiplier === 1 && tickDelta > 90000) {
           clearBreakTimers();
-          elements.tier4StrictOverlay.classList.add('hidden');
-          elements.tier4StrictOverlay.classList.remove('flex');
-          releaseFocusFromModal();
-          resetTier4CardVisuals();
-          finishBreakOutcome({ outcome: 'sleep' });
+          closeModalAnimated(elements.tier4StrictOverlay, () => {
+            resetTier4CardVisuals();
+            finishBreakOutcome({ outcome: 'sleep' });
+          });
           return;
         }
 
@@ -821,15 +827,13 @@ export function initInterventions({
         if (nextRemaining === 0) {
           clearBreakTimers();
           playTone(state.endSound, state.endVolume);
-          elements.tier4StrictOverlay.classList.add('hidden');
-          elements.tier4StrictOverlay.classList.remove('flex');
-          releaseFocusFromModal();
-          resetTier4CardVisuals();
-
-          finishBreakOutcome({
-            outcome: 'complete',
-            toastMsg: "Strict break elapsed. Display unlocked.",
-            toastIcon: "shield-check",
+          closeModalAnimated(elements.tier4StrictOverlay, () => {
+            resetTier4CardVisuals();
+            finishBreakOutcome({
+              outcome: 'complete',
+              toastMsg: "Strict break elapsed. Display unlocked.",
+              toastIcon: "shield-check",
+            });
           });
         }
       }, tickMs);
@@ -858,16 +862,15 @@ export function initInterventions({
 
     if (outcome !== 'abandon' && elements.btnTier2GotIt.disabled) return;
     clearBreakTimers();
-    elements.tier2PopupModal.classList.add('hidden');
-    elements.tier2PopupModal.classList.remove('flex');
-    releaseFocusFromModal();
-    finishBreakOutcome({
-      outcome,
-      toastMsg:
-        outcome === 'abandon'
-          ? "Break modal dismissed after 60s inactivity (Burn-in prevention)"
-          : "Session refreshed: Focusing started",
-      toastIcon: outcome === 'abandon' ? "info" : "clock",
+    closeModalAnimated(elements.tier2PopupModal, () => {
+      finishBreakOutcome({
+        outcome,
+        toastMsg:
+          outcome === 'abandon'
+            ? "Break modal dismissed after 60s inactivity (Burn-in prevention)"
+            : "Session refreshed: Focusing started",
+        toastIcon: outcome === 'abandon' ? "info" : "clock",
+      });
     });
   }
 
@@ -891,14 +894,13 @@ export function initInterventions({
 
     if (state.status !== 'break' || state.activeBreakTier !== 3 || tier3Completing) return;
     clearBreakTimers();
-    elements.tier3TimedModal.classList.add('hidden');
-    elements.tier3TimedModal.classList.remove('flex');
-    releaseFocusFromModal();
-    finishBreakOutcome({
-      outcome: 'skip',
-      toastMsg: "Break skipped: Work timer reset",
-      toastIcon: "skip-forward",
-      toastType: "amber",
+    closeModalAnimated(elements.tier3TimedModal, () => {
+      finishBreakOutcome({
+        outcome: 'skip',
+        toastMsg: "Break skipped: Work timer reset",
+        toastIcon: "skip-forward",
+        toastType: "amber",
+      });
     });
   }
 
@@ -1066,7 +1068,34 @@ export async function initOverlayMode() {
     resetTier4Visuals();
   }
 
-  function hideAllSurfaces() {
+  function openOverlayModalAnimated(modalEl, initialFocusEl) {
+    if (!modalEl) return;
+    modalEl.classList.remove('hidden', 'modal-exit');
+    modalEl.classList.add('flex', 'modal-enter');
+    renderIcons(modalEl);
+    if (initialFocusEl) {
+      focusDelayTimerId = setTimeout(() => {
+        focusDelayTimerId = null;
+        try { initialFocusEl.focus(); } catch (_) {}
+      }, 150);
+    }
+  }
+
+  function closeOverlayModalAnimated(modalEl, onClosed) {
+    if (!modalEl || modalEl.classList.contains('hidden')) {
+      if (onClosed) onClosed();
+      return;
+    }
+    modalEl.classList.remove('modal-enter');
+    modalEl.classList.add('modal-exit');
+    setTimeout(() => {
+      modalEl.classList.add('hidden');
+      modalEl.classList.remove('flex', 'modal-exit');
+      if (onClosed) onClosed();
+    }, 240);
+  }
+
+  function hideAllSurfaces(onDone) {
     cancelEscHold();
     if (tier2GuardTimerId) {
       clearTimeout(tier2GuardTimerId);
@@ -1093,25 +1122,35 @@ export async function initOverlayMode() {
       elements.ambientEdgeOverlay.classList.remove('opacity-100', 'ambient-screen-pulse');
       elements.ambientEdgeOverlay.classList.add('opacity-0');
     }
-    if (elements.tier2PopupModal) {
-      elements.tier2PopupModal.classList.add('hidden');
-      elements.tier2PopupModal.classList.remove('flex');
+
+    const openModals = [
+      elements.tier2PopupModal,
+      elements.tier3TimedModal,
+      elements.tier4StrictOverlay,
+    ].filter((m) => m && !m.classList.contains('hidden'));
+
+    if (openModals.length > 0) {
+      let pending = openModals.length;
+      openModals.forEach((m) => {
+        closeOverlayModalAnimated(m, () => {
+          pending -= 1;
+          if (pending <= 0) {
+            resetTier4Visuals();
+            if (typeof onDone === 'function') onDone();
+          }
+        });
+      });
+    } else {
+      resetTier4Visuals();
+      if (typeof onDone === 'function') onDone();
     }
-    if (elements.tier3TimedModal) {
-      elements.tier3TimedModal.classList.add('hidden');
-      elements.tier3TimedModal.classList.remove('flex');
-    }
-    if (elements.tier4StrictOverlay) {
-      elements.tier4StrictOverlay.classList.add('hidden');
-      elements.tier4StrictOverlay.classList.remove('flex');
-    }
-    resetTier4Visuals();
   }
 
   async function sendOverlayAction(action) {
     activeTier = null;
-    hideAllSurfaces();
-    await emitToWindow('main', 'breakmark://overlay-action', { action });
+    hideAllSurfaces(async () => {
+      await emitToWindow('main', 'breakmark://overlay-action', { action });
+    });
   }
 
   function startEscHold(source = 'local') {
@@ -1159,9 +1198,7 @@ export async function initOverlayMode() {
     } else if (payload.tier === 2) {
       if (elements.tier2TipTitle) elements.tier2TipTitle.textContent = payload.prompt || '';
       if (elements.tier2PopupModal) {
-        elements.tier2PopupModal.classList.remove('hidden');
-        elements.tier2PopupModal.classList.add('flex');
-        renderIcons(elements.tier2PopupModal);
+        openOverlayModalAnimated(elements.tier2PopupModal, elements.btnTier2GotIt);
       }
 
       if (elements.btnTier2GotIt) {
@@ -1190,14 +1227,8 @@ export async function initOverlayMode() {
         elements.tier3CheatingNotice.classList.add('opacity-0');
       }
       if (elements.tier3TimedModal) {
-        elements.tier3TimedModal.classList.remove('hidden');
-        elements.tier3TimedModal.classList.add('flex');
-        renderIcons(elements.tier3TimedModal);
+        openOverlayModalAnimated(elements.tier3TimedModal, elements.btnTier3Skip);
       }
-      focusDelayTimerId = setTimeout(() => {
-        focusDelayTimerId = null;
-        elements.btnTier3Skip?.focus();
-      }, 150);
     } else if (payload.tier === 4) {
       if (elements.tier4Headline) elements.tier4Headline.textContent = payload.prompt || '';
       if (elements.tier4TimeLeft) {
@@ -1207,9 +1238,7 @@ export async function initOverlayMode() {
         elements.tier4EscRing.style.strokeDashoffset = '188.5';
       }
       if (elements.tier4StrictOverlay) {
-        elements.tier4StrictOverlay.classList.remove('hidden');
-        elements.tier4StrictOverlay.classList.add('flex');
-        renderIcons(elements.tier4StrictOverlay);
+        openOverlayModalAnimated(elements.tier4StrictOverlay);
       }
       try {
         window.focus();

@@ -2,8 +2,34 @@
 // OS TOAST NOTIFICATION ENGINE
 // =========================================================================
 import { renderIcons } from './icons.js';
+import { isTauri, showOsNotification } from './tauri-bridge.js';
 
-export function showToast(message, icon = 'info', type = 'default') {
+export function showToast(message, icon = 'info', type = 'default', { nativeOnly = false, inApp = true } = {}) {
+  const text = String(message ?? '');
+
+  // Dispatch Native OS Desktop Notification via Tauri (Windows Action Center near tray)
+  if (isTauri()) {
+    showOsNotification('BreakMark', text);
+    if (nativeOnly) return;
+  }
+
+  // If in browser environment, attempt web Notification API
+  if (!isTauri() && typeof window !== 'undefined' && 'Notification' in window) {
+    try {
+      if (Notification.permission === 'granted') {
+        new Notification('BreakMark', { body: text, silent: true });
+      } else if (Notification.permission !== 'denied') {
+        Notification.requestPermission().then((perm) => {
+          if (perm === 'granted') {
+            new Notification('BreakMark', { body: text, silent: true });
+          }
+        });
+      }
+    } catch (_) {}
+  }
+
+  if (!inApp) return;
+
   const container = document.getElementById('toastContainer');
   if (!container) return;
 
@@ -25,7 +51,7 @@ export function showToast(message, icon = 'info', type = 'default') {
   iconEl.className = `w-4 h-4 ${iconColor} shrink-0`;
 
   const textEl = document.createElement('span');
-  textEl.textContent = String(message ?? '');
+  textEl.textContent = text;
 
   toast.appendChild(iconEl);
   toast.appendChild(textEl);
@@ -36,25 +62,4 @@ export function showToast(message, icon = 'info', type = 'default') {
     toast.classList.add('opacity-0', 'transition-opacity', 'duration-300');
     setTimeout(() => toast.remove(), 300);
   }, 3200);
-
-  // Dispatch Native OS Desktop Notification via WebView2
-  if (typeof window !== 'undefined' && 'Notification' in window) {
-    try {
-      if (Notification.permission === 'granted') {
-        new Notification('BreakMark', {
-          body: String(message ?? ''),
-          silent: true,
-        });
-      } else if (Notification.permission !== 'denied') {
-        Notification.requestPermission().then((perm) => {
-          if (perm === 'granted') {
-            new Notification('BreakMark', {
-              body: String(message ?? ''),
-              silent: true,
-            });
-          }
-        });
-      }
-    } catch (_) {}
-  }
 }
