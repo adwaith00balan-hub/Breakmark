@@ -21,6 +21,7 @@ export function initAdvancedTab({ onAfkToggleChange } = {}) {
     btnAfkDec: document.getElementById('btnAfkDec'),
     btnAfkInc: document.getElementById('btnAfkInc'),
     togglePresentation: document.getElementById('togglePresentation'),
+    togglePauseMedia: document.getElementById('togglePauseMedia'),
     toggleCloseToTray: document.getElementById('toggleCloseToTray'),
     toggleStartup: document.getElementById('toggleStartup'),
     btnOpenLicense: document.getElementById('btnOpenLicense'),
@@ -47,6 +48,7 @@ export function initAdvancedTab({ onAfkToggleChange } = {}) {
   if (elements.toggleAfk) elements.toggleAfk.checked = !!state.afkDetection;
   if (elements.inputAfkMins) elements.inputAfkMins.value = state.afkThresholdMins;
   if (elements.togglePresentation) elements.togglePresentation.checked = !!state.presentationShield;
+  if (elements.togglePauseMedia) elements.togglePauseMedia.checked = !!state.pauseMediaOnBreak;
   if (elements.toggleCloseToTray) elements.toggleCloseToTray.checked = !!state.closeToTray;
   if (elements.toggleStartup) elements.toggleStartup.checked = !!state.startupLaunch;
   syncAfkSubpanelState();
@@ -123,6 +125,19 @@ export function initAdvancedTab({ onAfkToggleChange } = {}) {
     });
   }
 
+  if (elements.togglePauseMedia) {
+    elements.togglePauseMedia.addEventListener('change', (e) => {
+      state.pauseMediaOnBreak = e.target.checked;
+      saveSettings();
+      showToast(
+        state.pauseMediaOnBreak
+          ? "Auto-pause media enabled for Strict breaks."
+          : "Auto-pause media disabled.",
+        "info"
+      );
+    });
+  }
+
   if (elements.toggleCloseToTray) {
     elements.toggleCloseToTray.addEventListener('change', (e) => {
       state.closeToTray = e.target.checked;
@@ -145,13 +160,15 @@ export function initAdvancedTab({ onAfkToggleChange } = {}) {
     });
   }
 
-  // MIT License In-App Modal
+  // MIT License In-App Modal with physics-eased enter/exit transitions
   let lastLicenseTrigger = null;
+  let isClosingLicense = false;
 
   const openLicenseModal = () => {
-    if (!elements.modalMitLicense) return;
+    if (!elements.modalMitLicense || isClosingLicense) return;
     lastLicenseTrigger = document.activeElement;
-    elements.modalMitLicense.classList.remove('hidden');
+    elements.modalMitLicense.classList.remove('hidden', 'modal-exit');
+    elements.modalMitLicense.classList.add('modal-enter');
     if (window.lucide) window.lucide.createIcons();
     const initialFocus = elements.btnCloseMitLicense || elements.btnDismissMitLicense;
     if (initialFocus && typeof initialFocus.focus === 'function') {
@@ -160,18 +177,30 @@ export function initAdvancedTab({ onAfkToggleChange } = {}) {
   };
 
   const closeLicenseModal = () => {
-    if (!elements.modalMitLicense) return;
-    elements.modalMitLicense.classList.add('hidden');
-    const restoreTarget =
-      lastLicenseTrigger && document.contains(lastLicenseTrigger)
-        ? lastLicenseTrigger
-        : elements.btnOpenLicense;
-    lastLicenseTrigger = null;
-    if (restoreTarget && typeof restoreTarget.focus === 'function') {
-      try {
-        restoreTarget.focus();
-      } catch (_) {}
-    }
+    if (!elements.modalMitLicense || isClosingLicense) return;
+    isClosingLicense = true;
+    elements.modalMitLicense.classList.remove('modal-enter');
+    elements.modalMitLicense.classList.add('modal-exit');
+
+    const finalizeClose = () => {
+      elements.modalMitLicense.removeEventListener('animationend', finalizeClose);
+      elements.modalMitLicense.classList.remove('modal-exit');
+      elements.modalMitLicense.classList.add('hidden');
+      isClosingLicense = false;
+      const restoreTarget =
+        lastLicenseTrigger && document.contains(lastLicenseTrigger)
+          ? lastLicenseTrigger
+          : elements.btnOpenLicense;
+      lastLicenseTrigger = null;
+      if (restoreTarget && typeof restoreTarget.focus === 'function') {
+        try {
+          restoreTarget.focus();
+        } catch (_) {}
+      }
+    };
+
+    elements.modalMitLicense.addEventListener('animationend', finalizeClose, { once: true });
+    setTimeout(finalizeClose, 180);
   };
 
   if (elements.btnOpenLicense) {
@@ -226,11 +255,11 @@ export function initAdvancedTab({ onAfkToggleChange } = {}) {
     }
   });
 
-  // Send Feedback Action (Matches website footer mailto)
+  // Send Feedback Action (Opens user feedback Google Form in browser)
   if (elements.btnFeedback) {
     elements.btnFeedback.addEventListener('click', async () => {
-      showToast("Opening email client for feedback...", "info");
-      await openExternalUrl('mailto:adwaith00balan@gmail.com?subject=BreakMark%20v1.0%20Feedback');
+      showToast("Opening feedback form in browser...", "info");
+      await openExternalUrl('https://docs.google.com/forms/d/e/1FAIpQLSePGFrPf4VnalLS0U31Q-cFkSMSUaFuYY1ei-5PxU-Qxbpxbw/viewform?usp=dialog');
     });
   }
 }

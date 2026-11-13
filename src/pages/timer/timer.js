@@ -27,6 +27,7 @@ export function initTimerTab({ onStateChange, triggerBreak }) {
     inputBreakM: document.getElementById('inputBreakM'),
     inputBreakS: document.getElementById('inputBreakS'),
     endSoundPanel: document.getElementById('endSoundPanel'),
+    endSoundUnavailableNotice: document.getElementById('endSoundUnavailableNotice'),
     muteSafeguardAlert: document.getElementById('muteSafeguardAlert'),
     btnStartStop: document.getElementById('btnStartStop'),
   };
@@ -188,6 +189,11 @@ export function initTimerTab({ onStateChange, triggerBreak }) {
           openSelect.querySelector('.bm-select-trigger')?.setAttribute('aria-expanded', 'false');
         }
       }
+    }
+
+    if (elements.endSoundUnavailableNotice) {
+      const isUntimedTier = tierNumber === 1 || tierNumber === 2;
+      elements.endSoundUnavailableNotice.classList.toggle('hidden', !isUntimedTier);
     }
 
     if (persist) saveSettings();

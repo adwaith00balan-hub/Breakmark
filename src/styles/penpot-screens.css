@@ -43,6 +43,7 @@
   --bm-hero-danger-glow: radial-gradient(ellipse 60% 60% at 50% 122%, #ffffff 0%, #fe9a9a 17%, #fe3b3b 45%, #610d0d 80%, #191919 100%);
   --bm-hero-danger-border: linear-gradient(to top, #fe9a9a 0%, #fe3b3b 25%, #610d0d 100%);
   --bm-modal-border: var(--semantic-modal-border, linear-gradient(to top, #f2e1c9 0%, #e79629 15%, #4f3717 100%));
+  --bm-dock-scrim: linear-gradient(to top, rgba(13, 13, 13, 1) 0%, rgba(13, 13, 13, 1) 32%, rgba(13, 13, 13, 0.96) 48%, rgba(13, 13, 13, 0.78) 65%, rgba(13, 13, 13, 0.45) 82%, rgba(13, 13, 13, 0.15) 92%, transparent 100%);
 
   /* Tier Modal Card Glow (Subtle, Non-Overpowering Bottom Glow over Solid #1A1A1A) */
   --bm-tier-card-glow: radial-gradient(ellipse 90% 65% at 50% 120%, 
@@ -453,8 +454,8 @@
 
 /* Direction-Aware Silky & Relaxed Screen Transitions */
 .tab-panel {
-  animation-duration: 320ms;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-duration: 200ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
   animation-fill-mode: both;
 }
 
@@ -469,7 +470,7 @@
 @keyframes tabSlideFromRight {
   from {
     opacity: 0;
-    transform: translateX(20px);
+    transform: translateX(8px);
   }
   to {
     opacity: 1;
@@ -480,7 +481,7 @@
 @keyframes tabSlideFromLeft {
   from {
     opacity: 0;
-    transform: translateX(-20px);
+    transform: translateX(-8px);
   }
   to {
     opacity: 1;
@@ -1211,13 +1212,13 @@ body.keyboard-nav .penpot-select:focus {
   transition: all 300ms ease;
 }
 
-/* 1px Gradient Border Overlay */
+/* 1.5px Gradient Border Overlay */
 .penpot-tier4-border {
   position: absolute;
   inset: 0;
   border-radius: var(--semantic-modal-radius);
   pointer-events: none;
-  padding: 1px;
+  padding: 1.5px;
   background: var(--bm-modal-border);
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;

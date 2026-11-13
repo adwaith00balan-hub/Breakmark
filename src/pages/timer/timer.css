@@ -13,5 +13,5 @@
 .tier-btn:hover .tier-tooltip,
 .group:hover .tier-tooltip {
   opacity: 1;
-  transition-delay: 350ms;
+  transition-delay: 700ms;
 }

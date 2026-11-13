@@ -47,9 +47,10 @@ export async function syncTimerMode(mode) {
   }
 }
 
-export async function syncTrayState({ tooltip, menuStatus, iconVariant = 'active' }) {
+export async function syncTrayState({ tooltip, menuStatus, iconVariant = 'running' }) {
   if (!isTauri()) return;
-  const normalizedVariant = iconVariant === 'paused' ? 'paused' : 'active';
+  const valid = ['running', 'warning', 'paused', 'stopped'];
+  const normalizedVariant = valid.includes(iconVariant) ? iconVariant : (iconVariant === 'active' ? 'running' : 'running');
   const key = `${tooltip}::${menuStatus}::${normalizedVariant}`;
   if (key === lastTraySyncKey) return;
   lastTraySyncKey = key;
@@ -228,6 +229,27 @@ export async function focusBreakOverlay() {
     await invoke('focus_break_overlay');
   } catch (err) {
     console.warn('[tauri-bridge] focus_break_overlay failed:', err);
+  }
+}
+
+export async function showOverlayWindow({ label, focus = true } = {}) {
+  if (!isTauri()) return;
+  try {
+    await invoke('reveal_overlay_window', {
+      label: label || getCurrentWindowLabel(),
+      focus: Boolean(focus),
+    });
+  } catch (err) {
+    console.warn('[tauri-bridge] reveal_overlay_window failed:', err);
+  }
+}
+
+export async function toggleMediaPlayback() {
+  if (!isTauri()) return;
+  try {
+    await invoke('toggle_media_playback');
+  } catch (err) {
+    console.warn('[tauri-bridge] toggle_media_playback failed:', err);
   }
 }
 

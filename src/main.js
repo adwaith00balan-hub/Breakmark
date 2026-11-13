@@ -78,8 +78,8 @@ function updateStatusDisplay() {
       ? `Break soon in ${timeText} (Tier ${state.tier}: ${tierNames[state.tier]})`
       : `Break in ${timeText} (Tier ${state.tier}: ${tierNames[state.tier]})`;
     nativeTooltip = trayDynamicTooltip;
-    nativeMenuStatus = isImminent ? '● About to End' : `● Focusing: ${timeText}`;
-    nativeIconVariant = isHeadsUpPulsing && remaining % 2 === 0 ? 'paused' : 'active';
+    nativeMenuStatus = isImminent ? `⏱️ About to End: ${timeText}` : `⏱️ Focusing: ${timeText}`;
+    nativeIconVariant = isImminent ? 'warning' : 'running';
 
     // Status Dot Color: Red if break is imminent (< 60s), otherwise Green (Emerald)
     const dotBg = isImminent ? 'bg-[#ef4444]' : 'bg-[#22c55e]';
@@ -111,8 +111,8 @@ function updateStatusDisplay() {
     if (startStopLabel) startStopLabel.textContent = 'Stop Session';
 
   } else if (state.status === 'paused') {
-    nativeTooltip = 'Paused: Idle';
-    nativeMenuStatus = `● Paused (${timeText})`;
+    nativeTooltip = 'BreakMark: Timer Paused';
+    nativeMenuStatus = `⏸️ Timer Paused (${timeText})`;
     nativeIconVariant = 'paused';
 
     if (heroCountdownCard) {
@@ -126,8 +126,8 @@ function updateStatusDisplay() {
     }
 
     if (trayStatusDot) trayStatusDot.className = "absolute -top-[2px] -left-[2px] w-[7px] h-[7px] rounded-full bg-[#f59e0b] ring-[1.5px] ring-[#0c0c0e] shadow-sm";
-    if (trayTooltip) trayTooltip.textContent = "Paused: Idle";
-    if (systemTrayIcon) systemTrayIcon.title = "Paused: Idle";
+    if (trayTooltip) trayTooltip.textContent = "BreakMark: Timer Paused";
+    if (systemTrayIcon) systemTrayIcon.title = "BreakMark: Timer Paused";
     if (trayMenuStatusPill) {
       trayMenuStatusPill.textContent = `● Paused (${timeText})`;
       trayMenuStatusPill.className = "text-[#feb635] font-medium";
@@ -147,9 +147,9 @@ function updateStatusDisplay() {
     if (startStopLabel) startStopLabel.textContent = 'Stop Session';
 
   } else if (state.status === 'stopped') {
-    nativeTooltip = 'Paused: Idle';
-    nativeMenuStatus = `● Ready (${formatStatusDisplay(state.workDurationSec)})`;
-    nativeIconVariant = 'paused';
+    nativeTooltip = 'BreakMark: Ready to Focus';
+    nativeMenuStatus = `⏱️ BreakMark · Ready (${formatStatusDisplay(state.workDurationSec)})`;
+    nativeIconVariant = 'stopped';
 
     if (heroCountdownCard) {
       heroCountdownCard.classList.remove('about-to-end');
@@ -162,8 +162,8 @@ function updateStatusDisplay() {
     }
 
     if (trayStatusDot) trayStatusDot.className = "absolute -top-[2px] -left-[2px] w-[7px] h-[7px] rounded-full bg-[#71717a] ring-[1.5px] ring-[#0c0c0e] shadow-sm";
-    if (trayTooltip) trayTooltip.textContent = "Paused: Idle";
-    if (systemTrayIcon) systemTrayIcon.title = "Paused: Idle";
+    if (trayTooltip) trayTooltip.textContent = "BreakMark: Ready to Focus";
+    if (systemTrayIcon) systemTrayIcon.title = "BreakMark: Ready to Focus";
     if (trayMenuStatusPill) {
       trayMenuStatusPill.textContent = `● Ready (${formatStatusDisplay(state.workDurationSec)})`;
       trayMenuStatusPill.className = "text-[#999999] font-medium";
@@ -184,8 +184,8 @@ function updateStatusDisplay() {
 
   } else if (state.status === 'afk') {
     const afkMins = Math.floor(state.afkAwaySeconds / 60);
-    nativeTooltip = `Paused: Idle (${afkMins}m AFK)`;
-    nativeMenuStatus = `● Idle (${afkMins}m)`;
+    nativeTooltip = `BreakMark: Idle (${afkMins}m AFK)`;
+    nativeMenuStatus = `💤 Idle (${afkMins}m)`;
     nativeIconVariant = 'paused';
 
     if (heroCountdownCard) {
@@ -221,8 +221,8 @@ function updateStatusDisplay() {
 
   } else if (state.status === 'break') {
     nativeTooltip = 'BreakMark: Break in progress';
-    nativeMenuStatus = '● Break in progress';
-    nativeIconVariant = 'active';
+    nativeMenuStatus = '☕ Break in progress';
+    nativeIconVariant = 'running';
 
     if (heroCountdownCard) {
       heroCountdownCard.classList.remove('about-to-end');
@@ -739,8 +739,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  // Initial Clock Start
-  startWorkClock({ resetRemaining: true });
+  // Initial State: Start in Ready/Stopped state so timer never auto-starts without user intent
+  state.status = 'stopped';
+  state.currentWorkRemaining = state.workDurationSec;
+  updateStatusDisplay();
 
   if (desktopTauri) {
     requestAnimationFrame(() => {
@@ -753,6 +755,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     const hrs = Math.floor(startMins / 60);
     const mins = startMins % 60;
     const label = hrs > 0 ? (mins > 0 ? `${hrs}h ${mins}m` : `${hrs}h`) : `${mins}m`;
-    showToast(`BreakMark active in system tray. ${label} work session running.`, "timer");
+    showToast(`BreakMark ready in system tray. Click Start Session to begin (${label}).`, "timer");
   }, 500);
 });

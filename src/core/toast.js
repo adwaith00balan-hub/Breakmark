@@ -36,4 +36,25 @@ export function showToast(message, icon = 'info', type = 'default') {
     toast.classList.add('opacity-0', 'transition-opacity', 'duration-300');
     setTimeout(() => toast.remove(), 300);
   }, 3200);
+
+  // Dispatch Native OS Desktop Notification via WebView2
+  if (typeof window !== 'undefined' && 'Notification' in window) {
+    try {
+      if (Notification.permission === 'granted') {
+        new Notification('BreakMark', {
+          body: String(message ?? ''),
+          silent: true,
+        });
+      } else if (Notification.permission !== 'denied') {
+        Notification.requestPermission().then((perm) => {
+          if (perm === 'granted') {
+            new Notification('BreakMark', {
+              body: String(message ?? ''),
+              silent: true,
+            });
+          }
+        });
+      }
+    } catch (_) {}
+  }
 }

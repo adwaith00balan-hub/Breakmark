@@ -193,11 +193,12 @@ How a user configures their focus rhythm on first run.
 [ Launch App ]
       │
       ▼
-[ Main Window Opens ] ──► (Defaults: Tier 3 Timed, 45m Work, 03m Break; Auto-starts 45m focus loop)
+[ Main Window Opens ] ──► (Defaults: Tier 3 Timed, 45m Work, 03m Break; Starts in "Ready to Focus" stopped state)
       │
       ├── Select Intervention Tier (Tiers 1 to 4)
       ├── Set Work Session [HH:MM]
       ├── Set Break Duration [MM:SS] (Tiers 3 & 4 only)
+      ├── [ Start Session ] (User initiates focus loop)
       ├── [ Preview Break ] (Optional verification)
       │
       ▼
@@ -206,7 +207,7 @@ How a user configures their focus rhythm on first run.
 
 | **Step / Feature** | **System Behavior** | **Guardrail / Rule** |
 | --- | --- | --- |
-| **First Run Defaults** | Preloads **Tier 3 (Timed)**, **45m Work**, **03m Break** and starts the session immediately. | Zero-friction launch with immediate visible countdown & tray feedback toast. |
+| **First Run Defaults** | Preloads **Tier 3 (Timed)**, **45m Work**, **03m Break** initialized in stopped state (*"Ready to Focus"*). | Clean, user-directed start; session only begins when user clicks *Start Session* or starts a break. |
 | **Dynamic Inputs** | **Tiers 1 & 2:** Hides Break Duration.<br><br>**Tiers 3 & 4:** Shows Break Duration `[MM:SS]`. | Prevents irrelevant inputs for untimed tiers. |
 | **Input Validation** | Setting `00:00` work reveals red inline alert: *"Work duration must be at least 1 minute."* | Disables *Start Session* while stopped so no invalid empty loop can start. |
 | **Global Preview** | `[ Preview Break ]` fires active tier's alert and chimes. | Snapshot-safe test: restores exact prior running/paused/stopped state afterward; blocked during a real active break. |
@@ -218,7 +219,7 @@ How a user configures their focus rhythm on first run.
 What happens when the work session reaches `00:00`, split across the four tiers.
 
 ```
-[ Work Session Active ] ──► (Tray tooltip shows remaining time; 1m heads-up pulse <= 60s)
+[ Work Session Active ] ──► (Tray tooltip shows remaining time; static warning dot <= 60s)
         │
         ▼ (Timer hits 00:00)
 ┌───────┴───────┬───────────────┬───────────────┐
@@ -237,8 +238,8 @@ What happens when the work session reaches `00:00`, split across the four tiers.
 | --- | --- | --- | --- |
 | **Tier 1: Ambient** | Soft start chime; 1.8s 4-edge specular amber horizon bloom (click-through). | Auto-resets work session after 1.85s. | **Zero Takeover:** `ignoreCursor: true`, never steals window focus or blocks input. |
 | **Tier 2: Popup** | Soft chime; centered modal (`520px`, `24px` radius) with ergonomic tip. | User clicks **[ Got It ]** (or auto-dismisses after 60s inactivity). | **Anti-Twitch & Burn-In Guard:** 300ms click/key block on appearance + 60s auto-close. |
-| **Tier 3: Timed** *(Default)* | Start chime; centered modal displays countdown bar & **Skip Break (Esc)**. | Auto-closes after `600ms` settle on break-end chime. | **Cheating Pulse:** Typing/pointer motion ($\ge 14\text{px}$ after `600ms` grace) pulses bar amber (*"Rest your eyes"*). |
-| **Tier 4: Strict** | Start chime; all displays dim (`60%` scrim + backdrop blur); inputs blocked (`Alt+F4`/`Cmd+W` prevented). | Auto-un-dims on break-end chime. | **Emergency Override:** Hold `Esc` for **10s** (across any display) to force unlock and pause `15m`. |
+| **Tier 3: Timed** *(Default)* | Start chime; centered modal displays countdown bar & **Skip Break (Esc)**. | Auto-closes after `600ms` settle on break-end chime. | **Calm resting experience:** Clean right-aligned skip link; unhurried mindfulness with zero jarring anti-cheating alerts. |
+| **Tier 4: Strict** | Start chime; all displays dim (`#0D0D0D`/94 + `backdrop-blur-xl` frosted detachment); inputs blocked. | Auto-un-dims on break-end chime. | **Emergency Override & 1.5px Border:** 1.5px radiant card border; hold `Esc` for **10s** (turns red) to force unlock and pause `15m`. Optional auto-pause of media players. |
 
 ## Flow 3: Natural Break / Away From Desk (AFK)
 
@@ -453,25 +454,27 @@ Automatic system-level safeguards preventing disruptions, screen burn-in, or sta
 ### Surface 1: System Tray / Menu Bar Interface
 
 ```
-[ Tray Icon ]
+[ Tray Icon ]  (4 States: Running with Green dot, Warning with static Crimson dot, Paused, Stopped)
      ├── Hover ────────► "Break in 14m left (Tier 3: Timed)"
      ├── Left-Click ───► Toggle Main Control Hub (Show / Hide)
      └── Right-Click ──► Context Menu
-           ├── [ ● Focusing: 14m left ]  (Disabled readout)
-           ├── Take Break Now
-           ├── Pause Timer ──► [ 30 minutes | 1 hour | Until Tomorrow ]
-           ├── Open BreakMark
-           └── Quit BreakMark
+           ├── [ ⏱️ BreakMark · Focus (14:00) ]  (High-contrast interactive status)
+           ├── ☕ Take Break Now
+           ├── ⏸️ Pause Timer ──► [ 30 Minutes | 1 Hour | Until Tomorrow ]
+           ├── ⚙️ Open BreakMark
+           └── ✕ Quit BreakMark
 ```
 
 | **Interaction / Item** | **Element Type** | **System & Operational Logic** |
 | --- | --- | --- |
-| **Hover Tooltip** | System Readout | • **Session Running:** `"Break in [time] (Tier [N]: [Name])"` (switches to `"Break soon in [time]..."` when $\le 60\text{s}$ and Pre-Break Heads-up is on)<br>• **Paused / Stopped:** `"Paused: Idle"`<br>• **Idle / AFK:** `"Paused: Idle ([X]m AFK)"`<br>• **Active Break:** `"BreakMark: Break in progress"` |
+| **Tray Icon States** | Dynamic Asset | • **Running:** Amber glyph + Green dot (`#22C55E`)<br>• **Warning ($\le 60\text{s}$):** Amber glyph + static Red dot (`#EF4444`) (calm, non-distracting)<br>• **Paused:** Amber glyph + Pause badge<br>• **Stopped:** Monochrome neutral gray glyph (`#8E8E93`) |
+| **Hover Tooltip** | System Readout | • **Session Running:** `"Break in [time] (Tier [N]: [Name])"` (switches to `"Break soon in [time]..."` when $\le 60\text{s}$ and Pre-Break Heads-up is on)<br>• **Paused / Stopped:** `"BreakMark: Ready to focus"` or `"Paused: Idle"`<br>• **Idle / AFK:** `"Paused: Idle ([X]m AFK)"`<br>• **Active Break:** `"BreakMark: Break in progress"` |
 | **Left-Click** | Gesture | Toggles Main Control Hub between visible focused window and hidden tray background (`show_menu_on_left_click: false`). |
-| **Take Break Now** | Action CTA | Bypasses remaining focus time and immediately triggers the selected tier's break surface. |
-| **Pause Timer** | Flyout Menu | Pauses work clock for `30 minutes`, `1 hour`, or `Until Tomorrow` (9:00 AM next day) and auto-resumes when the pause window expires. |
-| **Open BreakMark** | Navigation | Reveals, unminimizes, and focuses the Main Control Hub on desktop (browser tray simulation labels this `Open Settings`). |
-| **Quit BreakMark** | Destructive | Cleanly exits the application (`app.exit(0)`), destroying tray listeners and any open overlays. |
+| **Status Readout** | Navigation Item | High-contrast enabled text item (`⏱️ BreakMark · Focus` / `⏱️ BreakMark · Ready`). Clicking reveals and focuses the window. |
+| **Take Break Now** | Action CTA | Bypasses remaining focus time and immediately triggers the selected tier's break surface (`☕ Take Break Now`). |
+| **Pause Timer** | Flyout Menu | Pauses work clock for `30 Minutes`, `1 Hour`, or `Until Tomorrow` (9:00 AM next day) with Title Case consistency. |
+| **Open BreakMark** | Navigation | Reveals, unminimizes, and focuses the Main Control Hub on desktop (`⚙️ Open BreakMark`). |
+| **Quit BreakMark** | Destructive | Cleanly exits the application (`app.exit(0)`), destroying tray listeners and any open overlays (`✕ Quit BreakMark`). |
 
 ### Surface 2: Main Control Hub (520 × 669 px Fixed)
 
@@ -563,10 +566,11 @@ Automatic system-level safeguards preventing disruptions, screen burn-in, or sta
 | **Control** | **Type** | **Operational Logic** |
 | --- | --- | --- |
 | **Auto-Pause on Away** | Toggle Switch + Stepper (`1–15m`, default `3m`) | • Pauses focus countdown after `3 minutes` (default) of zero mouse/keyboard input via OS idle API (`GetLastInputInfo` / `CGEventSource`), showing toast: *"Inactivity detected (3m). Session auto-paused."*<br>• Turning off Auto-Pause while in `afk` immediately resumes the session.<br>• **Natural Reset Rule:** If away $< \text{break duration}$, resumes with *"Welcome back! Session resumed."* If away $\ge \text{break duration}$, resets work interval cleanly with *"Welcome back! Natural break detected: Session refreshed."* |
-| **Presentation Shield** | Toggle Switch | Suppresses modals/lockouts during full-screen apps, screen sharing, or presentations (`SHQueryUserNotificationState` + foreground rect on Windows; `CGDisplayIsCaptured` + `pmset` on macOS), converting Tiers 2–4 to a Tier 1 Ambient pulse with quiet toast: *"Presentation Shield active: Break deferred to quiet pulse."* |
+| **Presentation Shield** | Toggle Switch | Suppresses modals/lockouts during full-screen apps, games, screen sharing, or presentations (`SHQueryUserNotificationState` + foreground rect on Windows; `CGDisplayIsCaptured` + `pmset` on macOS), converting into full Do Not Disturb: pauses timer and defers break cleanly without screen takeovers with quiet toast: *"Presentation Shield active: Fullscreen app detected. Break deferred."* |
+| **Auto-Pause Media Players** | Toggle Switch | Opt-in toggle (default `false`). When enabled, sends Win32 `VK_MEDIA_PLAY_PAUSE` keystroke emulation when Tier 4 Strict breaks begin, and resumes media playback on break completion or skip. |
 | **Minimize to Tray on Close** | Toggle Switch | • Default: Active (`true`).<br>• **Enabled:** Clicking the window `✕` close button hides the window to the system tray while keeping timers and OS listeners running.<br>• **Disabled:** Clicking `✕` stops any active timer and exits cleanly (`exit_app`). |
 | **Launch at Startup** | Toggle Switch | Syncs startup registration via `tauri-plugin-autostart` (Windows startup registry / macOS LaunchAgent). |
-| **Bottom Utility Row** | Inline Footer Controls | • **Left (`BreakMark v1.0 · MIT License`):** Opens offline `#modalMitLicense` viewer dialog.<br>• **Right (`Send Feedback`):** Opens user's default mail client (`mailto:adwaith00balan@gmail.com?subject=BreakMark%20v1.0%20Feedback`) via Tauri opener. |
+| **Bottom Utility Dock** | Sticky Dock with Scrim (`sticky bottom-0 -mx-6 px-6 pt-14 pb-4`) | • **Backdrop Scrim:** 56px top padding feathering zone using `--bm-dock-scrim` (quintic ease transparency curve) dissolving smoothly over scrolling settings.<br>• **Click-Through Ergonomics:** `pointer-events-none` container allows clicks to pass through to underlying settings, while `pointer-events-auto` keeps links interactive.<br>• **Left (`BreakMark v1.0 · MIT License`):** Opens offline `#modalMitLicense` viewer dialog with smooth 220ms enter / 160ms exit transitions.<br>• **Right (`Send Feedback`):** Opens Google Form feedback dialog via `openExternalUrl`. |
 
 #### E. Persistent Sticky Footer (Auto-Save Architecture)
 
@@ -588,8 +592,8 @@ Automatic system-level safeguards preventing disruptions, screen burn-in, or sta
 | --- | --- | --- | --- |
 | **Tier 1: Ambient Nudge** | Full-screen click-through layer (`ignoreCursor: true`) | **No message displayed.** Soft start chime + 1.8s Realme UI Horizon Light edge lighting (4 specular rails + multi-stop amber bloom). | Auto-resets work session after 1.85s. Zero focus theft or click interruption. |
 | **Tier 2: Simple Popup** | Floating Card (`520px` width, radius `24px`) over `50%` blur scrim | Displays active rest prompt (Curated or Custom). | `[ Got It ]` enforces a **300ms click/keystroke guard** (before becoming enabled/focused) + **60s inactivity auto-close**. |
-| **Tier 3: Timed Break** | Centered Modal (`520px` width, radius `24px`) over `50%` blur scrim | Displays active rest prompt above `[MM:SS]` countdown and `340 × 6px` progress bar. | Closes after `600ms` settle on completion chime. Pointer motion ($\ge 14\text{px}$ after `600ms` grace) or typing pulses bar amber (`"Rest your eyes"`). `Skip Break (Esc)` exits early. |
-| **Tier 4: Strict Overlay** | Fullscreen `60%` Blur Scrim (All Monitors) + `520px` Card (`24px` radius) | Large centered rest prompt above prominent `64px` countdown clock. | Background clicks & `Alt+F4`/`Cmd+W` blocked across all monitors. Un-dims on completion chime. Emergency exit: **Hold `Esc` for 10 seconds** (danger red glow transition, pauses `15m`). |
+| **Tier 3: Timed Break** | Centered Modal (`520px` width, radius `24px`) over `50%` blur scrim | Displays active rest prompt above `[MM:SS]` countdown and `340 × 6px` progress bar. | Closes after `600ms` settle on completion chime. `Skip Break (Esc)` exits early. Calm resting design with no jarring anti-cheating alerts. |
+| **Tier 4: Strict Overlay** | Fullscreen `#0D0D0D`/94 Scrim with `backdrop-blur-xl` + `520px` Card (`24px` radius, `1.5px` border) | Large centered rest prompt above prominent `64px` countdown clock. | Background clicks & `Alt+F4`/`Cmd+W` blocked across all monitors. Un-dims on completion chime. Zero-flicker reveal handshake via `reveal_overlay_window`. Emergency exit: **Hold `Esc` for 10 seconds** (danger red glow transition, pauses `15m`). |
 
 ## 5. Master Conditional Matrix
 

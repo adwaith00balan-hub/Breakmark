@@ -31,12 +31,14 @@ BreakMark is an engineered desktop health utility application for **Windows 11**
 ### 2.2 Multi-Scale Platform Asset Matrix (Slide 10)
 | Platform Surface | Asset Size | Canvas / Safe Area | Target Visual State |
 | :--- | :--- | :--- | :--- |
-| **Desktop Application Icon** | `512 × 512px` | `256px` safe zone | Full Hourglass/B vector with gold gradient |
-| **Windows 11 Start Menu** | `64 × 64px` | `96px` container | Centered brand mark on acrylic tile |
+| **Desktop Application Icon** | `512 × 512px` + multi-res `.ico` (16–256) | ~15% safe margin (Windows Fluent Design) | Gold Hourglass/B vector centered with 72% bounding box and clear safe zone margin |
+| **Windows 11 Start Menu** | `64 × 64px` | `96px` container | Centered brand mark on acrylic tile with Fluent margin |
 | **Taskbar Dock Icon** | `40 × 40px` | `48px` dock height | `22 × 22px` SVG centered; active amber underline pill (`16 × 4px`) |
-| **Notification Toast Icon** | `32 × 32px` | `48px` toast header | Compact brand emblem |
-| **System Tray (Scaled)** | `24 × 24px` | `24 × 24px` tray slot | Dual-state SVG: Active gold (`#FFCF4B` -> `#FF7B00`) vs Paused amber |
-| **System Tray (Small / Compact)** | `16 × 16px` | `16 × 16px` tray slot | 1-bit crisp stroke vector |
+| **Notification Toast Icon** | `32 × 32px` | `48px` toast header | Compact brand emblem; dispatches to native Windows Action Center |
+| **System Tray (Running)** | `32 × 32px` / `24 × 24px` / `16 × 16px` | Full tray slot | Amber BreakMark glyph + vibrant Green status dot (`#22C55E`) |
+| **System Tray (Warning < 60s)** | `32 × 32px` / `24 × 24px` / `16 × 16px` | Full tray slot | Amber BreakMark glyph + static Crimson warning dot (`#EF4444`) (calm, non-blinking) |
+| **System Tray (Paused)** | `32 × 32px` / `24 × 24px` / `16 × 16px` | Full tray slot | Amber BreakMark glyph + dual white pause bars badge |
+| **System Tray (Stopped / Ready)** | `32 × 32px` / `24 × 24px` / `16 × 16px` | Full tray slot | Refined monochrome neutral gray glyph (`#8E8E93`) |
 | **Window TitleBar Brand Mark** | `20 × 20px` | `115 × 19px` header | Combined Icon + `BREAKMARK` text |
 
 ---
@@ -188,9 +190,10 @@ overflow: hidden;
 }
 ```
 
-### 4.3 1px Directional Gradient Border Stroke (Penpot Stroke Overlay)
+### 4.3 Directional Gradient Border Stroke (Penpot Stroke Overlay)
 * **Light Angle:** Top-to-bottom light falloff.
-* **Mask Implementation:** Applied via `padding: 1px` with an exclusionary alpha mask.
+* **Standard Controls & Tiers 2–3:** Applied via `padding: 1px` with an exclusionary alpha mask (`mask-composite: exclude`).
+* **Tier 4 Strict Lockout Card:** Upgraded to high-definition `padding: 1.5px` border stroke for enhanced contrast and visual prominence over deep frosted backdrop (`backdrop-blur-xl`).
 ```css
 /* General Glass Highlight Stroke (Buttons, Dropdowns) */
 border-image: linear-gradient(
@@ -199,7 +202,7 @@ border-image: linear-gradient(
   rgba(69, 69, 69, 0.04) 100%
 );
 
-/* Hero Amber Highlight Stroke (Screen 1 Clock Card) */
+/* Hero Amber Highlight Stroke (Screen 1 Clock Card & Tier 4 Default) */
 border-image: linear-gradient(
   to top, 
   #f2e1c9 0%, 
@@ -207,11 +210,19 @@ border-image: linear-gradient(
   #4f3717 100%
 );
 
-/* Modal Floating Card Border Stroke (Tiers 2, 3, 4) */
+/* Modal Floating Card Border Stroke (Tiers 2, 3) */
 border-image: linear-gradient(
   180deg, 
   rgba(255, 255, 255, 0.40) 0%, 
   rgba(107, 103, 97, 0.40) 100%
+);
+
+/* Tier 4 Emergency Danger Stroke (Keydown ESC Hold) */
+border-image: linear-gradient(
+  to top,
+  #fe9a9a 0%,
+  #fe3b3b 25%,
+  #610d0d 100%
 );
 ```
 
@@ -622,11 +633,12 @@ The BreakMark design system establishes a unified **Secondary Button Ecosystem**
 
 * **Start Sound Card:** `472 × 98px`, custom select dropdown `206 × 34px` (top option & default: `Zen Chime`), volume slider (`0-100%`), Play Test `32px`.
 * **End Sound Card:** `472 × 98px`, Eyes-Off Signal tag, custom select dropdown (top option & default: `Zen Chime`), volume slider (`0-100%`), Play Test `32px`.
+  * **Dynamic Availability Notice:** When Tier 1 (Ambient) or Tier 2 (Popup) is selected, End Sound controls are dimmed/inert with an explanatory notification badge (`#endSoundUnavailableNotice`): *"End chime is active for Timed and Strict breaks (Tier 3 & 4). Ambient and Popup nudges do not use completion chimes."*
 * **Procedural Sound Engine:** 6 built-in zero-dependency Web Audio synthesizers (`Zen Chime`, `Subtle Bell`, `Gentle Gong`, `Digital Pip`, `Double Ping`, `Resonance`) + manual external asset support via `public/sounds/` (Option B architecture).
 * **Mute Safeguard Alert:** Triggered at End Volume 0%: `#FEB635` border and text warning banner (*"Sound muted: Watch the screen for break completion"*).
 * **Rest Prompts Architecture:** Segmented glider toggle between curated ergonomic tips and user custom phrases.
-  * **Gemini-Style Hybrid Input Capsule:** Rests at `48px` single row; expands smoothly to `78px` 2-line column layout at $\ge 38$ chars; resets on submit. Reactive amber Add button (`+`). Live counter `XX/60` and placeholder in `#a1a1aa` (6.72:1 contrast ratio against `#1a1a1a`, WCAG 2.2 AA compliant).
-  * **Custom Phrases Cloud:** Up to 8 phrases, `max-width: 220px` ellipsis, dedicated `×` delete button with red danger hover state. Clicking chip opens Edit Custom Reminder Modal (`#modalEditPhrase`).
+  * **Gemini-Style Hybrid Input Capsule:** Rests at `48px` single row; expands smoothly to `78px` 2-line column layout at $\ge 38$ chars; resets on submit. Reactive amber Add button (`+`). Live counter `0/60` and placeholder: `"e.g. Drink water, stretch wrists, roll shoulders..."` (6.72:1 contrast ratio against `#1a1a1a`, WCAG 2.2 AA compliant).
+  * **Custom Phrases Cloud:** Initialized to `0/8` by default (`customPrompts: []`), allowing users to build their own library from scratch or rely on built-in curated tips. Up to 8 phrases, `max-width: 220px` ellipsis, dedicated `×` delete button with red danger hover state. Empty state shows: *"No custom phrases yet. Add your first reminder above."*. Clicking chip opens Edit Custom Reminder Modal (`#modalEditPhrase`).
 * **Pre-Break Heads-up Row:** `472 × 83px`, `36 × 20px` toggle switch. Dispatches OS notification toast 30s before break.
 
 ### 6.3 Screen 3: Advanced Tab (`520 × 669px`)
@@ -642,16 +654,24 @@ The BreakMark design system establishes a unified **Secondary Button Ecosystem**
 |   INACTIVITY                                                |
 |   +-----------------------------------------------------+   |
 |   | Auto-pause on Away                           [ (○) ]|   |
-|   | Automatically pauses countdown when user is idle    |   |
+|   | Pauses the timer during idle time & refreshes...    |   |
 |   |                                                     |   |
-|   | Trigger after idle threshold:                       |   |
+|   | Pause timer after:                                  |   |
 |   | [ - ]  [ 03 ] mins  [ + ]    (338x30px stepper bar) |   |
 |   +-----------------------------------------------------+   |
 |                                                             |
 |   SYSTEM HARMONY                                            |
 |   +-----------------------------------------------------+   |
-|   | Presentation Shield                          [ ( ) ]|   |
-|   | Silence all alerts and interventions in full screen |   |
+|   | Presentation Shield                          [ (○) ]|   |
+|   | Automatically pause timer & silence breaks during   |   |
+|   | full-screen apps, games, or presentations           |   |
+|   +-----------------------------------------------------+   |
+|                                                             |
+|   MEDIA CONTROL                                             |
+|   +-----------------------------------------------------+   |
+|   | Auto-Pause Media Players                     [ ( ) ]|   |
+|   | Send system pause to media apps (Spotify, YouTube)  |   |
+|   | when Strict break starts (Opt-in)                   |   |
 |   +-----------------------------------------------------+   |
 |                                                             |
 |   WINDOW & BACKGROUND LIFECYCLE                             |
@@ -663,19 +683,23 @@ The BreakMark design system establishes a unified **Secondary Button Ecosystem**
 |   SYSTEM STARTUP                                            |
 |   +-----------------------------------------------------+   |
 |   | Launch at Startup                            [ (○) ]|   |
-|   | Run quietly in background when Windows boots up     |   |
+|   | Launch automatically when computer turns on         |   |
 |   +-----------------------------------------------------+   |
 |                                                             |
-|   -------------------------------------------------------   |
-|   BreakMark v1.0.0                      Reset All Settings  |
+|   ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒   |
+|   ░░░░░░░░░░░░ (56px Atmospheric Scrim Fade) ░░░░░░░░░░░░   |
+|   BreakMark v1.0 · MIT License            Send Feedback     |
 +-------------------------------------------------------------+
 ```
 
 * **Auto-Pause on Away Card:** `472 × 133px`, toggle switch + Inactivity Stepper (`338 × 30px`).
-* **Presentation Shield Card:** `472 × 83px`, full-screen meeting quiet-mode toggle.
+* **Presentation Shield Card:** `472 × 83px`, full-screen meeting and gaming quiet-mode toggle. Automatically pauses timer and postpones breaks when full-screen apps or presentations are detected natively via `SHQueryUserNotificationState` on Windows (`QUNS_RUNNING_D3D_FULL_SCREEN` / `QUNS_PRESENTATION_MODE` / `QUNS_BUSY`).
+* **Auto-Pause Media Players Card:** `472 × 83px`, default `false` (strictly opt-in). Emulates Win32 `VK_MEDIA_PLAY_PAUSE` keystroke when Strict breaks begin, and resumes playback upon completion or skip.
 * **Minimize to Tray on Close Card:** `472 × 83px`, default `true`. When enabled, window `✕` minimizes the app to system tray while timer ticks quietly in the background; when disabled, closing the window stops active sessions and cleans up runtime.
-* **Launch at Startup Card:** `472 × 83px`, Windows boot startup toggle.
-* **Send Feedback Action:** Temporarily hidden via CSS utility (`hidden`) in initial v1 release to preserve zero-bloat focus, with full markup and event listeners retained for seamless activation in future minor releases.
+* **Launch at Startup Card:** `472 × 83px`, Windows boot startup toggle via `tauri-plugin-autostart`.
+* **Sticky Scrim Utility Dock:** Grounded at the bottom of the tab via `sticky bottom-0 -mx-6 px-6 pt-14 pb-4` using `--bm-dock-scrim`. Features a 56px top padding feathering zone with quintic ease transparency curve, `pointer-events-none` container for click-through to underlying settings, and `pointer-events-auto` on interactive links.
+* **Send Feedback Action:** Wired directly to user feedback Google Form dialog via `openExternalUrl`.
+* **MIT License Action:** Opens full-screen interactive modal displaying standard MIT License terms with author attribution to Adwaith B.
 
 ### 6.4 Tier 2 Popup Modal (`670 × 437px`)
 
@@ -725,8 +749,8 @@ The BreakMark design system establishes a unified **Secondary Button Ecosystem**
 |           |                                               |           |
 |           |           ↕ (Macro Group Gap)                 |           |
 |           |                                               |           |
-|           |   Rest your eyes            Skip Break (Esc)  |           |
-|           |   (Muted status)       (Muted right-aligned)  |           |
+|           |                               Skip Break (Esc)|           |
+|           |                          (Muted right-aligned)|           |
 |           +-----------------------------------------------+           |
 |                 (Floating Dialog Card: 520px, r:24px)                 |
 |                                                                       |
@@ -741,7 +765,8 @@ The BreakMark design system establishes a unified **Secondary Button Ecosystem**
   * **Macro Gap:** `--semantic-modal-gap-group`.
   * **Group B (Hero Timer):** Countdown Clock (`48px` JetBrains Mono 500) + Progress Rail (`340 × 6px`) (`--semantic-modal-gap-intra-timer` gap).
   * **Macro Gap:** `--semantic-modal-gap-group`.
-  * **Group C (Actions):** Skip Break (Esc) and Cheating Notice.
+  * **Group C (Actions):** Clean, right-aligned Skip Break (Esc).
+* **Calm Architecture:** Eliminates jarring "Rest your eyes" anti-cheating text/flicker triggers for an unhurried, mindful resting experience.
 * **Ergonomic Tip:** `14px Inter 400` white text.
 * **Skip Action:** `Skip Break (Esc)` right-aligned in `12px Inter` muted text.
 
@@ -749,7 +774,7 @@ The BreakMark design system establishes a unified **Secondary Button Ecosystem**
 
 ```text
 +-----------------------------------------------------------------------+
-|  [ Fullscreen Blackout: #000000/90 + 24px Blur + Input Block ]        |
+|  [ Fullscreen Blackout: #0D0D0D/94 + backdrop-blur-xl + Input Block ] |
 |                                                                       |
 |           +-----------------------------------------------+           |
 |           |          STEP AWAY FROM DISPLAY               |           |
@@ -767,13 +792,14 @@ The BreakMark design system establishes a unified **Secondary Button Ecosystem**
 |           |                 ↕ 12px (Intra)                |           |
 |           |          Hold ESC for 10s to exit             |           |
 |           +-----------------------------------------------+           |
-|                 (Floating Dialog Card: 520px, r:24px)                 |
+|                 (Floating Dialog Card: 520px, r:24px, 1.5px border)   |
 |                                                                       |
 +-----------------------------------------------------------------------+
 ```
 
-* **Backdrop:** `#000000`/90 with 24px backdrop blur (blocks all desktop input).
-* **Floating Card:** `520px` universal semantic width, radius `24px`.
+* **Backdrop:** `#0D0D0D`/94 with `backdrop-blur-xl` frosted sensory detachment across all monitors.
+* **Floating Card:** `520px` universal semantic width, radius `24px`, high-contrast `1.5px` border stroke.
+* **Zero-Flicker Reveal Handshake:** Window is spawned invisible (`visible: false`), rendering behind the scenes, and revealed via `requestAnimationFrame` IPC handshake only after WebView2 has fully painted DOM elements and styles, eliminating microsecond white screen flashes.
 * **Macro Grouping Hierarchy:**
   * **Group A (Headline):** `28px Roboto 300` Directive Title (`margin-bottom: 40px`).
   * **Group B (Hero Clock):** `64px JetBrains Mono 500` Countdown Clock (`margin-bottom: 40px`).
@@ -786,13 +812,13 @@ The BreakMark design system establishes a unified **Secondary Button Ecosystem**
 |  DESKTOP WORKSPACE                                                    |
 |                                                                       |
 |                                     +-----------------------+ [224px] |
-|                                     | ● 30m left (Focusing) |         |
+|                                     | ⏱️ BreakMark · Focus  |         |
 |                                     |-----------------------|         |
-|                                     | Open BreakMark Hub    |         |
-|                                     | Pause Timer        >  |---------+
-|                                     | Skip to Break         | 15m     |
-|                                     |-----------------------| 30m     |
-|                                     | Quit BreakMark        | 1 hour  |
+|                                     | ☕ Take Break Now      |         |
+|                                     | ⏸️ Pause Timer     >  |---------+
+|                                     |-----------------------| 30 Min  |
+|                                     | ⚙️ Open BreakMark     | 1 Hour  |
+|                                     | ✕ Quit BreakMark      | Until...|
 |                                     +-----------------------+---------+
 |                                       (Tray Context Menu)   (Flyout)  |
 |                                                 │                     |
@@ -804,9 +830,12 @@ The BreakMark design system establishes a unified **Secondary Button Ecosystem**
 ```
 
 * **Taskbar Dock:** Height `48px`, centered icons, `16 × 4px` amber active underline.
-* **Context Menu:** `224 × 188px`, radius `12px`, `#0D0D0D`/80 backdrop blur.
-* **Status Readout:** `● 30m left` in `#22C55E`.
-* **Submenu Flyout:** `149 × 114px`, radius `12px`, pause duration choices.
+* **Tray Icons (4 States):**
+  1. `tray-running`: Amber glyph + Green dot (`#22C55E`).
+  2. `tray-warning`: Amber glyph + Static Red warning dot (`#EF4444`) for $<60\text{s}$ remaining.
+  3. `tray-paused`: Amber glyph + Pause badge.
+  4. `tray-stopped`: Monochrome clean gray glyph (`#8E8E93`).
+* **Context Menu:** Native Win32 menu with high-contrast enabled status item (`⏱️ BreakMark · Focus (25:00)`), Unicode emojis, and Title Case pause sub-items (`30 Minutes`, `1 Hour`, `Until Tomorrow`).
 
 ---
 
@@ -814,15 +843,15 @@ The BreakMark design system establishes a unified **Secondary Button Ecosystem**
 
 | Interaction | Trigger / Condition | Timing Function | Visual Spec |
 | :--- | :--- | :--- | :--- |
-| **Tier 1 Ambient Edge Lighting** | Work timer hits `00:00` | `1.8s cubic-bezier(0.4, 0.0, 0.2, 1)` forwards | Realme UI Horizon Light: 4 center-out specular rails (`realmeEdgeExpandV` & `realmeEdgeExpandH`) + multi-stop warm amber peripheral bloom (`edgePulse`: cream `#ffe4c1`/0.45, core amber `#ff9f20`/0.6, honey falloff `#b3711a`/0.4) |
+| **Tier 1 Ambient Edge Lighting** | Work timer hits `00:00` | `1.8s cubic-bezier(0.4, 0.0, 0.2, 1)` forwards | Realme UI Horizon Light: 4 center-out specular rails + multi-stop warm amber peripheral bloom |
 | **Tier Selector Tooltip Dwell** | Hover over tier segment button | `700ms ease-out` delay (Windows 11 Fluent Standard) | Opacity `0 -> 1`, translation `translateY(4px) -> translateY(0)`. Left-anchored on Tier 1, right-anchored on Tier 4 to eliminate edge clipping |
 | **Hybrid Input Box Auto-Grow** | Typing length $\ge 38$ chars | `160ms cubic-bezier(0.16, 1, 0.3, 1)` | Capsule height expands `48px -> 78px` in 2-line column layout; collapses $< 34$ chars or on submit |
-| **Modal Entrance (Tier 2, 3, 4 & Edit)** | Modal trigger / click | `200ms cubic-bezier(0.16, 1, 0.3, 1)` | Scale `0.95 -> 1.0`, opacity `0 -> 1.0` with full desktop backdrop dimming `bg-black/60 backdrop-blur-md` |
-| **Tier 3 Skip Break Hover** | Hover on Skip Break (Esc) | `150ms ease` | Pure typography color transition `#999999 -> #FFFFFF` with zero background fill / zero pill |
-| **Tier 3 Progress Bar Pulse** | Mouse movement during break | `600ms ease-in-out` (3 cycles) | Amber warning pulse on track fill (`amberWarningPulse`) |
-| **Tier 4 Dynamic Override Glow** | `ESC` keydown / keyup | `200ms ease-out` | Dynamic cross-fade from brand amber gradient to red danger gradient while held; reverts on keyup |
+| **Modal Entrance (All Modals)** | Modal trigger / click | `220ms cubic-bezier(0.16, 1, 0.3, 1)` | Spring scale `0.96 -> 1.0`, opacity `0 -> 1.0` (`@keyframes bmAnimateIn`) |
+| **Modal Exit (All Modals)** | Close button / backdrop click | `160ms cubic-bezier(0.16, 1, 0.3, 1)` | Smooth scale `1.0 -> 0.96`, opacity `1.0 -> 0` (`@keyframes bmAnimateOut`) before DOM unmount |
+| **Tab Transitions** | Tab switch click | `200ms cubic-bezier(0.16, 1, 0.3, 1)` | Subtle 8px horizontal translation with silky ease |
+| **Zero-Flicker Overlay Reveal** | Break start / preview trigger | `requestAnimationFrame` IPC handshake | Invisible window instantiation -> DOM paint -> IPC reveal, completely preventing microsecond screen flashes |
+| **Tier 3 Skip Break Hover** | Hover on Skip Break (Esc) | `150ms ease` | Pure typography color transition `#999999 -> #FFFFFF` with zero background pill |
 | **Tier 4 Emergency ESC Loop** | `keydown` on Escape key | `10,000ms` linear (10s Penpot Spec) | Circular SVG `stroke-dashoffset` 188.5 -> 0; reset on `keyup` |
-| **Tab Crossfade** | Tab switch click | `150ms ease-out` | Opacity crossfade with zero container layout shift |
 | **Toggle Switch Slide** | Checkbox toggle | `150ms ease` | Knob translate `16px`, track `#1F1F1F -> #FEB635` |
 
 ---

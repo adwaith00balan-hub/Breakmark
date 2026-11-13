@@ -21,7 +21,7 @@ export const state = {
 
   // Rest Prompts
   promptSource: 'curated', // 'curated' | 'custom'
-  customPrompts: ["Drink cold water", "Look 20 feet away", "Roll shoulders back"],
+  customPrompts: [],
   customPromptIndex: 0,
   
   // System Harmony / Advanced
@@ -29,6 +29,7 @@ export const state = {
   afkDetection: true,
   afkThresholdMins: 3,
   presentationShield: true,
+  pauseMediaOnBreak: false,
   closeToTray: true,
   startupLaunch: true,
   
@@ -90,6 +91,7 @@ export function loadSettings() {
       state.afkThresholdMins = Math.min(15, Math.max(1, Math.round(saved.afkThresholdMins)));
     }
     if (typeof saved.presentationShield === 'boolean') state.presentationShield = saved.presentationShield;
+    if (typeof saved.pauseMediaOnBreak === 'boolean') state.pauseMediaOnBreak = saved.pauseMediaOnBreak;
     if (typeof saved.closeToTray === 'boolean') state.closeToTray = saved.closeToTray;
     if (typeof saved.startupLaunch === 'boolean') state.startupLaunch = saved.startupLaunch;
   } catch (_) {
@@ -117,6 +119,7 @@ export function saveSettings() {
       afkDetection: state.afkDetection,
       afkThresholdMins: state.afkThresholdMins,
       presentationShield: state.presentationShield,
+      pauseMediaOnBreak: state.pauseMediaOnBreak,
       closeToTray: state.closeToTray,
       startupLaunch: state.startupLaunch,
     };

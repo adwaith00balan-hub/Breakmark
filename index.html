@@ -383,6 +383,13 @@
               <i data-lucide="volume-x" class="w-3.5 h-3.5 shrink-0 text-[#feb635]"></i>
               <span>Sound muted: Watch the screen for break completion.</span>
             </div>
+
+            <!-- End Sound Unavailable Notice (Tier 1 Ambient & Tier 2 Popup are untimed) -->
+            <div id="endSoundUnavailableNotice"
+              class="hidden flex items-center gap-2 text-[11px] text-[#a1a1aa] bg-[#1a1a1a]/90 border border-[#2a2a2a] px-3 py-1.5 rounded-[6px] mt-2.5">
+              <i data-lucide="info" class="w-3.5 h-3.5 shrink-0 text-[#feb635]"></i>
+              <span>End Sound is available for Timed (Tier 3) and Strict (Tier 4) modes. Ambient and Popup breaks are instantaneous.</span>
+            </div>
           </div>
 
           <div class="penpot-settings-divider"></div>
@@ -411,13 +418,13 @@
               <!-- Header with count indicator -->
               <div class="bm-custom-phrases-header">
                 <span>Custom phrases (rotates each break)</span>
-                <span id="customPhraseCount" class="bm-custom-phrases-count">3/8 phrases</span>
+                <span id="customPhraseCount" class="bm-custom-phrases-count">0/8 phrases</span>
               </div>
 
               <!-- Gemini-Style Embedded Input Box (Hybrid Auto-Expand) -->
               <div id="phraseInputCapsule" class="bm-phrase-input-capsule">
                 <textarea id="inputNewPhrase" maxlength="60" rows="1" aria-label="New custom reminder phrase"
-                  placeholder="Add custom reminder..."
+                  placeholder="e.g. Drink water, stretch wrists, roll shoulders..."
                   class="bm-phrase-text-field bm-phrase-textarea-field"></textarea>
                 
                 <div class="bm-phrase-trailing-group">
@@ -453,9 +460,10 @@
         </div>
 
         <!-- ==================== TAB 3: ADVANCED (Penpot Screen 3: 520 × 669px) ==================== -->
-        <div id="tabAdvanced" role="tabpanel" aria-labelledby="tabBtnAdvanced" class="tab-panel hidden flex flex-col justify-between select-none grow shrink-0 pt-6 pb-3">
+        <div id="tabAdvanced" role="tabpanel" aria-labelledby="tabBtnAdvanced" class="tab-panel hidden flex flex-col select-none grow shrink-0 pt-6 pb-0 relative">
           
-          <div class="flex flex-col">
+          <!-- Advanced Settings Cards Stack -->
+          <div class="flex flex-col pb-16">
             <!-- Auto-Pause on Away (Section / AutoPauseOnAway: 472 × 110px) -->
             <div class="flex flex-col">
               <div class="flex items-center justify-between">
@@ -497,10 +505,26 @@
             <div class="flex items-center justify-between">
               <div class="pr-3">
                 <div class="text-[16px] font-normal text-white" style="font-family: Roboto, sans-serif;">Presentation Shield</div>
-                <div class="text-[12px] text-[#999999] font-sans mt-0.5">Do not disturb during full-screen apps or meetings (Quiet tray pulse only)</div>
+                <div class="text-[12px] text-[#999999] font-sans mt-0.5">Automatically pause timer and silence breaks during full-screen apps, games, or presentations</div>
               </div>
               <label class="relative inline-flex items-center cursor-pointer shrink-0">
                 <input id="togglePresentation" type="checkbox" checked aria-label="Presentation shield" class="sr-only penpot-switch-input">
+                <div class="penpot-switch-track">
+                  <div class="penpot-switch-knob"></div>
+                </div>
+              </label>
+            </div>
+
+            <div class="penpot-settings-divider"></div>
+
+            <!-- Auto-Pause Media on Strict Break -->
+            <div class="flex items-center justify-between">
+              <div class="pr-3">
+                <div class="text-[16px] font-normal text-white" style="font-family: Roboto, sans-serif;">Auto-Pause Media Players</div>
+                <div class="text-[12px] text-[#999999] font-sans mt-0.5">Send system pause to media apps (Spotify, YouTube) when Strict break starts</div>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                <input id="togglePauseMedia" type="checkbox" aria-label="Auto-pause media players during breaks" class="sr-only penpot-switch-input">
                 <div class="penpot-switch-track">
                   <div class="penpot-switch-knob"></div>
                 </div>
@@ -540,16 +564,17 @@
             </div>
           </div>
 
-          <!-- Bottom Utility Row: Version + MIT License (Left) & Send Feedback (Right) -->
-          <div class="pt-4 flex items-center justify-between text-[12px] font-sans text-[var(--semantic-text-color-muted)]">
-            <div class="flex items-center gap-2">
+          <!-- Bottom Utility Row Dock: Sticky with Backdrop Scrim (Version + MIT License Left, Send Feedback Right) -->
+          <div class="sticky bottom-0 -mx-6 px-6 pt-14 pb-4 flex items-center justify-between text-[12px] font-sans text-[var(--semantic-text-color-muted)] z-10 pointer-events-none"
+            style="background: var(--bm-dock-scrim);">
+            <div class="flex items-center gap-2 pointer-events-auto">
               <span>BreakMark v1.0</span>
               <span aria-hidden="true">·</span>
               <button id="btnOpenLicense" type="button" class="p-0 bg-transparent border-none text-inherit font-inherit cursor-pointer transition-colors duration-150 hover:text-[var(--semantic-text-color-primary)] active:scale-[0.98]" title="View MIT License">
                 <span>MIT License</span>
               </button>
             </div>
-            <button id="btnFeedback" type="button" class="p-0 bg-transparent border-none text-inherit font-inherit cursor-pointer transition-colors duration-150 hover:text-[var(--semantic-text-color-primary)] active:scale-[0.98]" title="Send Feedback">
+            <button id="btnFeedback" type="button" class="p-0 bg-transparent border-none text-inherit font-inherit cursor-pointer transition-colors duration-150 hover:text-[var(--semantic-text-color-primary)] active:scale-[0.98] pointer-events-auto" title="Send Feedback">
               <span>Send Feedback</span>
             </button>
           </div>
@@ -585,7 +610,7 @@
 
   <!-- MODAL: MIT LICENSE (Offline In-App License Viewer) -->
   <div id="modalMitLicense" role="dialog" aria-modal="true" aria-labelledby="modalMitLicenseTitle"
-    class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-6 select-none animate-in fade-in duration-200">
+    class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-6 select-none">
     <div class="bm-edit-phrase-card" style="max-width: 460px;">
       <div class="bm-modal-stroke-overlay"></div>
 
@@ -599,7 +624,7 @@
       <div class="rounded-[8px] bg-[#141414] border border-white/[0.08] p-3.5 max-h-[260px] overflow-y-auto select-text">
         <pre class="whitespace-pre-wrap font-mono text-[10.5px] leading-relaxed text-[#a1a1aa]">MIT License
 
-Copyright (c) 2026 Adwaith Balan
+Copyright (c) 2026 Adwaith B
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 
@@ -618,7 +643,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
   <!-- MODAL: EDIT CUSTOM REMINDER (Full Desktop Window Overlay & Floating 24px Dialog Card) -->
   <div id="modalEditPhrase" role="dialog" aria-modal="true" aria-labelledby="modalEditPhraseTitle"
-    class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-6 select-none animate-in fade-in duration-200">
+    class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-6 select-none">
     <div class="bm-edit-phrase-card">
       <div class="bm-modal-stroke-overlay"></div>
       
@@ -711,9 +736,6 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
       <!-- Skip Action Bar -->
       <div class="bm-modal-footer-skip">
-        <span id="tier3CheatingNotice" class="text-[11px] font-medium text-[#feb635] opacity-0 transition-opacity">
-          Rest your eyes
-        </span>
         <button id="btnTier3Skip" type="button"
           class="text-[12px] text-zinc-400 hover:text-white transition-colors duration-150 font-sans cursor-pointer bg-transparent hover:bg-transparent active:scale-95 ml-auto focus:outline-none">
           Skip Break (Esc)
@@ -724,7 +746,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
   <!-- INTERVENTION SURFACE 4: TIER 4 STRICT OVERLAY (Clean Windows Overlay & Single Floating Card) -->
   <div id="tier4StrictOverlay" role="dialog" aria-modal="true" aria-labelledby="tier4Headline" tabindex="-1"
-    class="fixed inset-0 z-50 bg-black/60 backdrop-blur-md hidden flex-col items-center justify-center p-6 select-none animate-in fade-in duration-300 outline-none">
+    class="fixed inset-0 z-50 bg-[#0d0d0d]/94 backdrop-blur-xl hidden flex-col items-center justify-center p-6 select-none outline-none">
     
     <!-- Floating Intervention Card (520px Universal Semantic Width, Radius: 24px) -->
     <div id="tier4Card" class="penpot-tier4-card shadow-2xl shadow-black/90">
@@ -763,7 +785,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
   <!-- SECONDARY MONITOR SCRIM (Used exclusively on secondary displays during multi-monitor Tier 4 strict blackouts) -->
   <div id="backdropScrimOverlay" aria-hidden="true"
-    class="fixed inset-0 z-50 bg-black/60 backdrop-blur-md hidden select-none"></div>
+    class="fixed inset-0 z-50 bg-[#0d0d0d]/94 backdrop-blur-xl hidden select-none"></div>
 
   <!-- TOAST NOTIFICATION CONTAINER (Bottom-Right OS Style) -->
   <div id="toastContainer" class="fixed bottom-14 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
@@ -798,9 +820,9 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
       <div
         class="hidden group-hover:block absolute bottom-0 right-full mr-1.5 w-[149px] h-[114px] bg-[#0d0d0d]/90 backdrop-blur-2xl border border-[#282828] rounded-[12px] shadow-2xl p-1 text-[11px]">
         <button id="menuPause30m"
-          class="w-full h-[34px] px-3 rounded-[6px] text-left hover:bg-[#242424] text-[#d4d4d8] hover:text-white cursor-pointer flex items-center">30 minutes</button>
+          class="w-full h-[34px] px-3 rounded-[6px] text-left hover:bg-[#242424] text-[#d4d4d8] hover:text-white cursor-pointer flex items-center">30 Minutes</button>
         <button id="menuPause1h"
-          class="w-full h-[34px] px-3 rounded-[6px] text-left hover:bg-[#242424] text-[#d4d4d8] hover:text-white cursor-pointer flex items-center">1 hour</button>
+          class="w-full h-[34px] px-3 rounded-[6px] text-left hover:bg-[#242424] text-[#d4d4d8] hover:text-white cursor-pointer flex items-center">1 Hour</button>
         <button id="menuPauseTomorrow"
           class="w-full h-[34px] px-3 rounded-[6px] text-left hover:bg-[#242424] text-[#d4d4d8] hover:text-white cursor-pointer flex items-center">Until Tomorrow</button>
       </div>

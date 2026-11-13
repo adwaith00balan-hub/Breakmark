@@ -11,6 +11,8 @@ import {
   isFullscreenAppActive,
   getCurrentWindowLabel,
   openBreakOverlay,
+  showOverlayWindow,
+  toggleMediaPlayback,
   syncOverlayMonitors,
   focusBreakOverlay,
   closeBreakOverlay,
@@ -94,6 +96,7 @@ export function initInterventions({
   let activeOverlayLabel = null;
   let activeBreakTicker = null;
   let isSettlingBreak = false;
+  let mediaWasPausedForBreak = false;
   const readyOverlayLabels = new Set();
   let pendingReadyResolvers = [];
 
@@ -229,6 +232,10 @@ export function initInterventions({
   } = {}) {
     isSettlingBreak = false;
     state.activeBreakTier = null;
+    if (mediaWasPausedForBreak) {
+      toggleMediaPlayback();
+      mediaWasPausedForBreak = false;
+    }
     if (state.isBreakPreview) {
       const snap = state.preBreakSnapshot;
       state.isBreakPreview = false;
@@ -292,6 +299,11 @@ export function initInterventions({
     state.activeBreakTier = null;
     activeOverlayPayload = null;
     resolveOverlayReady(null);
+
+    if (mediaWasPausedForBreak) {
+      toggleMediaPlayback();
+      mediaWasPausedForBreak = false;
+    }
 
     if (desktopTauri) {
       await closeDesktopOverlay();
@@ -373,14 +385,30 @@ export function initInterventions({
       return;
     }
 
-    if (state.presentationShield && isFullScreen && tier > 1) {
-      showToast("Presentation Shield active: Break deferred to quiet pulse.", "shield");
-      tier = 1;
+    if (state.presentationShield && isFullScreen) {
+      if (isPreview) {
+        showToast("Presentation Shield: Full-screen session active. Break preview skipped.", "shield", "amber");
+      } else {
+        showToast("Presentation Shield: Full-screen session active. Break postponed & timer paused.", "shield", "amber");
+        if (typeof pauseForDuration === 'function') {
+          pauseForDuration(null, 'Full-screen app exited — focus timer resumed.');
+        } else {
+          state.status = 'paused';
+          state.currentWorkRemaining = 30;
+          if (updateStatusDisplay) updateStatusDisplay();
+        }
+      }
+      return;
     }
 
     state.status = 'break';
     state.activeBreakTier = tier;
     if (updateStatusDisplay) updateStatusDisplay();
+
+    if (state.pauseMediaOnBreak && (tier === 4 || state.tier === 4)) {
+      toggleMediaPlayback();
+      mediaWasPausedForBreak = true;
+    }
 
     // 1. Play Start Alert chime
     playTone(state.startSound, state.startVolume);
@@ -674,7 +702,7 @@ export function initInterventions({
       elements.tier3TipText.textContent = currentPrompt;
       elements.tier3TimeLeft.textContent = formatTimeDigital(totalDuration);
       elements.tier3ProgressBar.style.width = '0%';
-      elements.tier3CheatingNotice.classList.add('opacity-0');
+      elements.tier3CheatingNotice?.classList.add('opacity-0');
       elements.tier3ProgressBar.classList.remove('progress-cheating-pulse');
 
       elements.tier3TimedModal.classList.remove('hidden');
@@ -958,20 +986,7 @@ export function initInterventions({
       }
     }
 
-    function triggerTier3CheatingPulse() {
-      if (cheatingThrottle || tier3Completing) return;
-      cheatingThrottle = true;
-      elements.tier3CheatingNotice.classList.remove('opacity-0');
-      elements.tier3ProgressBar.classList.add('progress-cheating-pulse');
-      cheatingResetTimerId = setTimeout(() => {
-        cheatingResetTimerId = null;
-        elements.tier3CheatingNotice.classList.add('opacity-0');
-        elements.tier3ProgressBar.classList.remove('progress-cheating-pulse');
-        cheatingThrottle = false;
-      }, 1200);
-    }
-
-    // Keyboard, Cheating, and Accessibility Focus Trapping (Browser Preview Mode)
+    // Keyboard and Accessibility Focus Trapping (Browser Preview Mode)
     window.addEventListener('keydown', (e) => {
       let activeModal = null;
       if (!elements.tier2PopupModal.classList.contains('hidden')) {
@@ -995,50 +1010,8 @@ export function initInterventions({
           skipTier3Break();
           return;
         }
-        if (tier3Completing) return;
-        const navOrModifierKeys = ['Tab', 'Shift', 'Control', 'Alt', 'Meta'];
-        const isActivatingSkipBtn =
-          document.activeElement === elements.btnTier3Skip && (e.key === 'Enter' || e.key === ' ');
-        if (navOrModifierKeys.includes(e.key) || isActivatingSkipBtn) {
-          return;
-        }
-
-        triggerTier3CheatingPulse();
       }
     });
-
-    window.addEventListener(
-      'mousemove',
-      (e) => {
-        if (
-          state.status !== 'break' ||
-          state.activeBreakTier !== 3 ||
-          tier3Completing ||
-          elements.tier3TimedModal.classList.contains('hidden')
-        ) {
-          return;
-        }
-        if (Date.now() - tier3OpenedAt < 600) {
-          lastPointerPos = { x: e.clientX, y: e.clientY };
-          return;
-        }
-        if (elements.btnTier3Skip && elements.btnTier3Skip.contains(e.target)) {
-          lastPointerPos = { x: e.clientX, y: e.clientY };
-          return;
-        }
-        if (!lastPointerPos) {
-          lastPointerPos = { x: e.clientX, y: e.clientY };
-          return;
-        }
-        const dx = e.clientX - lastPointerPos.x;
-        const dy = e.clientY - lastPointerPos.y;
-        if (dx * dx + dy * dy >= 196) {
-          lastPointerPos = { x: e.clientX, y: e.clientY };
-          triggerTier3CheatingPulse();
-        }
-      },
-      { passive: true }
-    );
 
     window.addEventListener('keyup', (e) => {
       if (e.key === 'Escape') cancelEscHold();
@@ -1243,6 +1216,11 @@ export async function initOverlayMode() {
         elements.tier4StrictOverlay?.focus();
       } catch (_) {}
     }
+
+    // Zero-Flicker Handshake: reveal the window only after DOM has finished rendering and layout
+    requestAnimationFrame(async () => {
+      await showOverlayWindow({ label: getCurrentWindowLabel(), focus: activeTier >= 2 });
+    });
   });
 
   await listenBridgeEvent('breakmark://break-tick', (payload) => {
@@ -1304,19 +1282,6 @@ export async function initOverlayMode() {
     });
   }
 
-  function triggerOverlayCheatingPulse() {
-    if (cheatingThrottle || tier3Completing) return;
-    cheatingThrottle = true;
-    elements.tier3CheatingNotice?.classList.remove('opacity-0');
-    elements.tier3ProgressBar?.classList.add('progress-cheating-pulse');
-    cheatingResetTimerId = setTimeout(() => {
-      cheatingResetTimerId = null;
-      elements.tier3CheatingNotice?.classList.add('opacity-0');
-      elements.tier3ProgressBar?.classList.remove('progress-cheating-pulse');
-      cheatingThrottle = false;
-    }, 1200);
-  }
-
   window.addEventListener('keydown', (e) => {
     let activeModal = null;
     if (activeTier === 2) activeModal = elements.tier2PopupModal;
@@ -1337,50 +1302,8 @@ export async function initOverlayMode() {
         sendOverlayAction('skip-tier3');
         return;
       }
-      if (tier3Completing) return;
-      const navOrModifierKeys = ['Tab', 'Shift', 'Control', 'Alt', 'Meta'];
-      const isActivatingSkipBtn =
-        document.activeElement === elements.btnTier3Skip && (e.key === 'Enter' || e.key === ' ');
-      if (navOrModifierKeys.includes(e.key) || isActivatingSkipBtn) {
-        return;
-      }
-
-      triggerOverlayCheatingPulse();
     }
   });
-
-  window.addEventListener(
-    'mousemove',
-    (e) => {
-      if (
-        activeTier !== 3 ||
-        tier3Completing ||
-        !elements.tier3TimedModal ||
-        elements.tier3TimedModal.classList.contains('hidden')
-      ) {
-        return;
-      }
-      if (Date.now() - tier3OpenedAt < 600) {
-        lastPointerPos = { x: e.clientX, y: e.clientY };
-        return;
-      }
-      if (elements.btnTier3Skip && elements.btnTier3Skip.contains(e.target)) {
-        lastPointerPos = { x: e.clientX, y: e.clientY };
-        return;
-      }
-      if (!lastPointerPos) {
-        lastPointerPos = { x: e.clientX, y: e.clientY };
-        return;
-      }
-      const dx = e.clientX - lastPointerPos.x;
-      const dy = e.clientY - lastPointerPos.y;
-      if (dx * dx + dy * dy >= 196) {
-        lastPointerPos = { x: e.clientX, y: e.clientY };
-        triggerOverlayCheatingPulse();
-      }
-    },
-    { passive: true }
-  );
 
   window.addEventListener('keyup', (e) => {
     if (e.key === 'Escape') cancelEscHold('local');

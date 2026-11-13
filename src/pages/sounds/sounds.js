@@ -18,6 +18,7 @@ export function initSoundsTab() {
     endVolReadout: document.getElementById('endVolReadout'),
     btnTestEndSound: document.getElementById('btnTestEndSound'),
     muteSafeguardAlert: document.getElementById('muteSafeguardAlert'),
+    endSoundUnavailableNotice: document.getElementById('endSoundUnavailableNotice'),
     promptSourceButtons: document.querySelectorAll('.prompt-source-btn'),
     promptGlider: document.getElementById('promptGlider'),
     customPromptsContainer: document.getElementById('customPromptsContainer'),
@@ -298,7 +299,7 @@ export function initSoundsTab() {
         }
       } else {
         elements.inputNewPhrase.disabled = false;
-        elements.inputNewPhrase.placeholder = "Add custom reminder...";
+        elements.inputNewPhrase.placeholder = "e.g. Drink water, stretch wrists, roll shoulders...";
         elements.btnAddPhrase.disabled = false;
         elements.btnAddPhrase.classList.remove('opacity-40', 'cursor-not-allowed');
       }
@@ -307,7 +308,7 @@ export function initSoundsTab() {
     if (phrases.length === 0) {
       const emptyNote = document.createElement('span');
       emptyNote.className = "bm-phrases-empty-note";
-      emptyNote.textContent = "No custom phrases. Default ergonomic tips will be used.";
+      emptyNote.textContent = "No custom phrases yet. Add your first reminder above.";
       elements.customPhrasesList.appendChild(emptyNote);
       return;
     }
@@ -395,7 +396,8 @@ export function initSoundsTab() {
     setSaveButtonState(false);
 
     if (elements.modalEditPhrase) {
-      elements.modalEditPhrase.classList.remove('hidden');
+      elements.modalEditPhrase.classList.remove('hidden', 'modal-exit');
+      elements.modalEditPhrase.classList.add('modal-enter');
     }
 
     if (window.lucide) window.lucide.createIcons();
@@ -413,32 +415,45 @@ export function initSoundsTab() {
     }, 60);
   }
 
+  let isClosingEditModal = false;
+
   function closeEditModal({ restoreIndex = null } = {}) {
+    if (!elements.modalEditPhrase || isClosingEditModal) return;
     if (editFocusTimeoutId) {
       clearTimeout(editFocusTimeoutId);
       editFocusTimeoutId = null;
     }
-    if (elements.modalEditPhrase) {
-      elements.modalEditPhrase.classList.add('hidden');
-    }
-    editingPhraseIndex = null;
-    originalPhraseText = '';
+    isClosingEditModal = true;
+    elements.modalEditPhrase.classList.remove('modal-enter');
+    elements.modalEditPhrase.classList.add('modal-exit');
 
-    let restoreTarget = null;
-    if (restoreIndex !== null && elements.customPhrasesList) {
-      const chips = elements.customPhrasesList.querySelectorAll('.bm-phrase-chip');
-      restoreTarget = chips[restoreIndex] || elements.inputNewPhrase;
-    } else if (lastEditModalTrigger && document.contains(lastEditModalTrigger)) {
-      restoreTarget = lastEditModalTrigger;
-    } else {
-      restoreTarget = elements.inputNewPhrase;
-    }
-    lastEditModalTrigger = null;
-    if (restoreTarget && typeof restoreTarget.focus === 'function') {
-      try {
-        restoreTarget.focus();
-      } catch (_) {}
-    }
+    const finalizeClose = () => {
+      elements.modalEditPhrase.removeEventListener('animationend', finalizeClose);
+      elements.modalEditPhrase.classList.remove('modal-exit');
+      elements.modalEditPhrase.classList.add('hidden');
+      isClosingEditModal = false;
+      editingPhraseIndex = null;
+      originalPhraseText = '';
+
+      let restoreTarget = null;
+      if (restoreIndex !== null && elements.customPhrasesList) {
+        const chips = elements.customPhrasesList.querySelectorAll('.bm-phrase-chip');
+        restoreTarget = chips[restoreIndex] || elements.inputNewPhrase;
+      } else if (lastEditModalTrigger && document.contains(lastEditModalTrigger)) {
+        restoreTarget = lastEditModalTrigger;
+      } else {
+        restoreTarget = elements.inputNewPhrase;
+      }
+      lastEditModalTrigger = null;
+      if (restoreTarget && typeof restoreTarget.focus === 'function') {
+        try {
+          restoreTarget.focus();
+        } catch (_) {}
+      }
+    };
+
+    elements.modalEditPhrase.addEventListener('animationend', finalizeClose, { once: true });
+    setTimeout(finalizeClose, 180);
   }
 
   function updateEditCounter(len) {

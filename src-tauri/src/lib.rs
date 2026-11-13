@@ -17,14 +17,22 @@ const OVERLAY_PREFIX: &str = "overlay";
 const BACKDROP_PREFIX: &str = "overlay-backdrop-";
 
 #[cfg(target_os = "macos")]
-const TRAY_ICON_ACTIVE: &[u8] = include_bytes!("../icons/tray-template.png");
+const TRAY_ICON_RUNNING: &[u8] = include_bytes!("../icons/tray-template.png");
+#[cfg(target_os = "macos")]
+const TRAY_ICON_WARNING: &[u8] = include_bytes!("../icons/tray-template.png");
 #[cfg(target_os = "macos")]
 const TRAY_ICON_PAUSED: &[u8] = include_bytes!("../icons/tray-template-paused.png");
+#[cfg(target_os = "macos")]
+const TRAY_ICON_STOPPED: &[u8] = include_bytes!("../icons/tray-template-paused.png");
 
 #[cfg(not(target_os = "macos"))]
-const TRAY_ICON_ACTIVE: &[u8] = include_bytes!("../icons/tray-active.png");
+const TRAY_ICON_RUNNING: &[u8] = include_bytes!("../icons/tray-running.png");
+#[cfg(not(target_os = "macos"))]
+const TRAY_ICON_WARNING: &[u8] = include_bytes!("../icons/tray-warning.png");
 #[cfg(not(target_os = "macos"))]
 const TRAY_ICON_PAUSED: &[u8] = include_bytes!("../icons/tray-paused.png");
+#[cfg(not(target_os = "macos"))]
+const TRAY_ICON_STOPPED: &[u8] = include_bytes!("../icons/tray-stopped.png");
 
 struct AppRuntimeState {
     close_to_tray: AtomicBool,
@@ -241,10 +249,12 @@ fn update_tray_state(
             .lock()
             .map_err(|_| "tray state lock poisoned".to_string())?;
         if last_variant.as_deref() != Some(icon_variant.as_str()) {
-            let icon_bytes = if icon_variant == "paused" {
-                TRAY_ICON_PAUSED
-            } else {
-                TRAY_ICON_ACTIVE
+            let icon_bytes = match icon_variant.as_str() {
+                "running" => TRAY_ICON_RUNNING,
+                "warning" => TRAY_ICON_WARNING,
+                "paused" => TRAY_ICON_PAUSED,
+                "stopped" => TRAY_ICON_STOPPED,
+                _ => TRAY_ICON_RUNNING,
             };
             if let Ok(icon) = Image::from_bytes(icon_bytes) {
                 let _ = tray.set_icon(Some(icon));
@@ -371,10 +381,8 @@ fn build_fullscreen_window(
     let _ = win.set_position(Position::Physical(phys_pos));
     let _ = win.set_size(Size::Physical(phys_size));
     let _ = win.set_ignore_cursor_events(ignore_cursor);
-    let _ = win.show();
-    if focusable && focus_on_show {
-        let _ = win.set_focus();
-    }
+    // Note: Do not show window immediately. The frontend handshake (reveal_overlay_window)
+    // reveals the window only after WebView2 has fully rendered the intervention card to guarantee 0ms flicker.
 
     Ok(())
 }
@@ -446,10 +454,6 @@ async fn open_break_overlay(
             let _ = existing.set_size(Size::Physical(phys_size));
             let _ = existing.set_ignore_cursor_events(ignore_cursor);
             let _ = existing.set_focusable(focusable);
-            let _ = existing.show();
-            if focusable {
-                let _ = existing.set_focus();
-            }
             return Ok(OverlayOpenResult {
                 label: label.clone(),
                 already_existed: true,
@@ -627,6 +631,37 @@ async fn close_break_overlay(app: AppHandle) -> Result<(), String> {
 }
 
 #[tauri::command]
+async fn reveal_overlay_window(app: AppHandle, label: String, focus: bool) -> Result<(), String> {
+    if let Some(win) = app.get_webview_window(&label) {
+        let _ = win.show();
+        if focus {
+            let _ = win.set_focus();
+        }
+    }
+    for (l, w) in app.webview_windows() {
+        if l.starts_with(BACKDROP_PREFIX) {
+            let _ = w.show();
+        }
+    }
+    Ok(())
+}
+
+#[tauri::command]
+async fn toggle_media_playback() -> Result<(), String> {
+    #[cfg(target_os = "windows")]
+    {
+        use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
+            keybd_event, KEYEVENTF_KEYUP, VK_MEDIA_PLAY_PAUSE,
+        };
+        unsafe {
+            keybd_event(VK_MEDIA_PLAY_PAUSE as u8, 0, 0, 0);
+            keybd_event(VK_MEDIA_PLAY_PAUSE as u8, 0, KEYEVENTF_KEYUP, 0);
+        }
+    }
+    Ok(())
+}
+
+#[tauri::command]
 fn exit_app(app: AppHandle) {
     app.exit(0);
 }
@@ -647,7 +682,7 @@ pub fn run() {
             initial_show_done: AtomicBool::new(false),
             timer_mode: AtomicU8::new(1),
             tray_status_item: Mutex::new(None),
-            last_icon_variant: Mutex::new(Some("active".to_string())),
+            last_icon_variant: Mutex::new(None),
             overlay_seq: AtomicU64::new(0),
             active_overlay_label: Mutex::new(None),
         })
@@ -655,18 +690,18 @@ pub fn run() {
             #[cfg(target_os = "macos")]
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
 
-            let status_item = MenuItemBuilder::with_id("status", "● Focusing")
-                .enabled(false)
+            let status_item = MenuItemBuilder::with_id("status", "⏱️ BreakMark · Ready")
+                .enabled(true)
                 .build(app)?;
             let break_now_item =
-                MenuItemBuilder::with_id("break_now", "Take Break Now").build(app)?;
-            let pause_submenu = SubmenuBuilder::with_id(app, "pause_menu", "Pause Timer")
-                .text("pause_30m", "30 minutes")
-                .text("pause_1h", "1 hour")
+                MenuItemBuilder::with_id("break_now", "☕ Take Break Now").build(app)?;
+            let pause_submenu = SubmenuBuilder::with_id(app, "pause_menu", "⏸️ Pause Timer")
+                .text("pause_30m", "30 Minutes")
+                .text("pause_1h", "1 Hour")
                 .text("pause_tomorrow", "Until Tomorrow")
                 .build()?;
-            let open_hub_item = MenuItemBuilder::with_id("open_hub", "Open BreakMark").build(app)?;
-            let quit_item = MenuItemBuilder::with_id("quit", "Quit BreakMark").build(app)?;
+            let open_hub_item = MenuItemBuilder::with_id("open_hub", "⚙️ Open BreakMark").build(app)?;
+            let quit_item = MenuItemBuilder::with_id("quit", "✕ Quit BreakMark").build(app)?;
 
             let tray_menu = MenuBuilder::new(app)
                 .item(&status_item)
@@ -682,7 +717,7 @@ pub fn run() {
                 *guard = Some(status_item);
             }
 
-            let initial_icon = Image::from_bytes(TRAY_ICON_ACTIVE)?;
+            let initial_icon = Image::from_bytes(TRAY_ICON_STOPPED)?;
             let mut tray_builder = TrayIconBuilder::with_id(TRAY_ID)
                 .icon(initial_icon)
                 .menu(&tray_menu)
@@ -712,6 +747,9 @@ pub fn run() {
                         let _ = app.emit_to(MAIN_LABEL, "breakmark://tray-action", "pause-tomorrow");
                     }
                     "open_hub" => {
+                        show_main_window(app);
+                    }
+                    "status" => {
                         show_main_window(app);
                     }
                     "quit" => {
@@ -798,6 +836,8 @@ pub fn run() {
             get_system_idle_seconds,
             is_fullscreen_app_active,
             open_break_overlay,
+            reveal_overlay_window,
+            toggle_media_playback,
             sync_overlay_monitors,
             focus_break_overlay,
             close_break_overlay,
