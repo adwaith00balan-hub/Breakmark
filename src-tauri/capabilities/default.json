@@ -1,8 +1,8 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Capability for the main BreakMark control hub window and custom tray popup",
-  "windows": ["main", "tray-popup"],
+  "description": "Capability for the main BreakMark control hub window, custom tray popup, and desktop toast window",
+  "windows": ["main", "tray-popup", "toast-popup"],
   "permissions": [
     "core:default",
     "core:event:default",

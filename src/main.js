@@ -611,6 +611,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.documentElement.classList.add('is-toast-root');
     document.documentElement.style.background = 'transparent';
     document.body.classList.add('is-toast-window');
+    document.body.style.background = 'transparent';
+    document.body.style.backgroundColor = 'transparent';
     await initToastWindowMode();
     return;
   }

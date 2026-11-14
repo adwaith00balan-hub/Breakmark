@@ -17,6 +17,7 @@ const TRAY_POPUP_LABEL: &str = "tray-popup";
 const TOAST_LABEL: &str = "toast-popup";
 const OVERLAY_PREFIX: &str = "overlay";
 const BACKDROP_PREFIX: &str = "overlay-backdrop-";
+const APP_ICON: &[u8] = include_bytes!("../icons/icon.png");
 
 #[cfg(target_os = "macos")]
 const TRAY_ICON_RUNNING: &[u8] = include_bytes!("../icons/tray-template.png");
@@ -344,18 +345,18 @@ fn show_desktop_toast(
             target_y as i32,
         )));
 
-        let _ = app.emit_to(
-            TOAST_LABEL,
-            "breakmark://toast-payload",
-            serde_json::json!({
-                "title": title,
-                "message": message,
-                "icon": icon,
-                "variant": variant
-            }),
-        );
-
         let _ = win.show();
+        let _ = win.set_always_on_top(true);
+
+        let payload = serde_json::json!({
+            "title": title,
+            "message": message,
+            "icon": icon,
+            "variant": variant
+        });
+
+        let _ = win.emit("breakmark://toast-payload", payload.clone());
+        let _ = app.emit_to(TOAST_LABEL, "breakmark://toast-payload", payload);
 
         // Native failsafe auto-hide: guarantees the toast window closes even if WebView2 background timers are throttled
         let seq = state.toast_seq.fetch_add(1, Ordering::Relaxed) + 1;
@@ -847,6 +848,12 @@ pub fn run() {
         .setup(|app| {
             #[cfg(target_os = "macos")]
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+
+            if let Some(main_win) = app.get_webview_window(MAIN_LABEL) {
+                if let Ok(app_icon) = Image::from_bytes(APP_ICON) {
+                    let _ = main_win.set_icon(app_icon);
+                }
+            }
 
             // Pre-create dedicated custom Penpot tray popup window (transparent & frameless)
             let _ = WebviewWindowBuilder::new(
