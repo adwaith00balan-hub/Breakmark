@@ -31,10 +31,10 @@ BreakMark is an engineered desktop health utility application for **Windows 11**
 ### 2.2 Multi-Scale Platform Asset Matrix (Slide 10)
 | Platform Surface | Asset Size | Canvas / Safe Area | Target Visual State |
 | :--- | :--- | :--- | :--- |
-| **Desktop Application Icon** | `512 × 512px` + multi-res `.ico` (16–256) | 100px (~19.5%) safe margin (Windows Fluent Design) | Gold Hourglass/B vector inside 312 × 312px bounding box centered within 512 × 512px canvas with symmetrical safe zone margin; powers desktop shortcut, file preview, and NSIS installer |
+| **Desktop Application Icon** | `512 × 512px` + multi-res `.ico` (16–256) | Edge-to-Edge full bleed (0px margin) | Pure gold Hourglass/B brand vector across full 512 × 512px canvas matching native Windows taskbar proportions without artificial internal padding; powers taskbar dock, desktop shortcut, and installer |
 | **Windows 11 Start Menu** | `64 × 64px` | `96px` container | Centered brand mark on acrylic tile with Fluent margin |
 | **Taskbar Dock Icon** | `40 × 40px` | `48px` dock height | `22 × 22px` SVG centered; active amber underline pill (`16 × 4px`) |
-| **Desktop Toast Notification** | `360 × 72px` | Dedicated Desktop Window (`toast-popup`) | Obsidian glass (`#0D0D0D`/95), 14px radius, gold emblem; floats above tray, auto-fades in 3.5s without Action Center accumulation, strictly for 4 high-priority milestones (1m heads-up, Tier 1 micro-break in background, break completion, AFK auto-pause) |
+| **Desktop Toast Notification** | `360 × 72px` | Dedicated Desktop Window (`toast-popup`) | Obsidian glass (`#0D0D0D`/95), 14px radius, gold/amber/emerald emblem; floats above tray, click-through (`WS_EX_TRANSPARENT`), auto-fades in 3.5s with 4.2s native auto-hide failsafe without Action Center accumulation, strictly preserving Penpot design system |
 | **System Tray (Running)** | `32 × 32px` / `24 × 24px` / `16 × 16px` | 16 × 16px pixel grid | Amber BreakMark glyph + vibrant Green status dot (`#22C55E`) at top-left, open corner notch with clean air gap |
 | **System Tray (Warning < 60s)** | `32 × 32px` / `24 × 24px` / `16 × 16px` | 16 × 16px pixel grid | Amber BreakMark glyph + static Crimson warning dot (`#EF4444`) at top-left with clean air gap (calm, non-blinking) |
 | **System Tray (Paused)** | `32 × 32px` / `24 × 24px` / `16 × 16px` | 16 × 16px pixel grid | Subtracted BreakMark brand glyph (no background circle) with dual pause pillars (`||`) rendered strictly in primary brand amber (`#FEB635`) centered within the top-left subtracted region |

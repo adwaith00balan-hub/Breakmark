@@ -43,6 +43,7 @@ struct AppRuntimeState {
     last_icon_variant: Mutex<Option<String>>,
     overlay_seq: AtomicU64,
     active_overlay_label: Mutex<Option<String>>,
+    toast_seq: AtomicU64,
 }
 
 #[derive(Serialize)]
@@ -305,12 +306,15 @@ fn show_os_notification(app: AppHandle, title: String, body: String) {
 #[tauri::command]
 fn show_desktop_toast(
     app: AppHandle,
+    state: State<'_, AppRuntimeState>,
     title: String,
     message: String,
     icon: String,
     variant: String,
 ) {
     if let Some(win) = app.get_webview_window(TOAST_LABEL) {
+        let _ = win.set_ignore_cursor_events(true);
+
         let monitor = win
             .current_monitor()
             .ok()
@@ -325,6 +329,11 @@ fn show_desktop_toast(
         let safe_scale = if scale > 0.0 { scale } else { 1.0 };
         let toast_w = 360.0 * safe_scale;
         let toast_h = 72.0 * safe_scale;
+
+        let _ = win.set_size(Size::Physical(PhysicalSize::new(
+            toast_w as u32,
+            toast_h as u32,
+        )));
 
         // Position in bottom-right corner of screen, above taskbar (standard 48px taskbar + 16px desktop padding)
         let target_x = (mon_pos.x + mon_size.width as i32) as f64 - toast_w - (16.0 * safe_scale);
@@ -347,6 +356,18 @@ fn show_desktop_toast(
         );
 
         let _ = win.show();
+
+        // Native failsafe auto-hide: guarantees the toast window closes even if WebView2 background timers are throttled
+        let seq = state.toast_seq.fetch_add(1, Ordering::Relaxed) + 1;
+        let hide_app = app.clone();
+        std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_millis(4200));
+            if hide_app.state::<AppRuntimeState>().toast_seq.load(Ordering::Relaxed) == seq {
+                if let Some(w) = hide_app.get_webview_window(TOAST_LABEL) {
+                    let _ = w.hide();
+                }
+            }
+        });
     }
 }
 
@@ -821,6 +842,7 @@ pub fn run() {
             last_icon_variant: Mutex::new(None),
             overlay_seq: AtomicU64::new(0),
             active_overlay_label: Mutex::new(None),
+            toast_seq: AtomicU64::new(0),
         })
         .setup(|app| {
             #[cfg(target_os = "macos")]
@@ -845,8 +867,8 @@ pub fn run() {
             .focusable(true)
             .build();
 
-            // Pre-create dedicated custom Penpot desktop toast notification window (non-focusable, floating)
-            let _ = WebviewWindowBuilder::new(
+            // Pre-create dedicated custom Penpot desktop toast notification window (non-focusable, floating, click-through)
+            if let Ok(toast_win) = WebviewWindowBuilder::new(
                 app,
                 TOAST_LABEL,
                 WebviewUrl::App("index.html?window=toast".into()),
@@ -862,7 +884,10 @@ pub fn run() {
             .closable(false)
             .visible(false)
             .focusable(false)
-            .build();
+            .build()
+            {
+                let _ = toast_win.set_ignore_cursor_events(true);
+            }
 
             let initial_icon = Image::from_bytes(TRAY_ICON_STOPPED)?;
             let mut tray_builder = TrayIconBuilder::with_id(TRAY_ID)

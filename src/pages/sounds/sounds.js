@@ -6,7 +6,7 @@ import { state, saveSettings } from '../../core/state.js';
 import { playTone } from '../../core/audio.js';
 import { showToast } from '../../core/toast.js';
 
-export function initSoundsTab() {
+export function initSoundsTab({ onStateChange } = {}) {
   const elements = {
     selectStartSound: document.getElementById('selectStartSound'),
     sliderStartVol: document.getElementById('sliderStartVol'),
@@ -696,6 +696,7 @@ export function initSoundsTab() {
     elements.togglePreBreak.addEventListener('change', (e) => {
       state.preBreakHeadsUp = e.target.checked;
       saveSettings();
+      if (typeof onStateChange === 'function') onStateChange();
     });
   }
 

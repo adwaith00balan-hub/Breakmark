@@ -69,8 +69,9 @@ function updateStatusDisplay() {
     if (heroCountdownCard) heroCountdownCard.classList.add('is-running');
     if (heroCountdown) heroCountdown.textContent = formatHeroCountdown(remaining);
 
-    // Check if break is imminent (< 60s) -> Variant 2: "About to end"
-    if (remaining <= 60 && remaining > 0) {
+    // Check if break is imminent (< 60s and heads-up enabled) -> Variant 2: "About to end"
+    const isImminent = state.preBreakHeadsUp && remaining <= 60 && remaining > 0;
+    if (isImminent) {
       if (heroCountdownCard) heroCountdownCard.classList.add('about-to-end');
       if (heroCountdownLabel) {
         heroCountdownLabel.className = "penpot-status-pill about-to-end";
@@ -85,16 +86,14 @@ function updateStatusDisplay() {
     }
 
     const tierNames = { 1: 'Ambient', 2: 'Popup', 3: 'Timed', 4: 'Strict' };
-    const isImminent = remaining <= 60 && remaining > 0;
-    const isHeadsUpPulsing = state.preBreakHeadsUp && isImminent;
-    const trayDynamicTooltip = isHeadsUpPulsing
+    const trayDynamicTooltip = isImminent
       ? `Break soon in ${timeText} (Tier ${state.tier}: ${tierNames[state.tier]})`
       : `Break in ${timeText} (Tier ${state.tier}: ${tierNames[state.tier]})`;
     nativeTooltip = trayDynamicTooltip;
     nativeMenuStatus = isImminent ? `About to End: ${timeText}` : `Focusing: ${timeText}`;
     nativeIconVariant = isImminent ? 'warning' : 'running';
 
-    // Status Dot Color: Red if break is imminent (< 60s), otherwise Green (Emerald)
+    // Status Dot Color: Red if break is imminent (< 60s and heads-up on), otherwise Green (Emerald)
     const dotBg = isImminent ? 'bg-[#ef4444]' : 'bg-[#22c55e]';
     if (trayStatusDot) trayStatusDot.className = `absolute -top-[2px] -left-[2px] w-[7px] h-[7px] rounded-full ${dotBg} ring-[1.5px] ring-[#0c0c0e] shadow-sm`;
 
@@ -331,7 +330,8 @@ function tickWorkClock() {
   );
 
   if (nextRemaining !== state.currentWorkRemaining) {
-    if (nextRemaining === 60 && state.preBreakHeadsUp && state.status === 'running') {
+    if (state.preBreakHeadsUp && nextRemaining <= 60 && nextRemaining > 0 && !state.headsUpFired && state.status === 'running') {
+      state.headsUpFired = true;
       showToast("Break incoming in 1 minute. Wrap up your current thought.", "timer", "amber", { osNotify: true });
     }
     state.currentWorkRemaining = nextRemaining;
@@ -394,6 +394,9 @@ function startWorkClock({ resetRemaining = false } = {}) {
   if (state.workTimerId) clearInterval(state.workTimerId);
   if (resetRemaining || state.currentWorkRemaining <= 0) {
     state.currentWorkRemaining = state.workDurationSec;
+    state.headsUpFired = false;
+  } else if (state.currentWorkRemaining > 60) {
+    state.headsUpFired = false;
   }
 
   state.status = 'running';
@@ -532,6 +535,8 @@ async function initTrayPopupMode() {
 
 // Dedicated Custom Penpot Desktop Toast Notification Window Controller (?window=toast)
 let toastHideTimer = null;
+let toastFadeTimer = null;
+
 async function initToastWindowMode() {
   const toastCard = document.getElementById('desktopToastCard');
   if (!toastCard) return;
@@ -546,6 +551,10 @@ async function initToastWindowMode() {
     if (toastHideTimer) {
       clearTimeout(toastHideTimer);
       toastHideTimer = null;
+    }
+    if (toastFadeTimer) {
+      clearTimeout(toastFadeTimer);
+      toastFadeTimer = null;
     }
 
     if (titleEl) titleEl.textContent = payload.title || 'BreakMark';
@@ -578,11 +587,12 @@ async function initToastWindowMode() {
     renderIcons(toastCard);
 
     toastCard.classList.remove('hidden', 'opacity-0');
-    toastCard.classList.add('flex', 'animate-in', 'slide-in-from-bottom-2', 'fade-in', 'duration-200');
+    toastCard.classList.add('flex', 'opacity-100', 'animate-in', 'slide-in-from-bottom-2', 'fade-in', 'duration-200');
 
     toastHideTimer = setTimeout(() => {
+      toastCard.classList.remove('opacity-100');
       toastCard.classList.add('opacity-0', 'transition-opacity', 'duration-300');
-      setTimeout(async () => {
+      toastFadeTimer = setTimeout(async () => {
         toastCard.classList.add('hidden');
         toastCard.classList.remove('flex');
         await hideDesktopToast();
@@ -649,6 +659,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       state.workEndTimestamp = null;
       state.isBreakPreview = false;
       state.preBreakSnapshot = null;
+      state.headsUpFired = false;
       if (interventions) await interventions.cancelActiveBreak();
       state.status = 'stopped';
       state.currentWorkRemaining = state.workDurationSec;
@@ -669,7 +680,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     triggerBreak: interventions.triggerBreakSession,
   });
 
-  initSoundsTab();
+  initSoundsTab({ onStateChange: updateStatusDisplay });
   initAdvancedTab({
     onAfkToggleChange: (enabled) => {
       if (!enabled && state.status === 'afk') {

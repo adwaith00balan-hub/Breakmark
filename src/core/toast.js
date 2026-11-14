@@ -12,34 +12,37 @@ export function showToast(
   const text = String(message ?? '');
   if (!text) return;
 
-  // STRICT NOTIFICATION POLICY:
-  // Only high-priority milestones (osNotify: true or nativeOnly: true) trigger desktop notifications.
-  // In-app DOM overlays inside the 520x669 window are completely eliminated.
-  if (osNotify || nativeOnly) {
-    if (isTauri()) {
-      const normalizedIcon =
-        icon === 'timer'
-          ? 'clock'
-          : icon === 'coffee'
-          ? 'coffee'
-          : icon === 'check-circle'
-          ? 'check-circle'
-          : icon === 'alert-triangle'
-          ? 'alert-triangle'
-          : 'sparkles';
+  if (isTauri()) {
+    const normalizedIcon =
+      icon === 'timer' || icon === 'clock'
+        ? 'clock'
+        : icon === 'coffee'
+        ? 'coffee'
+        : icon === 'check-circle' || icon === 'shield-check'
+        ? 'check-circle'
+        : icon === 'alert-triangle'
+        ? 'alert-triangle'
+        : icon === 'pause'
+        ? 'pause-circle'
+        : icon === 'play'
+        ? 'play'
+        : icon === 'shield'
+        ? 'shield'
+        : icon === 'power'
+        ? 'power'
+        : 'sparkles';
 
-      showDesktopToast({
-        title: 'BreakMark',
-        message: text,
-        icon: normalizedIcon,
-        variant: type,
-      });
-    } else if (typeof window !== 'undefined' && 'Notification' in window) {
-      try {
-        if (Notification.permission === 'granted') {
-          new Notification('BreakMark', { body: text, silent: true });
-        }
-      } catch (_) {}
-    }
+    showDesktopToast({
+      title: 'BreakMark',
+      message: text,
+      icon: normalizedIcon,
+      variant: type,
+    });
+  } else if (typeof window !== 'undefined' && 'Notification' in window) {
+    try {
+      if (Notification.permission === 'granted') {
+        new Notification('BreakMark', { body: text, silent: true });
+      }
+    } catch (_) {}
   }
 }

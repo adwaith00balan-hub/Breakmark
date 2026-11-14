@@ -52,6 +52,7 @@ export function initFooter({ triggerBreak, startClock, updateStatusDisplay, read
         state.workEndTimestamp = null;
         state.isBreakPreview = false;
         state.preBreakSnapshot = null;
+        state.headsUpFired = false;
         if (cancelBreak) await cancelBreak();
         state.status = 'stopped';
         state.currentWorkRemaining = state.workDurationSec;

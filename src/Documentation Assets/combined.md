@@ -347,7 +347,7 @@ Automatic system-level safeguards preventing disruptions, screen burn-in, or sta
 
 - **Cross-Platform Tray / Menu Bar:** On Windows, minimizes to the system tray; on macOS, runs with `ActivationPolicy::Accessory` using crisp monochrome template icons in the menu bar.
 - **Custom Penpot Tray Window (`tray-popup`):** Dedicated frameless webview popup (`384 × 260px`, `12px` radius) positioned dynamically above the system tray on right-click, styled with obsidian frosted glass (`#0D0D0D`/90, `backdrop-blur-2xl`, `#282828` border). Displays live reactive status pill and routes actions (`Take Break Now`, `Pause Timer` for 30m/1h/Tomorrow, `Open BreakMark`, `Quit BreakMark`). Left-click toggles main window visibility.
-- **Custom Desktop Toast Window (`toast-popup`):** Dedicated frameless, non-focusable webview window (`360 × 72px`, `14px` radius) positioned above the taskbar. Displays high-priority milestone notifications using obsidian frosted glass (`#0D0D0D`/95), auto-fading after 3.5 seconds with zero focus stealing and zero Windows Action Center accumulation.
+- **Custom Desktop Toast Window (`toast-popup`):** Dedicated frameless, click-through webview window (`360 × 72px`, `14px` radius, `WS_EX_TRANSPARENT`) positioned above the taskbar. Displays milestone notifications using obsidian frosted glass (`#0D0D0D`/95), auto-fading after 3.5 seconds with a 4.2-second native Rust auto-hide failsafe, zero focus stealing, zero cursor blocking, and zero Windows Action Center accumulation.
 - **Native Heartbeat & Close Toggle:** A background thread (`breakmark://bg-tick`) keeps hidden timers accurate even when OS WebView throttling occurs. Closing the window minimizes to tray by default, or cleanly quits (`exit_app`) when *Minimize to Tray on Close* is unchecked.
 
 ### Tauri Native Runtime
@@ -413,7 +413,7 @@ Automatic system-level safeguards preventing disruptions, screen burn-in, or sta
   │     │     │     ├── Start Sound [ Custom Dropdown + Volume (70%) + Test ]
   │     │     │     ├── End Sound [ Custom Dropdown + Volume (70%) + Test ]*
   │     │     │     ├── Rest Prompts [ Curated Ergonomic Tips | Custom Messages ]
-  │     │     │     └── Pre-Break Heads-up [ 1m Tray Pulse Toggle ]
+  │     │     │     └── Pre-Break Heads-up [ 1m Reminder Toast & Tray Indicator Toggle ]
   │     │     │
   │     │     └── [ TAB 3: ADVANCED ]
   │     │           ├── Auto-Pause on Away [ Toggle + 1–15m Stepper (3m default) ]
@@ -549,7 +549,7 @@ Automatic system-level safeguards preventing disruptions, screen burn-in, or sta
 │  (Chips max 220px with ellipsis; click to open Edit Modal)   │
 │                                                             │
 │  Pre-Break Heads-up                                         │
-│  [X] Pulse tray icon 1 minute before break starts           │
+│  [X] Show a gentle notification 1 minute before break starts│
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -560,7 +560,7 @@ Automatic system-level safeguards preventing disruptions, screen burn-in, or sta
 | **Volume Sliders & Mute Safeguard** | Range Track (`0–100%`) | • Real-time amber gradient fill matching slider thumb position.<br>• If End Volume is `0%`, reveals amber safeguard alert: *"Sound muted: Watch the screen for break completion."* |
 | **Hybrid Auto-Expanding Input Box** | Responsive Capsule (`#phraseInputCapsule`) | • **Resting State (0–37 chars):** `48px` single row. Textarea is single-line (`22px` height, no resize).<br>• **Expanded State (38–60 chars):** Smoothly expands to `78px` 2-line column layout (`.is-expanded`, `160ms ease`). Textarea expands to `38px` across full width; counter and Add button move to bottom-right.<br>• **Reset:** Backspacing $< 34$ chars or pressing `Enter` submits phrase, resets to `0/60`, and collapses capsule back to `48px`.<br>• **WCAG 2.2 AA Contrast:** Counter and placeholder use `#a1a1aa` (`zinc-400`, **6.72:1 contrast** on `#1a1a1a`). Amber warning ($\ge 54$ chars) in `#feb635` (**10.5:1 contrast**). |
 | **Custom Reminder Messages CRUD** | Pill Cloud (`.bm-phrases-cloud`) + Edit Modal (`#modalEditPhrase`) | • **Create:** Up to 8 phrases via hybrid input capsule.<br>• **Read:** Pill chips with `max-width: 220px` ellipsis. Hover tooltip displays full text.<br>• **Delete:** Dedicated `×` button on chip with red danger hover state.<br>• **Update / Edit:** Clicking chip opens full-screen dimmed Edit Modal (`fixed inset-0 z-50 bg-black/60 backdrop-blur-md`):<br>  - Card: `440px` width, strict `24px` radius (`var(--semantic-modal-radius)`), padding `24px 28px`.<br>  - Header: Section Header Token applied to title (`11px Roboto 400`, `0.44px` spacing, `rgba(255,255,255,0.5)`, uppercase).<br>  - Field: 2-line `<textarea>` (`maxlength="60"`, `13px Roboto`, `#ffffff`).<br>  - Counter: Tabular `XX/60` in `#a1a1aa` (6.72:1 contrast).<br>  - Actions: Cancel & Save Changes (Save disabled until input is modified and valid). `Enter` to save, `Escape` to cancel. |
-| **Pre-Break Heads-up** | Toggle Switch (`36 × 20px`) | When remaining work time is $\le 60\text{s}$, pulses the tray icon, updates the hero status pill to *"About to End"*, and switches tray tooltip to *"Break soon in ..."*. |
+| **Pre-Break Heads-up** | Toggle Switch (`36 × 20px`) | When remaining work time is $\le 60\text{s}$, displays a passive 4-second self-closing toast notification, switches the tray icon to the warning crimson dot, updates hero status pill to *"About to End"*, and switches tray tooltip to *"Break soon in ..."*. |
 
 #### D. Component Logic: Tab 3 (Advanced)
 

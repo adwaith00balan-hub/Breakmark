@@ -325,12 +325,20 @@ body.is-toast-window #backdropScrimOverlay {
 }
 
 body.is-toast-window #desktopToastCard {
-  display: flex !important;
   position: absolute !important;
   top: 0 !important;
   left: 0 !important;
   width: 360px !important;
   height: 72px !important;
+  pointer-events: none !important;
+}
+
+body.is-toast-window #desktopToastCard.flex {
+  display: flex !important;
+}
+
+body.is-toast-window #desktopToastCard.hidden {
+  display: none !important;
 }
 
 body.is-tray-popup #trayContextMenu {

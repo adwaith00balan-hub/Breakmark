@@ -10,7 +10,7 @@ export const state = {
   currentWorkRemaining: 45 * 60,
   currentBreakRemaining: 3 * 60,
   
-  status: 'running', // 'running' | 'paused' | 'stopped' | 'break' | 'afk'
+  status: 'stopped', // 'running' | 'paused' | 'stopped' | 'break' | 'afk'
   isWindowOpen: true,
   
   // Sounds
@@ -26,6 +26,7 @@ export const state = {
   
   // System Harmony / Advanced
   preBreakHeadsUp: true,
+  headsUpFired: false,
   afkDetection: true,
   afkThresholdMins: 3,
   presentationShield: false,
