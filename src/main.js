@@ -19,6 +19,7 @@ import {
   getSystemIdleSeconds,
   listenBridgeEvent,
   revealMainWindow,
+  getLastDesktopToastPayload,
   exitApp,
 } from './core/tauri-bridge.js';
 
@@ -392,7 +393,7 @@ function startWorkClock({ resetRemaining = false } = {}) {
   afkStartedAt = null;
   state.afkAwaySeconds = 0;
   if (state.workTimerId) clearInterval(state.workTimerId);
-  if (resetRemaining || state.currentWorkRemaining <= 0) {
+  if (resetRemaining || state.currentWorkRemaining <= 0 || state.status === 'stopped') {
     state.currentWorkRemaining = state.workDurationSec;
     state.headsUpFired = false;
   } else if (state.currentWorkRemaining > 60) {
@@ -599,11 +600,13 @@ async function initToastWindowMode() {
       }, 300);
     }, 3500);
   });
+
+  await emitToWindow('main', 'breakmark://toast-ready');
 }
 
 // Bootstrap all sub-components
 let interventions;
-document.addEventListener('DOMContentLoaded', async () => {
+async function bootstrapApp() {
   initLocalIcons();
 
   // Dedicated Custom Penpot Desktop Toast Window entrypoint (?window=toast)
@@ -613,6 +616,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.body.classList.add('is-toast-window');
     document.body.style.background = 'transparent';
     document.body.style.backgroundColor = 'transparent';
+    document.body.style.margin = '0';
+    document.body.style.padding = '0';
+    document.body.style.overflow = 'hidden';
     await initToastWindowMode();
     return;
   }
@@ -732,6 +738,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     listenBridgeEvent('breakmark://request-tray-status', () => {
       updateStatusDisplay();
+    });
+
+    listenBridgeEvent('breakmark://toast-ready', async () => {
+      const pending = getLastDesktopToastPayload();
+      if (pending) {
+        await emitToWindow('toast-popup', 'breakmark://toast-payload', pending);
+      }
     });
   } else {
     initTaskbar({
@@ -939,4 +952,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       revealMainWindow();
     });
   }
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootstrapApp);
+} else {
+  bootstrapApp();
+}

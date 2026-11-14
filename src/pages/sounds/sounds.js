@@ -697,6 +697,14 @@ export function initSoundsTab({ onStateChange } = {}) {
       state.preBreakHeadsUp = e.target.checked;
       saveSettings();
       if (typeof onStateChange === 'function') onStateChange();
+      showToast(
+        state.preBreakHeadsUp
+          ? "Pre-break heads-up enabled (1m reminder active)"
+          : "Pre-break heads-up disabled",
+        "timer",
+        "amber",
+        { osNotify: true }
+      );
     });
   }
 

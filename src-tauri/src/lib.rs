@@ -314,8 +314,6 @@ fn show_desktop_toast(
     variant: String,
 ) {
     if let Some(win) = app.get_webview_window(TOAST_LABEL) {
-        let _ = win.set_ignore_cursor_events(true);
-
         let monitor = win
             .current_monitor()
             .ok()
@@ -345,6 +343,7 @@ fn show_desktop_toast(
             target_y as i32,
         )));
 
+        let _ = win.unminimize();
         let _ = win.show();
         let _ = win.set_always_on_top(true);
 
@@ -369,6 +368,8 @@ fn show_desktop_toast(
                 }
             }
         });
+    } else {
+        show_os_notification(app.clone(), title, message);
     }
 }
 
@@ -874,8 +875,8 @@ pub fn run() {
             .focusable(true)
             .build();
 
-            // Pre-create dedicated custom Penpot desktop toast notification window (non-focusable, floating, click-through)
-            if let Ok(toast_win) = WebviewWindowBuilder::new(
+            // Pre-create dedicated custom Penpot desktop toast notification window
+            let _ = WebviewWindowBuilder::new(
                 app,
                 TOAST_LABEL,
                 WebviewUrl::App("index.html?window=toast".into()),
@@ -890,11 +891,8 @@ pub fn run() {
             .resizable(false)
             .closable(false)
             .visible(false)
-            .focusable(false)
-            .build()
-            {
-                let _ = toast_win.set_ignore_cursor_events(true);
-            }
+            .focusable(true)
+            .build();
 
             let initial_icon = Image::from_bytes(TRAY_ICON_STOPPED)?;
             let mut tray_builder = TrayIconBuilder::with_id(TRAY_ID)

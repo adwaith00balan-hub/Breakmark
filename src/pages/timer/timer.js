@@ -136,6 +136,7 @@ export function initTimerTab({ onStateChange, triggerBreak }) {
     state.breakDurationSec = totalBreakSec > 0 ? totalBreakSec : 30;
     if (state.status === 'stopped') {
       state.currentWorkRemaining = totalWorkSec;
+      state.headsUpFired = false;
     }
 
     updatePresetChipsUI();

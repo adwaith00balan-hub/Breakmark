@@ -1,7 +1,7 @@
 // =========================================================================
 // DESKTOP TOAST NOTIFICATION ENGINE
 // =========================================================================
-import { isTauri, showDesktopToast } from './tauri-bridge.js';
+import { isTauri, showDesktopToast, showOsNotification } from './tauri-bridge.js';
 
 export function showToast(
   message,
@@ -38,6 +38,10 @@ export function showToast(
       icon: normalizedIcon,
       variant: type,
     });
+
+    if (osNotify || nativeOnly) {
+      showOsNotification('BreakMark', text);
+    }
   } else if (typeof window !== 'undefined' && 'Notification' in window) {
     try {
       if (Notification.permission === 'granted') {

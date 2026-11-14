@@ -14,40 +14,59 @@ export function isTauri() {
   );
 }
 
-export function isOverlayWindow() {
-  if (!isTauri() || typeof window === 'undefined') return false;
+export function getWindowLabel() {
+  if (typeof window === 'undefined') return '';
   try {
-    return new URLSearchParams(window.location.search).get('window') === 'overlay';
-  } catch (_) {
-    return false;
-  }
+    const search = new URLSearchParams(window.location.search).get('window');
+    if (search) return search;
+  } catch (_) {}
+  try {
+    const hash = new URLSearchParams(window.location.hash.replace(/^#/, '')).get('window');
+    if (hash) return hash;
+  } catch (_) {}
+  try {
+    const href = window.location.href;
+    const match = href.match(/[?&]window=([^&#]+)/);
+    if (match) return decodeURIComponent(match[1]);
+  } catch (_) {}
+  try {
+    if (window.__TAURI_INTERNALS__?.metadata?.currentWindow?.label) {
+      return window.__TAURI_INTERNALS__.metadata.currentWindow.label;
+    }
+  } catch (_) {}
+  try {
+    if (window.__TAURI_INTERNALS__?.metadata?.currentWebview?.label) {
+      return window.__TAURI_INTERNALS__.metadata.currentWebview.label;
+    }
+  } catch (_) {}
+  try {
+    return getCurrentWindow()?.label || '';
+  } catch (_) {}
+  return '';
+}
+
+export function isOverlayWindow() {
+  if (!isTauri()) return false;
+  const label = getWindowLabel();
+  return label === 'overlay' || (label.startsWith('overlay') && !label.includes('backdrop'));
 }
 
 export function isBackdropWindow() {
-  if (!isTauri() || typeof window === 'undefined') return false;
-  try {
-    return new URLSearchParams(window.location.search).get('window') === 'backdrop';
-  } catch (_) {
-    return false;
-  }
+  if (!isTauri()) return false;
+  const label = getWindowLabel();
+  return label === 'backdrop' || label.startsWith('overlay-backdrop-');
 }
 
 export function isTrayWindow() {
-  if (!isTauri() || typeof window === 'undefined') return false;
-  try {
-    return new URLSearchParams(window.location.search).get('window') === 'tray';
-  } catch (_) {
-    return false;
-  }
+  if (!isTauri()) return false;
+  const label = getWindowLabel();
+  return label === 'tray-popup' || label === 'tray';
 }
 
 export function isToastWindow() {
-  if (!isTauri() || typeof window === 'undefined') return false;
-  try {
-    return new URLSearchParams(window.location.search).get('window') === 'toast';
-  } catch (_) {
-    return false;
-  }
+  if (!isTauri()) return false;
+  const label = getWindowLabel();
+  return label === 'toast-popup' || label === 'toast';
 }
 
 export async function hideTrayPopup() {
@@ -59,18 +78,26 @@ export async function hideTrayPopup() {
   }
 }
 
+let lastDesktopToastPayload = null;
+
 export async function showDesktopToast({ title = 'BreakMark', message = '', icon = 'sparkles', variant = 'default' } = {}) {
+  const payload = {
+    title: String(title),
+    message: String(message),
+    icon: String(icon),
+    variant: String(variant),
+  };
+  lastDesktopToastPayload = payload;
   if (!isTauri()) return;
   try {
-    await invoke('show_desktop_toast', {
-      title: String(title),
-      message: String(message),
-      icon: String(icon),
-      variant: String(variant),
-    });
+    await invoke('show_desktop_toast', payload);
   } catch (err) {
     console.warn('[tauri-bridge] show_desktop_toast failed:', err);
   }
+}
+
+export function getLastDesktopToastPayload() {
+  return lastDesktopToastPayload;
 }
 
 export async function hideDesktopToast() {

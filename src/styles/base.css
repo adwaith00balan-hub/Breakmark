@@ -307,6 +307,18 @@ body.is-tray-popup #backdropScrimOverlay {
   display: none !important;
 }
 
+html.is-toast-root,
+body.is-toast-window {
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  width: 360px !important;
+  height: 72px !important;
+  user-select: none !important;
+}
+
 body:not(.is-toast-window) #desktopToastCard {
   display: none !important;
 }
@@ -330,7 +342,9 @@ body.is-toast-window #desktopToastCard {
   left: 0 !important;
   width: 360px !important;
   height: 72px !important;
+  box-sizing: border-box !important;
   pointer-events: none !important;
+  z-index: 999999 !important;
 }
 
 body.is-toast-window #desktopToastCard.flex {
