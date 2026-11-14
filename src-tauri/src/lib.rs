@@ -14,6 +14,7 @@ use tauri_plugin_notification::NotificationExt;
 const TRAY_ID: &str = "main-tray";
 const MAIN_LABEL: &str = "main";
 const TRAY_POPUP_LABEL: &str = "tray-popup";
+const TOAST_LABEL: &str = "toast-popup";
 const OVERLAY_PREFIX: &str = "overlay";
 const BACKDROP_PREFIX: &str = "overlay-backdrop-";
 
@@ -299,6 +300,61 @@ fn show_os_notification(app: AppHandle, title: String, body: String) {
         .title(title)
         .body(body)
         .show();
+}
+
+#[tauri::command]
+fn show_desktop_toast(
+    app: AppHandle,
+    title: String,
+    message: String,
+    icon: String,
+    variant: String,
+) {
+    if let Some(win) = app.get_webview_window(TOAST_LABEL) {
+        let monitor = win
+            .current_monitor()
+            .ok()
+            .flatten()
+            .or_else(|| app.primary_monitor().ok().flatten());
+        let (mon_pos, mon_size, scale) = if let Some(m) = monitor {
+            (*m.position(), *m.size(), m.scale_factor())
+        } else {
+            (PhysicalPosition::new(0, 0), PhysicalSize::new(1920, 1080), 1.0)
+        };
+
+        let safe_scale = if scale > 0.0 { scale } else { 1.0 };
+        let toast_w = 360.0 * safe_scale;
+        let toast_h = 72.0 * safe_scale;
+
+        // Position in bottom-right corner of screen, above taskbar (standard 48px taskbar + 16px desktop padding)
+        let target_x = (mon_pos.x + mon_size.width as i32) as f64 - toast_w - (16.0 * safe_scale);
+        let target_y = (mon_pos.y + mon_size.height as i32) as f64 - toast_h - (60.0 * safe_scale);
+
+        let _ = win.set_position(Position::Physical(PhysicalPosition::new(
+            target_x as i32,
+            target_y as i32,
+        )));
+
+        let _ = app.emit_to(
+            TOAST_LABEL,
+            "breakmark://toast-payload",
+            serde_json::json!({
+                "title": title,
+                "message": message,
+                "icon": icon,
+                "variant": variant
+            }),
+        );
+
+        let _ = win.show();
+    }
+}
+
+#[tauri::command]
+fn hide_desktop_toast(app: AppHandle) {
+    if let Some(win) = app.get_webview_window(TOAST_LABEL) {
+        let _ = win.hide();
+    }
 }
 
 fn toggle_tray_popup(app: &AppHandle, click_pos: PhysicalPosition<f64>) {
@@ -789,6 +845,25 @@ pub fn run() {
             .focusable(true)
             .build();
 
+            // Pre-create dedicated custom Penpot desktop toast notification window (non-focusable, floating)
+            let _ = WebviewWindowBuilder::new(
+                app,
+                TOAST_LABEL,
+                WebviewUrl::App("index.html?window=toast".into()),
+            )
+            .title("BreakMark Notification")
+            .inner_size(360.0, 72.0)
+            .decorations(false)
+            .transparent(true)
+            .always_on_top(true)
+            .skip_taskbar(true)
+            .shadow(false)
+            .resizable(false)
+            .closable(false)
+            .visible(false)
+            .focusable(false)
+            .build();
+
             let initial_icon = Image::from_bytes(TRAY_ICON_STOPPED)?;
             let mut tray_builder = TrayIconBuilder::with_id(TRAY_ID)
                 .icon(initial_icon)
@@ -886,6 +961,11 @@ pub fn run() {
                 if let WindowEvent::Focused(false) = event {
                     let _ = window.hide();
                 }
+            } else if window.label() == TOAST_LABEL {
+                if let WindowEvent::CloseRequested { api, .. } = event {
+                    api.prevent_close();
+                    let _ = window.hide();
+                }
             } else if window.label().starts_with(OVERLAY_PREFIX) {
                 if let WindowEvent::CloseRequested { api, .. } = event {
                     api.prevent_close();
@@ -899,6 +979,8 @@ pub fn run() {
             reveal_main_window,
             hide_tray_popup,
             show_os_notification,
+            show_desktop_toast,
+            hide_desktop_toast,
             get_system_idle_seconds,
             is_fullscreen_app_active,
             open_break_overlay,

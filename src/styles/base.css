@@ -266,7 +266,9 @@ html.is-overlay-root,
 body.is-backdrop,
 html.is-backdrop-root,
 body.is-tray-popup,
-html.is-tray-root {
+html.is-tray-root,
+body.is-toast-window,
+html.is-toast-root {
   background: transparent !important;
   width: 100vw;
   height: 100vh;
@@ -278,14 +280,14 @@ html.is-tray-root {
 body.is-overlay #desktopCanvas,
 body.is-overlay #desktopTaskbar,
 body.is-overlay #trayContextMenu,
-body.is-overlay #toastContainer,
+body.is-overlay #desktopToastCard,
 body.is-overlay #modalMitLicense,
 body.is-overlay #modalEditPhrase,
 body.is-overlay #backdropScrimOverlay,
 body.is-backdrop #desktopCanvas,
 body.is-backdrop #desktopTaskbar,
 body.is-backdrop #trayContextMenu,
-body.is-backdrop #toastContainer,
+body.is-backdrop #desktopToastCard,
 body.is-backdrop #modalMitLicense,
 body.is-backdrop #modalEditPhrase,
 body.is-backdrop #ambientEdgeOverlay,
@@ -294,7 +296,7 @@ body.is-backdrop #tier3TimedModal,
 body.is-backdrop #tier4StrictOverlay,
 body.is-tray-popup #desktopCanvas,
 body.is-tray-popup #desktopTaskbar,
-body.is-tray-popup #toastContainer,
+body.is-tray-popup #desktopToastCard,
 body.is-tray-popup #modalMitLicense,
 body.is-tray-popup #modalEditPhrase,
 body.is-tray-popup #ambientEdgeOverlay,
@@ -303,6 +305,32 @@ body.is-tray-popup #tier3TimedModal,
 body.is-tray-popup #tier4StrictOverlay,
 body.is-tray-popup #backdropScrimOverlay {
   display: none !important;
+}
+
+body:not(.is-toast-window) #desktopToastCard {
+  display: none !important;
+}
+
+body.is-toast-window #desktopCanvas,
+body.is-toast-window #desktopTaskbar,
+body.is-toast-window #trayContextMenu,
+body.is-toast-window #modalMitLicense,
+body.is-toast-window #modalEditPhrase,
+body.is-toast-window #ambientEdgeOverlay,
+body.is-toast-window #tier2PopupModal,
+body.is-toast-window #tier3TimedModal,
+body.is-toast-window #tier4StrictOverlay,
+body.is-toast-window #backdropScrimOverlay {
+  display: none !important;
+}
+
+body.is-toast-window #desktopToastCard {
+  display: flex !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 360px !important;
+  height: 72px !important;
 }
 
 body.is-tray-popup #trayContextMenu {

@@ -346,7 +346,8 @@ Automatic system-level safeguards preventing disruptions, screen burn-in, or sta
 ### System Tray Residency & Background Heartbeat
 
 - **Cross-Platform Tray / Menu Bar:** On Windows, minimizes to the system tray; on macOS, runs with `ActivationPolicy::Accessory` using crisp monochrome template icons in the menu bar.
-- **Custom Penpot Tray Window (`tray-popup`):** Dedicated frameless webview popup (`384 × 260px`, `12px` radius) positioned dynamically above the system tray on right-click, styled with obsidian frosted glass (`#0D0D0D`/90, `backdrop-blur-2xl`, `#282828` border). Displays live reactive status pill and routes actions (`Take Break Now`, `Pause Timer` for 30m/1h/Tomorrow, `Open Settings`, `Quit BreakMark`). Left-click toggles main window visibility.
+- **Custom Penpot Tray Window (`tray-popup`):** Dedicated frameless webview popup (`384 × 260px`, `12px` radius) positioned dynamically above the system tray on right-click, styled with obsidian frosted glass (`#0D0D0D`/90, `backdrop-blur-2xl`, `#282828` border). Displays live reactive status pill and routes actions (`Take Break Now`, `Pause Timer` for 30m/1h/Tomorrow, `Open BreakMark`, `Quit BreakMark`). Left-click toggles main window visibility.
+- **Custom Desktop Toast Window (`toast-popup`):** Dedicated frameless, non-focusable webview window (`360 × 72px`, `14px` radius) positioned above the taskbar. Displays high-priority milestone notifications using obsidian frosted glass (`#0D0D0D`/95), auto-fading after 3.5 seconds with zero focus stealing and zero Windows Action Center accumulation.
 - **Native Heartbeat & Close Toggle:** A background thread (`breakmark://bg-tick`) keeps hidden timers accurate even when OS WebView throttling occurs. Closing the window minimizes to tray by default, or cleanly quits (`exit_app`) when *Minimize to Tray on Close* is unchecked.
 
 ### Tauri Native Runtime
@@ -467,7 +468,7 @@ Automatic system-level safeguards preventing disruptions, screen burn-in, or sta
 
 | **Interaction / Item** | **Element Type** | **System & Operational Logic** |
 | --- | --- | --- |
-| **Tray Icon States** | Dynamic Asset (16 × 16px Grid) | • **Running:** Amber glyph + Green dot (`#22C55E`) anchored top-left `(6, 6)`, 3.5px air gap (clears rows 0–1, cols 0–1)<br>• **Warning ($\le 60\text{s}$):** Amber glyph + static Red dot (`#EF4444`) with 3.5px air gap<br>• **Paused:** Amber glyph + crisp pause pillars (`\|\|`) at `x=4.5, 7.5`<br>• **Stopped:** Monochrome neutral gray glyph (`#8E8E93`) |
+| **Tray Icon States** | Dynamic Asset (16 × 16px Grid) | • **Running:** Amber glyph + Green dot (`#22C55E`) anchored top-left with open corner notch and clean air gap<br>• **Warning ($\le 60\text{s}$):** Amber glyph + static Red dot (`#EF4444`) with clean air gap<br>• **Paused:** Amber glyph + crisp pause pillars (`\|\|`) in brand amber (`#FEB635`), no circle badge<br>• **Stopped / Ready:** Pure, un-subtracted BreakMark "B" brand glyph in full gold gradient (`#FFCF4B` → `#FF7B00`) with zero cutouts, zero dots, and zero gray |
 | **Hover Tooltip** | System Readout | • **Session Running:** `"Break in [time] (Tier [N]: [Name])"` (switches to `"Break soon in [time]..."` when $\le 60\text{s}$ and Pre-Break Heads-up is on)<br>• **Paused / Stopped:** `"BreakMark: Ready to focus"` or `"Paused: Idle"`<br>• **Idle / AFK:** `"Paused: Idle ([X]m AFK)"`<br>• **Active Break:** `"BreakMark: Break in progress"` |
 | **Left-Click** | Gesture | Toggles Main Control Hub between visible focused window and hidden tray background with 340ms enter / 240ms exit animation (`show_menu_on_left_click: false`). |
 | **Status Readout** | Navigation Item | Live reactive status pill (`#trayMenuStatusPill`) reflecting state in real time (`● Focusing`, `● About to End`, `● Paused`). |

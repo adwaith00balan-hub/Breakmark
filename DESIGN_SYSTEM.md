@@ -34,11 +34,11 @@ BreakMark is an engineered desktop health utility application for **Windows 11**
 | **Desktop Application Icon** | `512 × 512px` + multi-res `.ico` (16–256) | 100px (~19.5%) safe margin (Windows Fluent Design) | Gold Hourglass/B vector inside 312 × 312px bounding box centered within 512 × 512px canvas with symmetrical safe zone margin; powers desktop shortcut, file preview, and NSIS installer |
 | **Windows 11 Start Menu** | `64 × 64px` | `96px` container | Centered brand mark on acrylic tile with Fluent margin |
 | **Taskbar Dock Icon** | `40 × 40px` | `48px` dock height | `22 × 22px` SVG centered; active amber underline pill (`16 × 4px`) |
-| **Notification Toast Icon** | `32 × 32px` | `48px` toast header | Compact brand emblem; dispatches to native Windows Action Center strictly for high-priority milestones (1m heads-up, Tier 1 micro-break in background, break completion, AFK auto-pause) |
-| **System Tray (Running)** | `32 × 32px` / `24 × 24px` / `16 × 16px` | 16 × 16px pixel grid | Amber BreakMark glyph + vibrant Green status dot (`#22C55E`) at top-left `(cx: 6.0, cy: 6.0, r: 5.0)`, 9.5px subtraction mask creating 3.5px air gap (clears rows 0–1, cols 0–1) |
-| **System Tray (Warning < 60s)** | `32 × 32px` / `24 × 24px` / `16 × 16px` | 16 × 16px pixel grid | Amber BreakMark glyph + static Crimson warning dot (`#EF4444`) at top-left with 3.5px air gap (calm, non-blinking) |
+| **Desktop Toast Notification** | `360 × 72px` | Dedicated Desktop Window (`toast-popup`) | Obsidian glass (`#0D0D0D`/95), 14px radius, gold emblem; floats above tray, auto-fades in 3.5s without Action Center accumulation, strictly for 4 high-priority milestones (1m heads-up, Tier 1 micro-break in background, break completion, AFK auto-pause) |
+| **System Tray (Running)** | `32 × 32px` / `24 × 24px` / `16 × 16px` | 16 × 16px pixel grid | Amber BreakMark glyph + vibrant Green status dot (`#22C55E`) at top-left, open corner notch with clean air gap |
+| **System Tray (Warning < 60s)** | `32 × 32px` / `24 × 24px` / `16 × 16px` | 16 × 16px pixel grid | Amber BreakMark glyph + static Crimson warning dot (`#EF4444`) at top-left with clean air gap (calm, non-blinking) |
 | **System Tray (Paused)** | `32 × 32px` / `24 × 24px` / `16 × 16px` | 16 × 16px pixel grid | Subtracted BreakMark brand glyph (no background circle) with dual pause pillars (`||`) rendered strictly in primary brand amber (`#FEB635`) centered within the top-left subtracted region |
-| **System Tray (Stopped / Ready)** | `32 × 32px` / `24 × 24px` / `16 × 16px` | 16 × 16px pixel grid | Refined monochrome neutral gray glyph (`#8E8E93`) |
+| **System Tray (Stopped / Ready)** | `32 × 32px` / `24 × 24px` / `16 × 16px` | 16 × 16px pixel grid | Pure, un-subtracted BreakMark "B" brand glyph in full gold gradient (`#FFCF4B` → `#FF7B00`) with zero cutouts, zero dots, and zero gray |
 | **Window TitleBar Brand Mark** | `20 × 20px` | `115 × 19px` header | Combined Icon + `BREAKMARK` text; controls limited to Minimize and Close (Option A: fixed utility geometry) |
 
 ---
@@ -834,11 +834,12 @@ The BreakMark design system establishes a unified **Secondary Button Ecosystem**
 
 * **Taskbar Dock:** Height `48px`, centered icons, `16 × 4px` amber active underline.
 * **Tray Icons (4 States on 16 × 16px Grid):**
-  1. `tray-running`: Amber glyph + Green dot (`#22C55E`) anchored at top-left `(6, 6)`, 3.5px air gap (clears rows 0–1, cols 0–1).
+  1. `tray-running`: Amber glyph + Green dot (`#22C55E`) anchored at top-left with open corner notch and clean air gap.
   2. `tray-warning`: Amber glyph + Static Red warning dot (`#EF4444`) for $<60\text{s}$ remaining.
-  3. `tray-paused`: Amber glyph + crisp pause pillars (`||`) centered at `x = 4.5` and `x = 7.5` separated by 2px air gap.
-  4. `tray-stopped`: Monochrome clean gray glyph (`#8E8E93`).
+  3. `tray-paused`: Amber glyph + crisp pause pillars (`||`) in brand amber (`#FEB635`), no circle badge.
+  4. `tray-stopped`: Pure, un-subtracted BreakMark "B" brand glyph in full gold gradient (`#FFCF4B` → `#FF7B00`) with zero cutouts, zero dots, and zero gray.
 * **Custom Tray Popup Window (`tray-popup`):** Dedicated frameless, transparent webview popup window (`384 × 260px`, `12px` radius) positioned dynamically above the system tray on right-click. Built with Penpot design tokens (`#0D0D0D`/90, `backdrop-blur-2xl`, `#282828` border) and auto-hiding on blur. Left-click on tray icon toggles the main window. Direct IPC action dispatch routes controls seamlessly to the core state machine.
+* **Custom Desktop Toast Window (`toast-popup`):** Dedicated frameless, non-focusable webview window (`360 × 72px`, `14px` radius) positioned dynamically above the taskbar. Displays high-priority milestones with obsidian glass (`#0D0D0D`/95), auto-fading in 3.5 seconds with zero focus stealing and zero Windows Action Center accumulation.
 
 ---
 

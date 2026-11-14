@@ -244,16 +244,6 @@ export function initInterventions({
       if (typeof onPreviewComplete === 'function') {
         onPreviewComplete(snap, outcome);
       }
-
-      if (outcome === 'sleep') {
-        showToast("System woke from sleep. Break preview closed.", "timer");
-      } else if (outcome === 'skip') {
-        showToast("Preview skipped.", "skip-forward", "amber");
-      } else if (outcome === 'emergency-exit') {
-        showToast("Preview emergency exit tested.", "alert-triangle", "amber");
-      } else {
-        showToast("Preview ended.", "sparkles");
-      }
       return;
     }
 
@@ -272,10 +262,8 @@ export function initInterventions({
     state.currentWorkRemaining = state.workDurationSec;
     if (onBreakComplete) onBreakComplete();
 
-    if (outcome === 'sleep') {
-      showToast("System woke from sleep. Fresh focus session started.", "timer");
-    } else if (toastMsg) {
-      showToast(toastMsg, toastIcon, toastType, { osNotify: outcome === 'complete' });
+    if (outcome === 'complete' && toastMsg) {
+      showToast(toastMsg, toastIcon, toastType, { osNotify: true });
     }
   }
 
@@ -350,9 +338,6 @@ export function initInterventions({
 
   async function triggerBreakSession(tier, { isPreview = false } = {}) {
     if (state.status === 'break' && !state.isBreakPreview) {
-      if (isPreview) {
-        showToast('A break is already in progress.', 'info');
-      }
       return;
     }
 
@@ -405,7 +390,7 @@ export function initInterventions({
 
     if (state.presentationShield && isFullScreen) {
       if (isPreview) {
-        showToast("Presentation Shield: Full-screen session active. Break preview skipped.", "shield", "amber");
+        return;
       } else {
         showToast("Presentation Shield: Full-screen session active. Break postponed & timer paused.", "shield", "amber");
         if (typeof pauseForDuration === 'function') {
@@ -504,7 +489,9 @@ export function initInterventions({
       }
 
       if (tier === 1) {
-        showToast("Time for a micro-break! Look 20ft away for 20 seconds.", "coffee", "default", { osNotify: true });
+        if (!isPreview) {
+          showToast("Time for a micro-break! Look 20ft away for 20 seconds.", "coffee", "default", { osNotify: true });
+        }
         const tier1EndAt = Date.now() + 1850;
         const completeTier1 = async () => {
           if (isSettlingBreak || state.status !== 'break' || overlayRunSeq !== runId) return;
@@ -665,7 +652,9 @@ export function initInterventions({
     }
 
     if (tier === 1) {
-      showToast("Time for a micro-break! Look 20ft away for 20 seconds.", "coffee", "default");
+      if (!isPreview) {
+        showToast("Time for a micro-break! Look 20ft away for 20 seconds.", "coffee", "default", { osNotify: true });
+      }
       // TIER 1: AMBIENT NUDGE (1.8s Realme-Style Center-Out Organic Edge Breath)
       elements.ambientEdgeOverlay.classList.remove('opacity-0');
       elements.ambientEdgeOverlay.classList.add('opacity-100', 'ambient-screen-pulse');

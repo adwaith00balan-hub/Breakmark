@@ -41,12 +41,44 @@ export function isTrayWindow() {
   }
 }
 
+export function isToastWindow() {
+  if (!isTauri() || typeof window === 'undefined') return false;
+  try {
+    return new URLSearchParams(window.location.search).get('window') === 'toast';
+  } catch (_) {
+    return false;
+  }
+}
+
 export async function hideTrayPopup() {
   if (!isTauri()) return;
   try {
     await invoke('hide_tray_popup');
   } catch (err) {
     console.warn('[tauri-bridge] hide_tray_popup failed:', err);
+  }
+}
+
+export async function showDesktopToast({ title = 'BreakMark', message = '', icon = 'sparkles', variant = 'default' } = {}) {
+  if (!isTauri()) return;
+  try {
+    await invoke('show_desktop_toast', {
+      title: String(title),
+      message: String(message),
+      icon: String(icon),
+      variant: String(variant),
+    });
+  } catch (err) {
+    console.warn('[tauri-bridge] show_desktop_toast failed:', err);
+  }
+}
+
+export async function hideDesktopToast() {
+  if (!isTauri()) return;
+  try {
+    await invoke('hide_desktop_toast');
+  } catch (err) {
+    console.warn('[tauri-bridge] hide_desktop_toast failed:', err);
   }
 }
 

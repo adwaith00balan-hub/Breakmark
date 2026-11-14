@@ -10,7 +10,9 @@ import {
   isOverlayWindow,
   isBackdropWindow,
   isTrayWindow,
+  isToastWindow,
   hideTrayPopup,
+  hideDesktopToast,
   emitToWindow,
   syncTrayState,
   syncTimerMode,
@@ -320,7 +322,6 @@ function tickWorkClock() {
     state.currentWorkRemaining = state.workDurationSec;
     state.workEndTimestamp = now + state.workDurationSec * 1000;
     updateStatusDisplay();
-    showToast('System woke from sleep. Work session reset cleanly.', 'timer');
     return;
   }
 
@@ -361,7 +362,6 @@ function checkTimedPauseExpiry() {
   const msg = pauseResumeToastMsg || 'Pause period ended — focus session resumed.';
   clearPauseAutoResume();
   startWorkClock({ resetRemaining: false });
-  showToast(msg, 'play');
   return true;
 }
 
@@ -423,10 +423,8 @@ function onPreviewComplete(snap) {
     if (snap.pauseEndTimestamp) {
       const remainingPauseMs = snap.pauseEndTimestamp - Date.now();
       if (remainingPauseMs <= 0) {
-        const msg = pauseResumeToastMsg || 'Pause period ended — focus session resumed.';
         clearPauseAutoResume();
         startWorkClock({ resetRemaining: false });
-        showToast(msg, 'play');
         return;
       }
       clearPauseAutoResume();
@@ -532,10 +530,80 @@ async function initTrayPopupMode() {
   });
 }
 
+// Dedicated Custom Penpot Desktop Toast Notification Window Controller (?window=toast)
+let toastHideTimer = null;
+async function initToastWindowMode() {
+  const toastCard = document.getElementById('desktopToastCard');
+  if (!toastCard) return;
+
+  const titleEl = document.getElementById('desktopToastTitle');
+  const bodyEl = document.getElementById('desktopToastBody');
+  const iconEl = document.getElementById('desktopToastIcon');
+  const iconWrap = document.getElementById('desktopToastIconWrap');
+
+  await listenBridgeEvent('breakmark://toast-payload', (payload) => {
+    if (!payload) return;
+    if (toastHideTimer) {
+      clearTimeout(toastHideTimer);
+      toastHideTimer = null;
+    }
+
+    if (titleEl) titleEl.textContent = payload.title || 'BreakMark';
+    if (bodyEl) bodyEl.textContent = payload.message || '';
+
+    const icon = payload.icon || 'sparkles';
+    const variant = payload.variant || 'default';
+
+    if (iconEl) {
+      iconEl.setAttribute('data-lucide', icon);
+      if (variant === 'amber') {
+        iconEl.className = 'w-5 h-5 text-amber-400';
+      } else if (variant === 'red') {
+        iconEl.className = 'w-5 h-5 text-red-400';
+      } else {
+        iconEl.className = 'w-5 h-5 text-[#22c55e]';
+      }
+    }
+
+    if (iconWrap) {
+      if (variant === 'amber') {
+        iconWrap.className = 'w-10 h-10 rounded-full bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0';
+      } else if (variant === 'red') {
+        iconWrap.className = 'w-10 h-10 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center shrink-0';
+      } else {
+        iconWrap.className = 'w-10 h-10 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0';
+      }
+    }
+
+    renderIcons(toastCard);
+
+    toastCard.classList.remove('hidden', 'opacity-0');
+    toastCard.classList.add('flex', 'animate-in', 'slide-in-from-bottom-2', 'fade-in', 'duration-200');
+
+    toastHideTimer = setTimeout(() => {
+      toastCard.classList.add('opacity-0', 'transition-opacity', 'duration-300');
+      setTimeout(async () => {
+        toastCard.classList.add('hidden');
+        toastCard.classList.remove('flex');
+        await hideDesktopToast();
+      }, 300);
+    }, 3500);
+  });
+}
+
 // Bootstrap all sub-components
 let interventions;
 document.addEventListener('DOMContentLoaded', async () => {
   initLocalIcons();
+
+  // Dedicated Custom Penpot Desktop Toast Window entrypoint (?window=toast)
+  if (isToastWindow()) {
+    document.documentElement.classList.add('is-toast-root');
+    document.documentElement.style.background = 'transparent';
+    document.body.classList.add('is-toast-window');
+    await initToastWindowMode();
+    return;
+  }
 
   // Dedicated Custom Penpot Tray Popup Window entrypoint (?window=tray)
   if (isTrayWindow()) {
@@ -631,14 +699,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         await interventions.cancelActiveBreak();
         if (state.currentWorkRemaining <= 0) state.currentWorkRemaining = state.workDurationSec;
         pauseForDuration(30 * 60 * 1000, '30-minute pause ended — work session resumed.');
-        showToast("Timer paused for 30 minutes", "pause", "amber");
       } else if (action === 'pause-1h') {
         state.isBreakPreview = false;
         state.preBreakSnapshot = null;
         await interventions.cancelActiveBreak();
         if (state.currentWorkRemaining <= 0) state.currentWorkRemaining = state.workDurationSec;
         pauseForDuration(60 * 60 * 1000, '1-hour pause ended — work session resumed.');
-        showToast("Timer paused for 1 hour", "pause", "amber");
       } else if (action === 'pause-tomorrow') {
         state.isBreakPreview = false;
         state.preBreakSnapshot = null;
@@ -648,7 +714,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         const tomorrow9am = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 9, 0, 0, 0);
         const msUntilTomorrow = Math.max(60 * 1000, tomorrow9am.getTime() - now.getTime());
         pauseForDuration(msUntilTomorrow, 'Good morning! BreakMark work session resumed.');
-        showToast("Timer paused until tomorrow morning", "moon", "amber");
       }
     });
 
@@ -734,9 +799,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Natural Break Rule: If away for >= break duration, refresh session to default
     if (awayDurationSec >= state.breakDurationSec) {
       state.currentWorkRemaining = state.workDurationSec;
-      showToast("Welcome back! Natural break detected: Session refreshed.", "coffee");
-    } else {
-      showToast("Welcome back! Session resumed.", "play");
     }
     startWorkClock({ resetRemaining: false });
   }
@@ -864,12 +926,4 @@ document.addEventListener('DOMContentLoaded', async () => {
       revealMainWindow();
     });
   }
-
-  setTimeout(() => {
-    const startMins = Math.round(state.workDurationSec / 60);
-    const hrs = Math.floor(startMins / 60);
-    const mins = startMins % 60;
-    const label = hrs > 0 ? (mins > 0 ? `${hrs}h ${mins}m` : `${hrs}h`) : `${mins}m`;
-    showToast(`BreakMark ready in system tray. Click Start Session to begin (${label}).`, "timer");
-  }, 500);
 });
