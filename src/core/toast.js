@@ -4,28 +4,27 @@
 import { renderIcons } from './icons.js';
 import { isTauri, showOsNotification } from './tauri-bridge.js';
 
-export function showToast(message, icon = 'info', type = 'default', { nativeOnly = false, inApp = true } = {}) {
+export function showToast(message, icon = 'info', type = 'default', { nativeOnly = false, inApp = true, osNotify = false } = {}) {
   const text = String(message ?? '');
 
-  // Dispatch Native OS Desktop Notification via Tauri (Windows Action Center near tray)
-  if (isTauri()) {
-    showOsNotification('BreakMark', text);
+  // Dispatch Native OS Desktop Notification strictly if explicitly requested (e.g., high-priority milestone)
+  if (osNotify || nativeOnly) {
+    if (isTauri()) {
+      showOsNotification('BreakMark', text);
+    } else if (typeof window !== 'undefined' && 'Notification' in window) {
+      try {
+        if (Notification.permission === 'granted') {
+          new Notification('BreakMark', { body: text, silent: true });
+        } else if (Notification.permission !== 'denied') {
+          Notification.requestPermission().then((perm) => {
+            if (perm === 'granted') {
+              new Notification('BreakMark', { body: text, silent: true });
+            }
+          });
+        }
+      } catch (_) {}
+    }
     if (nativeOnly) return;
-  }
-
-  // If in browser environment, attempt web Notification API
-  if (!isTauri() && typeof window !== 'undefined' && 'Notification' in window) {
-    try {
-      if (Notification.permission === 'granted') {
-        new Notification('BreakMark', { body: text, silent: true });
-      } else if (Notification.permission !== 'denied') {
-        Notification.requestPermission().then((perm) => {
-          if (perm === 'granted') {
-            new Notification('BreakMark', { body: text, silent: true });
-          }
-        });
-      }
-    } catch (_) {}
   }
 
   if (!inApp) return;

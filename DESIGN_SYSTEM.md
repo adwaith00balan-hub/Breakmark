@@ -31,15 +31,15 @@ BreakMark is an engineered desktop health utility application for **Windows 11**
 ### 2.2 Multi-Scale Platform Asset Matrix (Slide 10)
 | Platform Surface | Asset Size | Canvas / Safe Area | Target Visual State |
 | :--- | :--- | :--- | :--- |
-| **Desktop Application Icon** | `512 × 512px` + multi-res `.ico` (16–256) | 100px (~19.5%) safe margin (Windows Fluent Design) | Gold Hourglass/B vector inside 312 × 312px bounding box centered within 512 × 512px canvas with symmetrical safe zone margin |
+| **Desktop Application Icon** | `512 × 512px` + multi-res `.ico` (16–256) | 100px (~19.5%) safe margin (Windows Fluent Design) | Gold Hourglass/B vector inside 312 × 312px bounding box centered within 512 × 512px canvas with symmetrical safe zone margin; powers desktop shortcut, file preview, and NSIS installer |
 | **Windows 11 Start Menu** | `64 × 64px` | `96px` container | Centered brand mark on acrylic tile with Fluent margin |
 | **Taskbar Dock Icon** | `40 × 40px` | `48px` dock height | `22 × 22px` SVG centered; active amber underline pill (`16 × 4px`) |
-| **Notification Toast Icon** | `32 × 32px` | `48px` toast header | Compact brand emblem; dispatches to native Windows Action Center via `tauri-plugin-notification` |
+| **Notification Toast Icon** | `32 × 32px` | `48px` toast header | Compact brand emblem; dispatches to native Windows Action Center strictly for high-priority milestones (1m heads-up, Tier 1 micro-break in background, break completion, AFK auto-pause) |
 | **System Tray (Running)** | `32 × 32px` / `24 × 24px` / `16 × 16px` | 16 × 16px pixel grid | Amber BreakMark glyph + vibrant Green status dot (`#22C55E`) at top-left `(cx: 6.0, cy: 6.0, r: 5.0)`, 9.5px subtraction mask creating 3.5px air gap (clears rows 0–1, cols 0–1) |
 | **System Tray (Warning < 60s)** | `32 × 32px` / `24 × 24px` / `16 × 16px` | 16 × 16px pixel grid | Amber BreakMark glyph + static Crimson warning dot (`#EF4444`) at top-left with 3.5px air gap (calm, non-blinking) |
-| **System Tray (Paused)** | `32 × 32px` / `24 × 24px` / `16 × 16px` | 16 × 16px pixel grid | Amber BreakMark glyph + crisp antialiased white pause pillars (`||`) centered at `x = 4.5` and `x = 7.5` separated by 2px air gap |
+| **System Tray (Paused)** | `32 × 32px` / `24 × 24px` / `16 × 16px` | 16 × 16px pixel grid | Subtracted BreakMark brand glyph (no background circle) with dual pause pillars (`||`) rendered strictly in primary brand amber (`#FEB635`) centered within the top-left subtracted region |
 | **System Tray (Stopped / Ready)** | `32 × 32px` / `24 × 24px` / `16 × 16px` | 16 × 16px pixel grid | Refined monochrome neutral gray glyph (`#8E8E93`) |
-| **Window TitleBar Brand Mark** | `20 × 20px` | `115 × 19px` header | Combined Icon + `BREAKMARK` text |
+| **Window TitleBar Brand Mark** | `20 × 20px` | `115 × 19px` header | Combined Icon + `BREAKMARK` text; controls limited to Minimize and Close (Option A: fixed utility geometry) |
 
 ---
 

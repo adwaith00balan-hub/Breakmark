@@ -275,7 +275,7 @@ export function initInterventions({
     if (outcome === 'sleep') {
       showToast("System woke from sleep. Fresh focus session started.", "timer");
     } else if (toastMsg) {
-      showToast(toastMsg, toastIcon, toastType);
+      showToast(toastMsg, toastIcon, toastType, { osNotify: outcome === 'complete' });
     }
   }
 
@@ -504,7 +504,7 @@ export function initInterventions({
       }
 
       if (tier === 1) {
-        showToast("Time for a micro-break! Look 20ft away for 20 seconds.", "coffee", "default");
+        showToast("Time for a micro-break! Look 20ft away for 20 seconds.", "coffee", "default", { osNotify: true });
         const tier1EndAt = Date.now() + 1850;
         const completeTier1 = async () => {
           if (isSettlingBreak || state.status !== 'break' || overlayRunSeq !== runId) return;
@@ -638,7 +638,7 @@ export function initInterventions({
               tier3Completing = true;
               tier3CompleteAt = Date.now() + 600;
               if (!state.isBreakPreview) {
-                showToast("Break complete! Ready to refocus.", "check-circle", "default");
+                showToast("Break complete! Ready to refocus.", "check-circle", "default", { osNotify: true });
               }
               tier3FinishTimeout = setTimeout(completeTier3Desktop, 600);
             } else {
@@ -766,7 +766,7 @@ export function initInterventions({
           tier3Completing = true;
           playTone(state.endSound, state.endVolume);
           if (!state.isBreakPreview) {
-            showToast("Break complete! Ready to refocus.", "check-circle", "default");
+            showToast("Break complete! Ready to refocus.", "check-circle", "default", { osNotify: true });
           }
 
           tier3FinishTimeout = setTimeout(() => {

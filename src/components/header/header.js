@@ -17,7 +17,6 @@ export function initHeader(callbacks = {}) {
   const mainHub = document.getElementById('mainControlHub');
   const taskbarActiveLine = document.getElementById('taskbarActiveLine');
   const btnWinMinimize = document.getElementById('btnWinMinimize');
-  const btnWinMaximize = document.getElementById('btnWinMaximize');
   const btnWinClose = document.getElementById('btnWinClose');
   const windowTitleBar = document.getElementById('windowTitleBar');
   const desktopCanvas = document.getElementById('desktopCanvas');
@@ -139,11 +138,6 @@ export function initHeader(callbacks = {}) {
     });
   }
 
-  if (btnWinMaximize) {
-    btnWinMaximize.addEventListener('click', () => {
-      showToast("Window locked at native 520px adaptive utility geometry", "square");
-    });
-  }
 
   if (btnWinClose) {
     btnWinClose.addEventListener('click', async () => {

@@ -399,7 +399,7 @@ Automatic system-level safeguards preventing disruptions, screen burn-in, or sta
   ├── 2.0 MAIN CONTROL HUB (520 × 669 px Fixed)
   │     ├── 2.1 Window Header Bar (TitleBar SVG + Window Controls)
   │     │     ├── BreakMark Title Bar SVG
-  │     │     └── Window Controls [ Minimize | Maximize (locked 520×669) | Close ]
+  │     │     └── Window Controls [ Minimize | Close ] (Fixed utility geometry 520×669)
   │     │
   │     ├── 2.2 Segmented Tab Navigation
   │     │     ├── [ TAB 1: TIMER ]

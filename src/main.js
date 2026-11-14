@@ -3,7 +3,7 @@
 // =========================================================================
 import './styles/base.css';
 import { state, formatHeroCountdown, formatStatusDisplay } from './core/state.js';
-import { initLocalIcons, setLucideIcon } from './core/icons.js';
+import { initLocalIcons, setLucideIcon, renderIcons } from './core/icons.js';
 import { showToast } from './core/toast.js';
 import {
   isTauri,
@@ -52,8 +52,15 @@ function updateStatusDisplay() {
   const previewTileLabel = document.getElementById('previewTileLabel');
   const taskbarActiveLine = document.getElementById('taskbarActiveLine');
 
+  const updateTrayPill = (iconName, text, colorClass) => {
+    if (!trayMenuStatusPill) return;
+    trayMenuStatusPill.className = `flex items-center gap-1.5 ${colorClass} font-medium`;
+    trayMenuStatusPill.innerHTML = `<i data-lucide="${iconName}" class="w-3.5 h-3.5 shrink-0"></i><span>${text}</span>`;
+    renderIcons(trayMenuStatusPill);
+  };
+
   let nativeTooltip = 'BreakMark';
-  let nativeMenuStatus = '● Ready to focus';
+  let nativeMenuStatus = 'Ready to focus';
   let nativeIconVariant = 'active';
 
   if (state.status === 'running') {
@@ -82,7 +89,7 @@ function updateStatusDisplay() {
       ? `Break soon in ${timeText} (Tier ${state.tier}: ${tierNames[state.tier]})`
       : `Break in ${timeText} (Tier ${state.tier}: ${tierNames[state.tier]})`;
     nativeTooltip = trayDynamicTooltip;
-    nativeMenuStatus = isImminent ? `⏱️ About to End: ${timeText}` : `⏱️ Focusing: ${timeText}`;
+    nativeMenuStatus = isImminent ? `About to End: ${timeText}` : `Focusing: ${timeText}`;
     nativeIconVariant = isImminent ? 'warning' : 'running';
 
     // Status Dot Color: Red if break is imminent (< 60s), otherwise Green (Emerald)
@@ -91,14 +98,10 @@ function updateStatusDisplay() {
 
     if (trayTooltip) trayTooltip.textContent = trayDynamicTooltip;
     if (systemTrayIcon) systemTrayIcon.title = trayDynamicTooltip;
-    if (trayMenuStatusPill) {
-      if (isImminent) {
-        trayMenuStatusPill.textContent = `● About to End`;
-        trayMenuStatusPill.className = "text-[#fe7171] font-medium";
-      } else {
-        trayMenuStatusPill.textContent = `● Focusing: ${timeText}`;
-        trayMenuStatusPill.className = "text-[#22c55e] font-medium";
-      }
+    if (isImminent) {
+      updateTrayPill('alert-triangle', `About to End (${timeText})`, 'text-[#fe7171]');
+    } else {
+      updateTrayPill('clock', `Focusing: ${timeText}`, 'text-[#22c55e]');
     }
 
     if (btnPauseResume) {
@@ -116,7 +119,7 @@ function updateStatusDisplay() {
 
   } else if (state.status === 'paused') {
     nativeTooltip = 'BreakMark: Timer Paused';
-    nativeMenuStatus = `⏸️ Timer Paused (${timeText})`;
+    nativeMenuStatus = `Timer Paused (${timeText})`;
     nativeIconVariant = 'paused';
 
     if (heroCountdownCard) {
@@ -132,10 +135,7 @@ function updateStatusDisplay() {
     if (trayStatusDot) trayStatusDot.className = "absolute -top-[2px] -left-[2px] w-[7px] h-[7px] rounded-full bg-[#f59e0b] ring-[1.5px] ring-[#0c0c0e] shadow-sm";
     if (trayTooltip) trayTooltip.textContent = "BreakMark: Timer Paused";
     if (systemTrayIcon) systemTrayIcon.title = "BreakMark: Timer Paused";
-    if (trayMenuStatusPill) {
-      trayMenuStatusPill.textContent = `● Paused (${timeText})`;
-      trayMenuStatusPill.className = "text-[#feb635] font-medium";
-    }
+    updateTrayPill('pause-circle', `Paused (${timeText})`, 'text-[#feb635]');
 
     if (btnPauseResume) {
       btnPauseResume.disabled = false;
@@ -152,7 +152,7 @@ function updateStatusDisplay() {
 
   } else if (state.status === 'stopped') {
     nativeTooltip = 'BreakMark: Ready to Focus';
-    nativeMenuStatus = `⏱️ BreakMark · Ready (${formatStatusDisplay(state.workDurationSec)})`;
+    nativeMenuStatus = `Ready (${formatStatusDisplay(state.workDurationSec)})`;
     nativeIconVariant = 'stopped';
 
     if (heroCountdownCard) {
@@ -168,10 +168,7 @@ function updateStatusDisplay() {
     if (trayStatusDot) trayStatusDot.className = "absolute -top-[2px] -left-[2px] w-[7px] h-[7px] rounded-full bg-[#71717a] ring-[1.5px] ring-[#0c0c0e] shadow-sm";
     if (trayTooltip) trayTooltip.textContent = "BreakMark: Ready to Focus";
     if (systemTrayIcon) systemTrayIcon.title = "BreakMark: Ready to Focus";
-    if (trayMenuStatusPill) {
-      trayMenuStatusPill.textContent = `● Ready (${formatStatusDisplay(state.workDurationSec)})`;
-      trayMenuStatusPill.className = "text-[#999999] font-medium";
-    }
+    updateTrayPill('check-circle', `Ready (${formatStatusDisplay(state.workDurationSec)})`, 'text-[#999999]');
 
     if (btnPauseResume) {
       btnPauseResume.disabled = true;
@@ -189,7 +186,7 @@ function updateStatusDisplay() {
   } else if (state.status === 'afk') {
     const afkMins = Math.floor(state.afkAwaySeconds / 60);
     nativeTooltip = `BreakMark: Idle (${afkMins}m AFK)`;
-    nativeMenuStatus = `💤 Idle (${afkMins}m)`;
+    nativeMenuStatus = `Idle (${afkMins}m)`;
     nativeIconVariant = 'paused';
 
     if (heroCountdownCard) {
@@ -205,10 +202,7 @@ function updateStatusDisplay() {
     if (trayStatusDot) trayStatusDot.className = "absolute -top-[2px] -left-[2px] w-[7px] h-[7px] rounded-full bg-[#22d3ee] ring-[1.5px] ring-[#0c0c0e] shadow-sm";
     if (trayTooltip) trayTooltip.textContent = `Paused: Idle (${afkMins}m AFK)`;
     if (systemTrayIcon) systemTrayIcon.title = trayTooltip.textContent;
-    if (trayMenuStatusPill) {
-      trayMenuStatusPill.textContent = `● Idle (${afkMins}m)`;
-      trayMenuStatusPill.className = "text-[#feb635] font-medium";
-    }
+    updateTrayPill('moon', `Idle (${afkMins}m)`, 'text-[#feb635]');
 
     if (btnPauseResume) {
       btnPauseResume.disabled = false;
@@ -225,7 +219,7 @@ function updateStatusDisplay() {
 
   } else if (state.status === 'break') {
     nativeTooltip = 'BreakMark: Break in progress';
-    nativeMenuStatus = '☕ Break in progress';
+    nativeMenuStatus = 'Break in progress';
     nativeIconVariant = 'running';
 
     if (heroCountdownCard) {
@@ -241,10 +235,7 @@ function updateStatusDisplay() {
     if (trayStatusDot) trayStatusDot.className = "absolute -top-[2px] -left-[2px] w-[7px] h-[7px] rounded-full bg-[#38bdf8] ring-[1.5px] ring-[#0c0c0e] shadow-sm";
     if (trayTooltip) trayTooltip.textContent = "Break in progress";
     if (systemTrayIcon) systemTrayIcon.title = "Break in progress";
-    if (trayMenuStatusPill) {
-      trayMenuStatusPill.textContent = `● Break in progress`;
-      trayMenuStatusPill.className = "text-[#38bdf8] font-medium";
-    }
+    updateTrayPill('coffee', 'Break in progress', 'text-[#38bdf8]');
 
     if (btnPauseResume) {
       btnPauseResume.disabled = true;
@@ -340,7 +331,7 @@ function tickWorkClock() {
 
   if (nextRemaining !== state.currentWorkRemaining) {
     if (nextRemaining === 60 && state.preBreakHeadsUp && state.status === 'running') {
-      showToast("Break incoming in 1 minute. Wrap up your current thought.", "timer", "amber");
+      showToast("Break incoming in 1 minute. Wrap up your current thought.", "timer", "amber", { osNotify: true });
     }
     state.currentWorkRemaining = nextRemaining;
     updateStatusDisplay();
@@ -512,16 +503,27 @@ async function initTrayPopupMode() {
 
   await listenBridgeEvent('breakmark://tray-status-update', (payload) => {
     if (!statusPill) return;
-    if (payload?.status) statusPill.textContent = payload.status;
     const variant = payload?.variant || 'running';
-    statusPill.className =
+    const statusText = payload?.status || '';
+    const iconName =
       variant === 'warning'
-        ? 'text-[#ef4444] font-medium'
+        ? 'alert-triangle'
         : variant === 'paused'
-        ? 'text-[#f59e0b] font-medium'
+        ? 'pause-circle'
         : variant === 'stopped'
-        ? 'text-[#71717a] font-medium'
-        : 'text-[#22c55e] font-medium';
+        ? 'check-circle'
+        : 'clock';
+    const colorClass =
+      variant === 'warning'
+        ? 'text-[#fe7171]'
+        : variant === 'paused'
+        ? 'text-[#feb635]'
+        : variant === 'stopped'
+        ? 'text-[#999999]'
+        : 'text-[#22c55e]';
+    statusPill.className = `flex items-center gap-1.5 ${colorClass} font-medium`;
+    statusPill.innerHTML = `<i data-lucide="${iconName}" class="w-3.5 h-3.5 shrink-0"></i><span>${statusText}</span>`;
+    renderIcons(statusPill);
   });
 
   await listenBridgeEvent('breakmark://tray-popup-opened', async () => {
@@ -781,7 +783,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
             state.workEndTimestamp = null;
             updateStatusDisplay();
-            showToast(`Inactivity detected (${state.afkThresholdMins}m). Session auto-paused.`, "coffee");
+            showToast(`Inactivity detected (${state.afkThresholdMins}m). Session auto-paused.`, "coffee", "default", { osNotify: true });
           }
         } else if (state.status === 'afk') {
           const elapsedWallAfk = afkStartedAt ? Math.floor((Date.now() - afkStartedAt) / 1000) : osIdle;
@@ -815,7 +817,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
         state.workEndTimestamp = null;
         updateStatusDisplay();
-        showToast(`Inactivity detected (${state.afkThresholdMins}m). Session auto-paused.`, "coffee");
+        showToast(`Inactivity detected (${state.afkThresholdMins}m). Session auto-paused.`, "coffee", "default", { osNotify: true });
       }
     } else if (state.status === 'afk') {
       state.afkAwaySeconds = Math.floor((Date.now() - lastActiveTimestamp) / 1000);
@@ -845,13 +847,17 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   if (desktopTauri) {
+    let initialRevealHandled = false;
     listenBridgeEvent('breakmark://window-revealed', () => {
-      if (mainHub) {
-        mainHub.classList.remove('hub-animate-out');
-        mainHub.classList.remove('hub-animate-in');
-        void mainHub.offsetWidth;
-        mainHub.classList.add('hub-animate-in');
+      if (!mainHub) return;
+      if (!initialRevealHandled) {
+        initialRevealHandled = true;
+        return;
       }
+      mainHub.classList.remove('hub-animate-out');
+      mainHub.classList.remove('hub-animate-in');
+      void mainHub.offsetWidth;
+      mainHub.classList.add('hub-animate-in');
     });
 
     requestAnimationFrame(() => {
