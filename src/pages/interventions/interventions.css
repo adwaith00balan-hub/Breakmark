@@ -146,18 +146,6 @@
 
 
 /* Cheating pulse on Timed Break progress bar */
-@keyframes amberWarningPulse {
-  0%, 100% {
-    background-color: rgb(244 244 245);
-  }
-  50% {
-    background-color: rgb(245 158 11);
-  }
-}
-.progress-cheating-pulse {
-  animation: amberWarningPulse 0.6s ease-in-out 3;
-}
-
 /* =========================================================================
    UNIFIED MODAL SEMANTIC LAYOUT CLASSES
    ========================================================================= */
@@ -270,4 +258,21 @@
   align-items: center;
   justify-content: space-between;
   padding-top: 4px;
+}
+
+/* Tier 3 Ergonomic Cheating Reminder Amber Pulse */
+@keyframes cheatingPulse {
+  0%, 100% {
+    background-color: #feb635;
+    box-shadow: 0 0 14px rgba(254, 182, 53, 0.75);
+  }
+  50% {
+    background-color: #f59e0b;
+    box-shadow: 0 0 4px rgba(254, 182, 53, 0.35);
+  }
+}
+
+.progress-cheating-pulse {
+  animation: cheatingPulse 0.8s ease-in-out infinite !important;
+  background-color: #feb635 !important;
 }

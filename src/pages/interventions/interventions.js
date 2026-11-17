@@ -8,7 +8,6 @@ import { showToast } from '../../core/toast.js';
 import { renderIcons } from '../../core/icons.js';
 import {
   isTauri,
-  isFullscreenAppActive,
   getCurrentWindowLabel,
   openBreakOverlay,
   showOverlayWindow,
@@ -30,7 +29,6 @@ function getInterventionElements() {
     tier3TimeLeft: document.getElementById('tier3TimeLeft'),
     tier3ProgressBar: document.getElementById('tier3ProgressBar'),
     tier3TipText: document.getElementById('tier3TipText'),
-    tier3CheatingNotice: document.getElementById('tier3CheatingNotice'),
     btnTier3Skip: document.getElementById('btnTier3Skip'),
     tier4StrictOverlay: document.getElementById('tier4StrictOverlay'),
     tier4Card: document.getElementById('tier4Card'),
@@ -69,6 +67,110 @@ function handleTabFocusTrap(e, activeModal) {
   }
 }
 
+function createTier3CheatingDetector({ getModal, getTip, getProgressBar, isCompleting }) {
+  let cheatingTimer = null;
+  let cheatingActive = false;
+  let originalPrompt = '';
+  let lastPointerX = null;
+  let lastPointerY = null;
+  let openedAt = 0;
+
+  function trigger(fallbackPrompt = '') {
+    const tipEl = getTip();
+    const barEl = getProgressBar();
+    if (!tipEl || !barEl || isCompleting()) return;
+
+    if (!cheatingActive) {
+      cheatingActive = true;
+      if (!originalPrompt) {
+        originalPrompt = tipEl.textContent?.trim() || fallbackPrompt || '';
+      }
+      tipEl.innerHTML = `<span class="inline-flex items-center justify-center gap-2.5 text-[#feb635]"><i data-lucide="eye" class="w-6 h-6 shrink-0 text-[#feb635]"></i><span>Rest your eyes</span></span>`;
+      renderIcons(tipEl);
+      barEl.classList.add('progress-cheating-pulse');
+    }
+
+    if (cheatingTimer) {
+      clearTimeout(cheatingTimer);
+    }
+    cheatingTimer = setTimeout(() => {
+      cheatingActive = false;
+      cheatingTimer = null;
+      if (barEl) barEl.classList.remove('progress-cheating-pulse');
+      if (tipEl) {
+        tipEl.textContent = originalPrompt || fallbackPrompt || '';
+      }
+    }, 1500);
+  }
+
+  function onPointerMove(e) {
+    const modal = getModal();
+    if (!modal || modal.classList.contains('hidden') || isCompleting()) return;
+    if (Date.now() - openedAt < 600) return;
+
+    if (lastPointerX === null || lastPointerY === null) {
+      lastPointerX = e.clientX;
+      lastPointerY = e.clientY;
+      return;
+    }
+
+    const dx = Math.abs(e.clientX - lastPointerX);
+    const dy = Math.abs(e.clientY - lastPointerY);
+    if (dx >= 14 || dy >= 14) {
+      lastPointerX = e.clientX;
+      lastPointerY = e.clientY;
+      trigger(originalPrompt);
+    }
+  }
+
+  function onKeyDown(e) {
+    const modal = getModal();
+    if (!modal || modal.classList.contains('hidden') || isCompleting()) return;
+    if (Date.now() - openedAt < 600) return;
+
+    const ignoredKeys = ['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Tab', 'Escape'];
+    if (ignoredKeys.includes(e.key)) return;
+
+    trigger(originalPrompt);
+  }
+
+  function start(promptText) {
+    clear();
+    openedAt = Date.now();
+    originalPrompt = promptText || '';
+    lastPointerX = null;
+    lastPointerY = null;
+    window.addEventListener('mousemove', onPointerMove, { passive: true });
+    window.addEventListener('keydown', onKeyDown, { passive: true });
+  }
+
+  function clear() {
+    if (cheatingTimer) {
+      clearTimeout(cheatingTimer);
+      cheatingTimer = null;
+    }
+    window.removeEventListener('mousemove', onPointerMove);
+    window.removeEventListener('keydown', onKeyDown);
+    cheatingActive = false;
+    lastPointerX = null;
+    lastPointerY = null;
+    openedAt = 0;
+    const barEl = getProgressBar();
+    if (barEl) barEl.classList.remove('progress-cheating-pulse');
+    const tipEl = getTip();
+    if (tipEl && originalPrompt) {
+      tipEl.textContent = originalPrompt;
+    }
+    originalPrompt = '';
+  }
+
+  return {
+    start,
+    clear,
+    trigger,
+  };
+}
+
 export function initInterventions({
   onBreakComplete,
   onPreviewComplete,
@@ -79,11 +181,14 @@ export function initInterventions({
   const desktopTauri = isTauri();
   const elements = getInterventionElements();
 
-  let cheatingThrottle = false;
-  let cheatingResetTimerId = null;
-  let tier3OpenedAt = 0;
-  let lastPointerPos = null;
   let tier3Completing = false;
+
+  const tier3CheatingDetector = createTier3CheatingDetector({
+    getModal: () => elements.tier3TimedModal,
+    getTip: () => elements.tier3TipText,
+    getProgressBar: () => elements.tier3ProgressBar,
+    isCompleting: () => tier3Completing || state.status !== 'break' || state.activeBreakTier !== 3,
+  });
   let lastFocusedElement = null;
   let focusDelayTimerId = null;
   let tier1Timeout = null;
@@ -193,10 +298,6 @@ export function initInterventions({
       clearTimeout(tier2GuardTimeout);
       tier2GuardTimeout = null;
     }
-    if (cheatingResetTimerId) {
-      clearTimeout(cheatingResetTimerId);
-      cheatingResetTimerId = null;
-    }
     if (focusDelayTimerId) {
       clearTimeout(focusDelayTimerId);
       focusDelayTimerId = null;
@@ -213,15 +314,12 @@ export function initInterventions({
       clearInterval(state.escHoldTimerId);
       state.escHoldTimerId = null;
     }
-    cheatingThrottle = false;
     tier3Completing = false;
+    tier3CheatingDetector.clear();
     if (!keepSettling) {
       isSettlingBreak = false;
     }
     activeBreakTicker = null;
-    lastPointerPos = null;
-    elements.tier3CheatingNotice?.classList.add('opacity-0');
-    elements.tier3ProgressBar?.classList.remove('progress-cheating-pulse');
   }
 
   function finishBreakOutcome({
@@ -348,7 +446,7 @@ export function initInterventions({
       if (state.status === 'running' && state.workEndTimestamp) {
         capturedRemaining = Math.max(
           1,
-          Math.ceil(((state.workEndTimestamp - Date.now()) * state.speedMultiplier) / 1000)
+          Math.ceil((state.workEndTimestamp - Date.now()) / 1000)
         );
       }
 
@@ -374,35 +472,6 @@ export function initInterventions({
     state.isBreakPreview = Boolean(isPreview);
 
     const runId = ++overlayRunSeq;
-
-    // Flow 4 Safeguard: Presentation Shield suppresses intrusive modals during full-screen apps
-    const isFullScreen = desktopTauri
-      ? await isFullscreenAppActive()
-      : !!(
-          document.fullscreenElement ||
-          window.fullScreen ||
-          (window.innerWidth === screen.width && window.innerHeight === screen.height)
-        );
-
-    if (overlayRunSeq !== runId) {
-      return;
-    }
-
-    if (state.presentationShield && isFullScreen) {
-      if (isPreview) {
-        return;
-      } else {
-        showToast("Presentation Shield: Full-screen session active. Break postponed & timer paused.", "shield", "amber");
-        if (typeof pauseForDuration === 'function') {
-          pauseForDuration(null, 'Full-screen app exited — focus timer resumed.');
-        } else {
-          state.status = 'paused';
-          state.currentWorkRemaining = 30;
-          if (updateStatusDisplay) updateStatusDisplay();
-        }
-      }
-      return;
-    }
 
     state.status = 'break';
     state.activeBreakTier = tier;
@@ -543,11 +612,11 @@ export function initInterventions({
       } else if (tier === 3 || tier === 4) {
         const totalDuration = state.breakDurationSec;
         state.currentBreakRemaining = totalDuration;
-        const durationMs = (totalDuration * 1000) / state.speedMultiplier;
+        const durationMs = totalDuration * 1000;
         const breakEndAt = Date.now() + durationMs;
         let lastBreakTickAt = Date.now();
         let tier3CompleteAt = null;
-        const tickMs = Math.max(50, Math.min(250, Math.floor(1000 / state.speedMultiplier)));
+        const tickMs = 250;
 
         const completeTier3Desktop = async () => {
           if (isSettlingBreak || overlayRunSeq !== runId || state.status !== 'break') return;
@@ -582,7 +651,7 @@ export function initInterventions({
           lastBreakTickAt = now;
 
           // Sleep / lid-close mid-break safeguard (90s avoids false triggers from Chromium throttling)
-          if (state.speedMultiplier === 1 && tickDelta > 90000) {
+          if (tickDelta > 90000) {
             isSettlingBreak = true;
             clearBreakTimers({ keepSettling: true });
             activeOverlayPayload = null;
@@ -596,7 +665,7 @@ export function initInterventions({
 
           const nextRemaining = Math.max(
             0,
-            Math.ceil(((breakEndAt - now) * state.speedMultiplier) / 1000)
+            Math.ceil((breakEndAt - now) / 1000)
           );
 
           if (nextRemaining !== state.currentBreakRemaining) {
@@ -700,22 +769,19 @@ export function initInterventions({
       // TIER 3: TIMED BREAK CARD
       const totalDuration = state.breakDurationSec;
       state.currentBreakRemaining = totalDuration;
-      tier3OpenedAt = Date.now();
-      lastPointerPos = null;
       tier3Completing = false;
 
       elements.tier3TipText.textContent = currentPrompt;
       elements.tier3TimeLeft.textContent = formatTimeDigital(totalDuration);
       elements.tier3ProgressBar.style.width = '0%';
-      elements.tier3CheatingNotice?.classList.add('opacity-0');
-      elements.tier3ProgressBar.classList.remove('progress-cheating-pulse');
 
       openModalAnimated(elements.tier3TimedModal, elements.btnTier3Skip);
+      tier3CheatingDetector.start(currentPrompt);
 
-      const durationMs = (totalDuration * 1000) / state.speedMultiplier;
+      const durationMs = totalDuration * 1000;
       const breakEndAt = Date.now() + durationMs;
       let lastBreakTickAt = Date.now();
-      const tickMs = Math.max(50, Math.min(250, Math.floor(1000 / state.speedMultiplier)));
+      const tickMs = 250;
 
       state.breakTimerId = setInterval(() => {
         if (state.status !== 'break' || overlayRunSeq !== runId) {
@@ -727,7 +793,7 @@ export function initInterventions({
         const tickDelta = now - lastBreakTickAt;
         lastBreakTickAt = now;
 
-        if (state.speedMultiplier === 1 && tickDelta > 90000) {
+        if (tickDelta > 90000) {
           clearBreakTimers();
           elements.tier3TimedModal.classList.add('hidden');
           elements.tier3TimedModal.classList.remove('flex');
@@ -738,7 +804,7 @@ export function initInterventions({
 
         const nextRemaining = Math.max(
           0,
-          Math.ceil(((breakEndAt - now) * state.speedMultiplier) / 1000)
+          Math.ceil((breakEndAt - now) / 1000)
         );
 
         if (nextRemaining !== state.currentBreakRemaining) {
@@ -761,6 +827,7 @@ export function initInterventions({
           tier3FinishTimeout = setTimeout(() => {
             tier3FinishTimeout = null;
             tier3Completing = false;
+    tier3CheatingDetector.clear();
             if (state.status !== 'break' || overlayRunSeq !== runId) return;
             closeModalAnimated(elements.tier3TimedModal, () => {
               finishBreakOutcome({ outcome: 'complete' });
@@ -779,10 +846,10 @@ export function initInterventions({
 
       openModalAnimated(elements.tier4StrictOverlay);
 
-      const durationMs = (totalDuration * 1000) / state.speedMultiplier;
+      const durationMs = totalDuration * 1000;
       const breakEndAt = Date.now() + durationMs;
       let lastBreakTickAt = Date.now();
-      const tickMs = Math.max(50, Math.min(250, Math.floor(1000 / state.speedMultiplier)));
+      const tickMs = 250;
 
       state.breakTimerId = setInterval(() => {
         if (state.status !== 'break' || overlayRunSeq !== runId) {
@@ -794,7 +861,7 @@ export function initInterventions({
         const tickDelta = now - lastBreakTickAt;
         lastBreakTickAt = now;
 
-        if (state.speedMultiplier === 1 && tickDelta > 90000) {
+        if (tickDelta > 90000) {
           clearBreakTimers();
           closeModalAnimated(elements.tier4StrictOverlay, () => {
             resetTier4CardVisuals();
@@ -805,7 +872,7 @@ export function initInterventions({
 
         const nextRemaining = Math.max(
           0,
-          Math.ceil(((breakEndAt - now) * state.speedMultiplier) / 1000)
+          Math.ceil((breakEndAt - now) / 1000)
         );
 
         if (nextRemaining !== state.currentBreakRemaining) {
@@ -1029,16 +1096,19 @@ export async function initOverlayMode() {
   const elements = getInterventionElements();
   let activeTier = null;
   let renderedRunId = null;
-  let cheatingThrottle = false;
-  let cheatingResetTimerId = null;
   let focusDelayTimerId = null;
-  let tier3OpenedAt = 0;
-  let lastPointerPos = null;
   let tier3Completing = false;
   let escHoldTimerId = null;
   let escHoldStartTime = null;
   let escSource = null;
   let tier2GuardTimerId = null;
+
+  const tier3CheatingDetector = createTier3CheatingDetector({
+    getModal: () => elements.tier3TimedModal,
+    getTip: () => elements.tier3TipText,
+    getProgressBar: () => elements.tier3ProgressBar,
+    isCompleting: () => tier3Completing || activeTier !== 3,
+  });
 
   function resetTier4Visuals() {
     if (elements.tier4EscRing) elements.tier4EscRing.style.strokeDashoffset = '188.5';
@@ -1090,23 +1160,12 @@ export async function initOverlayMode() {
       clearTimeout(tier2GuardTimerId);
       tier2GuardTimerId = null;
     }
-    if (cheatingResetTimerId) {
-      clearTimeout(cheatingResetTimerId);
-      cheatingResetTimerId = null;
-    }
     if (focusDelayTimerId) {
       clearTimeout(focusDelayTimerId);
       focusDelayTimerId = null;
     }
-    cheatingThrottle = false;
     tier3Completing = false;
-    lastPointerPos = null;
-    if (elements.tier3CheatingNotice) {
-      elements.tier3CheatingNotice.classList.add('opacity-0');
-    }
-    if (elements.tier3ProgressBar) {
-      elements.tier3ProgressBar.classList.remove('progress-cheating-pulse');
-    }
+    tier3CheatingDetector.clear();
     if (elements.ambientEdgeOverlay) {
       elements.ambientEdgeOverlay.classList.remove('opacity-100', 'ambient-screen-pulse');
       elements.ambientEdgeOverlay.classList.add('opacity-0');
@@ -1201,8 +1260,6 @@ export async function initOverlayMode() {
         }, 300);
       }
     } else if (payload.tier === 3) {
-      tier3OpenedAt = Date.now();
-      lastPointerPos = null;
       tier3Completing = false;
       if (elements.tier3TipText) elements.tier3TipText.textContent = payload.prompt || '';
       if (elements.tier3TimeLeft) {
@@ -1210,13 +1267,10 @@ export async function initOverlayMode() {
       }
       if (elements.tier3ProgressBar) {
         elements.tier3ProgressBar.style.width = '0%';
-        elements.tier3ProgressBar.classList.remove('progress-cheating-pulse');
-      }
-      if (elements.tier3CheatingNotice) {
-        elements.tier3CheatingNotice.classList.add('opacity-0');
       }
       if (elements.tier3TimedModal) {
         openOverlayModalAnimated(elements.tier3TimedModal, elements.btnTier3Skip);
+        tier3CheatingDetector.start(payload.prompt || '');
       }
     } else if (payload.tier === 4) {
       if (elements.tier4Headline) elements.tier4Headline.textContent = payload.prompt || '';
@@ -1257,6 +1311,7 @@ export async function initOverlayMode() {
       }
       if (payload.remaining === 0) {
         tier3Completing = true;
+        tier3CheatingDetector.clear();
       }
     } else if (payload.tier === 4 && activeTier === 4) {
       if (elements.tier4TimeLeft) {
@@ -1296,6 +1351,7 @@ export async function initOverlayMode() {
   if (elements.btnTier3Skip) {
     elements.btnTier3Skip.addEventListener('click', () => {
       if (tier3Completing) return;
+      tier3CheatingDetector.clear();
       sendOverlayAction('skip-tier3');
     });
   }
@@ -1317,6 +1373,7 @@ export async function initOverlayMode() {
       if (e.key === 'Escape') {
         e.preventDefault();
         if (tier3Completing) return;
+        tier3CheatingDetector.clear();
         sendOverlayAction('skip-tier3');
         return;
       }

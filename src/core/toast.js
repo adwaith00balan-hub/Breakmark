@@ -32,12 +32,14 @@ export function showToast(
         ? 'power'
         : 'sparkles';
 
-    showDesktopToast({
-      title: 'BreakMark',
-      message: text,
-      icon: normalizedIcon,
-      variant: type,
-    });
+    if (!nativeOnly) {
+      showDesktopToast({
+        title: 'BreakMark',
+        message: text,
+        icon: normalizedIcon,
+        variant: type,
+      });
+    }
 
     if (osNotify || nativeOnly) {
       showOsNotification('BreakMark', text);

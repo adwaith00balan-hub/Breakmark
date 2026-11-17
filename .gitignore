@@ -7,3 +7,12 @@ coverage/
 .env*
 .aistudio/
 src-tauri/target/
+
+# Video & Remotion Motion Graphics (Local Production Only - Excluded from Git)
+video/
+.remotion/
+*.mp4
+*.mov
+*.webm
+*.avi
+*.mkv

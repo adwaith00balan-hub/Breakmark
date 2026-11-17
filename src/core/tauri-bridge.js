@@ -206,15 +206,6 @@ export async function getSystemIdleSeconds() {
   }
 }
 
-export async function isFullscreenAppActive() {
-  if (!isTauri()) return false;
-  try {
-    return Boolean(await invoke('is_fullscreen_app_active'));
-  } catch (_) {
-    return false;
-  }
-}
-
 export async function openExternalUrl(url) {
   if (!url) return false;
   if (!isTauri()) {

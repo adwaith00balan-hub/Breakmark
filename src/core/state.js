@@ -29,7 +29,6 @@ export const state = {
   headsUpFired: false,
   afkDetection: true,
   afkThresholdMins: 3,
-  presentationShield: false,
   pauseMediaOnBreak: false,
   closeToTray: true,
   startupLaunch: true,
@@ -43,12 +42,9 @@ export const state = {
   workEndTimestamp: null,
   pauseEndTimestamp: null,
   pauseAutoResumeTimerId: null,
-  isCheatingTriggered: false,
   escHoldStartTime: null,
   escHoldTimerId: null,
   afkAwaySeconds: 0,
-  isAfkSimulated: false,
-  speedMultiplier: 1,
 };
 
 const SETTINGS_STORAGE_KEY = 'breakmark_settings_v1';
@@ -91,7 +87,6 @@ export function loadSettings() {
     if (typeof saved.afkThresholdMins === 'number' && Number.isFinite(saved.afkThresholdMins)) {
       state.afkThresholdMins = Math.min(15, Math.max(1, Math.round(saved.afkThresholdMins)));
     }
-    if (typeof saved.presentationShield === 'boolean') state.presentationShield = saved.presentationShield;
     if (typeof saved.pauseMediaOnBreak === 'boolean') state.pauseMediaOnBreak = saved.pauseMediaOnBreak;
     if (typeof saved.closeToTray === 'boolean') state.closeToTray = saved.closeToTray;
     if (typeof saved.startupLaunch === 'boolean') state.startupLaunch = saved.startupLaunch;
@@ -119,7 +114,6 @@ export function saveSettings() {
       preBreakHeadsUp: state.preBreakHeadsUp,
       afkDetection: state.afkDetection,
       afkThresholdMins: state.afkThresholdMins,
-      presentationShield: state.presentationShield,
       pauseMediaOnBreak: state.pauseMediaOnBreak,
       closeToTray: state.closeToTray,
       startupLaunch: state.startupLaunch,
@@ -169,16 +163,19 @@ export function formatHeroCountdown(totalSec) {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
-export function formatStatusDisplay(totalSec) {
-  const h = Math.floor(totalSec / 3600);
-  const m = Math.floor((totalSec % 3600) / 60);
-  const s = totalSec % 60;
+export function formatStatusDisplay(totalSec, { withSuffix = false } = {}) {
+  const safe = Math.max(0, Math.floor(Number.isFinite(totalSec) ? totalSec : 0));
+  const h = Math.floor(safe / 3600);
+  const m = Math.floor((safe % 3600) / 60);
+  const s = safe % 60;
 
+  let timePart;
   if (h > 0) {
-    return `${h}h ${m}m left`;
+    timePart = `${h}h ${m}m`;
   } else if (m > 0) {
-    return `${m}m${s > 0 ? ' ' + s + 's' : ''} left`;
+    timePart = `${m}m${s > 0 ? ' ' + s + 's' : ''}`;
   } else {
-    return `${s}s left`;
+    timePart = `${s}s`;
   }
+  return withSuffix ? `${timePart} left` : timePart;
 }

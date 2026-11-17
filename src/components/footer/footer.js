@@ -4,7 +4,7 @@
 import './footer.css';
 import { state } from '../../core/state.js';
 
-export function initFooter({ triggerBreak, startClock, updateStatusDisplay, readInputsToState, clearPauseAutoResume, cancelBreak }) {
+export function initFooter({ triggerBreak, startClock, updateStatusDisplay, readInputsToState, clearPauseAutoResume, cancelBreak, resumeFromAfk }) {
   const elements = {
     btnPreviewBreak: document.getElementById('btnPreviewBreak'),
     btnPauseResume: document.getElementById('btnPauseResume'),
@@ -34,7 +34,13 @@ export function initFooter({ triggerBreak, startClock, updateStatusDisplay, read
         state.workEndTimestamp = null;
         state.status = 'paused';
         updateStatusDisplay();
-      } else if (state.status === 'paused' || state.status === 'afk') {
+      } else if (state.status === 'afk') {
+        if (typeof resumeFromAfk === 'function') {
+          resumeFromAfk(state.afkAwaySeconds || 0);
+        } else {
+          startClock({ resetRemaining: false });
+        }
+      } else if (state.status === 'paused') {
         startClock({ resetRemaining: false });
       }
     });

@@ -20,7 +20,6 @@ export function initAdvancedTab({ onAfkToggleChange } = {}) {
     inputAfkMins: document.getElementById('inputAfkMins'),
     btnAfkDec: document.getElementById('btnAfkDec'),
     btnAfkInc: document.getElementById('btnAfkInc'),
-    togglePresentation: document.getElementById('togglePresentation'),
     togglePauseMedia: document.getElementById('togglePauseMedia'),
     toggleCloseToTray: document.getElementById('toggleCloseToTray'),
     toggleStartup: document.getElementById('toggleStartup'),
@@ -47,7 +46,6 @@ export function initAdvancedTab({ onAfkToggleChange } = {}) {
   // Hydrate Advanced UI from persisted state
   if (elements.toggleAfk) elements.toggleAfk.checked = !!state.afkDetection;
   if (elements.inputAfkMins) elements.inputAfkMins.value = state.afkThresholdMins;
-  if (elements.togglePresentation) elements.togglePresentation.checked = !!state.presentationShield;
   if (elements.togglePauseMedia) elements.togglePauseMedia.checked = !!state.pauseMediaOnBreak;
   if (elements.toggleCloseToTray) elements.toggleCloseToTray.checked = !!state.closeToTray;
   if (elements.toggleStartup) elements.toggleStartup.checked = !!state.startupLaunch;
@@ -115,13 +113,6 @@ export function initAdvancedTab({ onAfkToggleChange } = {}) {
       if (typeof onAfkToggleChange === 'function') {
         onAfkToggleChange(state.afkDetection);
       }
-    });
-  }
-
-  if (elements.togglePresentation) {
-    elements.togglePresentation.addEventListener('change', (e) => {
-      state.presentationShield = e.target.checked;
-      saveSettings();
     });
   }
 

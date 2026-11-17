@@ -57,21 +57,8 @@ struct OverlayOpenResult {
 #[cfg(target_os = "windows")]
 mod platform {
     use std::mem::zeroed;
-    use windows_sys::Win32::Foundation::RECT;
-    use windows_sys::Win32::Graphics::Gdi::{
-        GetMonitorInfoW, MonitorFromWindow, MONITORINFO, MONITOR_DEFAULTTONEAREST,
-    };
     use windows_sys::Win32::System::SystemInformation::GetTickCount64;
-    use windows_sys::Win32::System::Threading::GetCurrentProcessId;
     use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetLastInputInfo, LASTINPUTINFO};
-    use windows_sys::Win32::UI::Shell::{
-        SHQueryUserNotificationState, QUERY_USER_NOTIFICATION_STATE, QUNS_BUSY,
-        QUNS_PRESENTATION_MODE, QUNS_RUNNING_D3D_FULL_SCREEN,
-    };
-    use windows_sys::Win32::UI::WindowsAndMessaging::{
-        GetDesktopWindow, GetForegroundWindow, GetShellWindow, GetWindowRect,
-        GetWindowThreadProcessId,
-    };
 
     pub fn system_idle_seconds() -> u64 {
         unsafe {
@@ -89,55 +76,6 @@ mod platform {
             }
         }
     }
-
-    pub fn is_fullscreen_app_active() -> bool {
-        unsafe {
-            let mut quns: QUERY_USER_NOTIFICATION_STATE = 0;
-            let hr = SHQueryUserNotificationState(&mut quns);
-            if hr >= 0
-                && (quns == QUNS_BUSY
-                    || quns == QUNS_RUNNING_D3D_FULL_SCREEN
-                    || quns == QUNS_PRESENTATION_MODE)
-            {
-                return true;
-            }
-
-            let fg = GetForegroundWindow();
-            if (fg as usize) == 0 || fg == GetDesktopWindow() || fg == GetShellWindow() {
-                return false;
-            }
-
-            let mut fg_pid: u32 = 0;
-            GetWindowThreadProcessId(fg, &mut fg_pid);
-            if fg_pid == GetCurrentProcessId() {
-                return false;
-            }
-
-            let mut rect: RECT = zeroed();
-            if GetWindowRect(fg, &mut rect) == 0 {
-                return false;
-            }
-            if rect.right <= rect.left || rect.bottom <= rect.top {
-                return false;
-            }
-
-            let mon = MonitorFromWindow(fg, MONITOR_DEFAULTTONEAREST);
-            if (mon as usize) == 0 {
-                return false;
-            }
-
-            let mut mi: MONITORINFO = zeroed();
-            mi.cbSize = std::mem::size_of::<MONITORINFO>() as u32;
-            if GetMonitorInfoW(mon, &mut mi) == 0 {
-                return false;
-            }
-
-            rect.left <= mi.rcMonitor.left
-                && rect.top <= mi.rcMonitor.top
-                && rect.right >= mi.rcMonitor.right
-                && rect.bottom >= mi.rcMonitor.bottom
-        }
-    }
 }
 
 #[cfg(target_os = "macos")]
@@ -145,8 +83,6 @@ mod platform {
     #[link(name = "CoreGraphics", kind = "framework")]
     extern "C" {
         fn CGEventSourceSecondsSinceLastEventType(state_id: i32, event_type: u32) -> f64;
-        fn CGMainDisplayID() -> u32;
-        fn CGDisplayIsCaptured(display: u32) -> i32;
     }
 
     pub fn system_idle_seconds() -> u64 {
@@ -164,40 +100,12 @@ mod platform {
             0
         }
     }
-
-    pub fn is_fullscreen_app_active() -> bool {
-        if unsafe { CGDisplayIsCaptured(CGMainDisplayID()) != 0 } {
-            return true;
-        }
-
-        if let Ok(output) = std::process::Command::new("/usr/bin/pmset")
-            .args(["-g", "assertions"])
-            .output()
-        {
-            if let Ok(stdout) = std::str::from_utf8(&output.stdout) {
-                for line in stdout.lines() {
-                    let mut parts = line.split_whitespace();
-                    if let (Some(key), Some(val)) = (parts.next(), parts.next()) {
-                        if key == "PreventUserIdleDisplaySleep" && val == "1" {
-                            return true;
-                        }
-                    }
-                }
-            }
-        }
-
-        false
-    }
 }
 
 #[cfg(not(any(target_os = "windows", target_os = "macos")))]
 mod platform {
     pub fn system_idle_seconds() -> u64 {
         0
-    }
-
-    pub fn is_fullscreen_app_active() -> bool {
-        false
     }
 }
 
@@ -447,11 +355,6 @@ fn set_timer_mode(state: State<'_, AppRuntimeState>, mode: u8) {
 #[tauri::command]
 async fn get_system_idle_seconds() -> Result<u64, String> {
     Ok(platform::system_idle_seconds())
-}
-
-#[tauri::command]
-async fn is_fullscreen_app_active() -> Result<bool, String> {
-    Ok(platform::is_fullscreen_app_active())
 }
 
 fn collect_monitor_geoms(app: &AppHandle) -> Vec<(PhysicalPosition<i32>, PhysicalSize<u32>, f64)> {
@@ -1012,7 +915,6 @@ pub fn run() {
             show_desktop_toast,
             hide_desktop_toast,
             get_system_idle_seconds,
-            is_fullscreen_app_active,
             open_break_overlay,
             reveal_overlay_window,
             toggle_media_playback,

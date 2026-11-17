@@ -317,7 +317,7 @@ function tickWorkClock() {
   lastWorkTickAt = now;
 
   // Flow 4 Safeguard: System sleep / lid close resets session cleanly on wake
-  if (state.speedMultiplier === 1 && tickDelta > SLEEP_JUMP_THRESHOLD_MS) {
+  if (tickDelta > SLEEP_JUMP_THRESHOLD_MS) {
     lastActiveTimestamp = now;
     state.currentWorkRemaining = state.workDurationSec;
     state.workEndTimestamp = now + state.workDurationSec * 1000;
@@ -327,7 +327,7 @@ function tickWorkClock() {
 
   const nextRemaining = Math.max(
     0,
-    Math.ceil(((state.workEndTimestamp - now) * state.speedMultiplier) / 1000)
+    Math.ceil((state.workEndTimestamp - now) / 1000)
   );
 
   if (nextRemaining !== state.currentWorkRemaining) {
@@ -363,6 +363,7 @@ function checkTimedPauseExpiry() {
   const msg = pauseResumeToastMsg || 'Pause period ended — focus session resumed.';
   clearPauseAutoResume();
   startWorkClock({ resetRemaining: false });
+  showToast(msg, 'play', 'default', { nativeOnly: true });
   return true;
 }
 
@@ -377,7 +378,7 @@ function pauseForDuration(durationMs, resumeToastMessage = 'Pause period ended �
   updateStatusDisplay();
 
   if (typeof durationMs === 'number' && durationMs > 0) {
-    const scaledMs = Math.max(50, durationMs / state.speedMultiplier);
+    const scaledMs = Math.max(50, durationMs);
     state.pauseEndTimestamp = Date.now() + scaledMs;
     pauseResumeToastMsg = resumeToastMessage;
     state.pauseAutoResumeTimerId = setTimeout(() => {
@@ -401,12 +402,12 @@ function startWorkClock({ resetRemaining = false } = {}) {
   }
 
   state.status = 'running';
-  const remainingMs = (state.currentWorkRemaining * 1000) / state.speedMultiplier;
+  const remainingMs = state.currentWorkRemaining * 1000;
   state.workEndTimestamp = Date.now() + remainingMs;
   lastWorkTickAt = Date.now();
   updateStatusDisplay();
 
-  const tickMs = Math.max(50, Math.min(250, Math.floor(1000 / state.speedMultiplier)));
+  const tickMs = 250;
   state.workTimerId = setInterval(tickWorkClock, tickMs);
 }
 
@@ -705,6 +706,7 @@ async function bootstrapApp() {
     readInputsToState: timerTab.readInputsToState,
     clearPauseAutoResume,
     cancelBreak: () => interventions.cancelActiveBreak(),
+    resumeFromAfk: (awaySec) => resumeFromAfk(awaySec),
   });
 
   if (desktopTauri) {
@@ -815,18 +817,25 @@ async function bootstrapApp() {
   // Activity & Auto-Pause Inactivity Monitor
   let isPollingIdle = false;
   let lastIdlePollAt = 0;
+  let afkNaturalBreakNotified = false;
 
   function resumeFromAfk(awayDurationSec) {
+    const wasNaturalBreak = afkNaturalBreakNotified || (awayDurationSec >= state.breakDurationSec);
     state.status = 'running';
     state.afkAwaySeconds = 0;
     lastObservedOsIdle = 0;
     afkStartedAt = null;
+    afkNaturalBreakNotified = false;
 
     // Natural Break Rule: If away for >= break duration, refresh session to default
-    if (awayDurationSec >= state.breakDurationSec) {
+    if (wasNaturalBreak) {
       state.currentWorkRemaining = state.workDurationSec;
+      startWorkClock({ resetRemaining: false });
+      showToast("Welcome back! Natural break credited — focus timer reset and started.", "play", "default", { nativeOnly: true });
+    } else {
+      startWorkClock({ resetRemaining: false });
+      showToast("Welcome back! Focus session resumed.", "play", "default", { nativeOnly: true });
     }
-    startWorkClock({ resetRemaining: false });
   }
 
   function markUserActive() {
@@ -865,23 +874,34 @@ async function bootstrapApp() {
             state.afkAwaySeconds = osIdle;
             lastObservedOsIdle = osIdle;
             afkStartedAt = Date.now() - osIdle * 1000;
+            afkNaturalBreakNotified = false;
             if (state.workTimerId) {
               clearInterval(state.workTimerId);
               state.workTimerId = null;
             }
             state.workEndTimestamp = null;
             updateStatusDisplay();
-            showToast(`Inactivity detected (${state.afkThresholdMins}m). Session auto-paused.`, "coffee", "default", { osNotify: true });
+            showToast(`Inactivity detected (${state.afkThresholdMins}m). Session auto-paused.`, "coffee", "default", { nativeOnly: true });
           }
         } else if (state.status === 'afk') {
           const elapsedWallAfk = afkStartedAt ? Math.floor((Date.now() - afkStartedAt) / 1000) : osIdle;
+          const awaySec = Math.max(state.afkAwaySeconds, osIdle, elapsedWallAfk);
+          state.afkAwaySeconds = awaySec;
+
+          // While user is away: If idle duration reaches/exceeds break duration, reset timer and notify via OS toast
+          if (awaySec >= state.breakDurationSec && !afkNaturalBreakNotified) {
+            afkNaturalBreakNotified = true;
+            state.currentWorkRemaining = state.workDurationSec;
+            updateStatusDisplay();
+            showToast("Natural break completed. Focus timer has been reset.", "check-circle", "default", { nativeOnly: true });
+          }
+
           const userReturned = osIdle < 3 || (lastObservedOsIdle > 0 && osIdle < lastObservedOsIdle);
           if (userReturned) {
-            const awayDurationSec = Math.max(state.afkAwaySeconds, lastObservedOsIdle, elapsedWallAfk);
+            const awayDurationSec = Math.max(awaySec, lastObservedOsIdle);
             resumeFromAfk(awayDurationSec);
           } else {
             lastObservedOsIdle = osIdle;
-            state.afkAwaySeconds = Math.max(state.afkAwaySeconds, osIdle, elapsedWallAfk);
             updateStatusDisplay();
           }
         }
@@ -899,16 +919,23 @@ async function bootstrapApp() {
         state.status = 'afk';
         state.afkAwaySeconds = idleSeconds;
         afkStartedAt = Date.now() - idleSeconds * 1000;
+        afkNaturalBreakNotified = false;
         if (state.workTimerId) {
           clearInterval(state.workTimerId);
           state.workTimerId = null;
         }
         state.workEndTimestamp = null;
         updateStatusDisplay();
-        showToast(`Inactivity detected (${state.afkThresholdMins}m). Session auto-paused.`, "coffee", "default", { osNotify: true });
+        showToast(`Inactivity detected (${state.afkThresholdMins}m). Session auto-paused.`, "coffee", "default", { nativeOnly: true });
       }
     } else if (state.status === 'afk') {
-      state.afkAwaySeconds = Math.floor((Date.now() - lastActiveTimestamp) / 1000);
+      const idleSeconds = Math.floor((Date.now() - lastActiveTimestamp) / 1000);
+      state.afkAwaySeconds = idleSeconds;
+      if (idleSeconds >= state.breakDurationSec && !afkNaturalBreakNotified) {
+        afkNaturalBreakNotified = true;
+        state.currentWorkRemaining = state.workDurationSec;
+        showToast("Natural break completed. Focus timer has been reset.", "check-circle", "default", { nativeOnly: true });
+      }
       updateStatusDisplay();
     }
   }

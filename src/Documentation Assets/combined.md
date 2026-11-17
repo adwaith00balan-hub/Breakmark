@@ -273,7 +273,6 @@ Automatic system-level safeguards preventing disruptions, screen burn-in, or sta
 
 | **Trigger Event** | **System Condition** | **Automatic Safeguard Action** |
 | --- | --- | --- |
-| **Fullscreen Shield** | Active presentation, screen-share, video, or game. | Detected natively on Windows (`SHQueryUserNotificationState` + foreground rect) and macOS (`CGDisplayIsCaptured` + `pmset`); downgrades break to Tier 1 Ambient pulse. |
 | **Abandoned Mid-Break** | Tier 2 popup triggers while user is away from desk. | Auto-closes card after 60s of zero input to prevent display burn-in. |
 | **Display Disconnect / Change** | External monitor plugged/unplugged or overlay moved mid-break. | Native `sync_overlay_monitors` reconciles overlays & secondary scrims every 2s onto active displays. |
 | **Sleep / Lid Close** | System wakes from suspended sleep state (`> 90s` clock jump). | Closes any active break overlay, avoids false AFK double-toasts, and resets a fresh focus session cleanly. |# Final Updated Feature Specification
@@ -352,7 +351,7 @@ Automatic system-level safeguards preventing disruptions, screen burn-in, or sta
 
 ### Tauri Native Runtime
 
-- **Resource Preservation & Offline Privacy:** Runs in the OS WebView with zero external network calls (strict self-only CSP), single-instance lock, native Fullscreen Shield detection, and 2-second multi-monitor overlay sync (`sync_overlay_monitors`), keeping idle memory under 40 MB RAM and installer size under 15 MB.
+- **Resource Preservation & Offline Privacy:** Runs in the OS WebView with zero external network calls (strict self-only CSP), single-instance lock, native input idle detection, and 2-second multi-monitor overlay sync (`sync_overlay_monitors`), keeping idle memory under 40 MB RAM and installer size under 15 MB.
 - **System Politeness:** Leaves memory and CPU threads open for heavy creative suites (Figma, Blender, DaVinci Resolve).# Flows, Tiers, IA
 
 [Core User Flows](Core%20User%20Flows%203e94457121ca80588e99fc23fff5cd96.md)
@@ -417,7 +416,6 @@ Automatic system-level safeguards preventing disruptions, screen burn-in, or sta
   │     │     │
   │     │     └── [ TAB 3: ADVANCED ]
   │     │           ├── Auto-Pause on Away [ Toggle + 1–15m Stepper (3m default) ]
-  │     │           ├── Presentation Shield [ Toggle ]
   │     │           ├── Minimize to Tray on Close [ Toggle ]
   │     │           ├── Launch at Startup [ Toggle ]
   │     │           └── Utility Row [ BreakMark v1.0 · MIT License | Send Feedback ]
@@ -567,7 +565,6 @@ Automatic system-level safeguards preventing disruptions, screen burn-in, or sta
 | **Control** | **Type** | **Operational Logic** |
 | --- | --- | --- |
 | **Auto-Pause on Away** | Toggle Switch + Stepper (`1–15m`, default `3m`) | • Pauses focus countdown after `3 minutes` (default) of zero mouse/keyboard input via OS idle API (`GetLastInputInfo` / `CGEventSource`), showing toast: *"Inactivity detected (3m). Session auto-paused."*<br>• Turning off Auto-Pause while in `afk` immediately resumes the session.<br>• **Natural Reset Rule:** If away $< \text{break duration}$, resumes with *"Welcome back! Session resumed."* If away $\ge \text{break duration}$, resets work interval cleanly with *"Welcome back! Natural break detected: Session refreshed."* |
-| **Presentation Shield** | Toggle Switch | • Default: Disabled (`false`) so initial users expecting scheduled breaks are not accidentally surprised.<br>• **When Enabled:** Suppresses modals/lockouts during full-screen apps, games, screen sharing, or presentations (`SHQueryUserNotificationState` + foreground rect on Windows; `CGDisplayIsCaptured` + `pmset` on macOS), converting into full Do Not Disturb: pauses timer and defers break cleanly without screen takeovers with quiet toast: *"Presentation Shield active: Fullscreen app detected. Break deferred."* |
 | **Auto-Pause Media Players** | Toggle Switch | Opt-in toggle (default `false`). When enabled, sends Win32 `VK_MEDIA_PLAY_PAUSE` keystroke emulation when Tier 4 Strict breaks begin, and resumes media playback on break completion or skip. |
 | **Minimize to Tray on Close** | Toggle Switch | • Default: Active (`true`).<br>• **Enabled:** Clicking the window `✕` close button hides the window to the system tray while keeping timers and OS listeners running.<br>• **Disabled:** Clicking `✕` stops any active timer and exits cleanly (`exit_app`). |
 | **Launch at Startup** | Toggle Switch | Syncs startup registration via `tauri-plugin-autostart` (Windows startup registry / macOS LaunchAgent). |
