@@ -55,94 +55,13 @@
 - **Divergent Enforcement Needs:**
     - *The Minimalist (Core Need):* A simple, centered pop-up with an `OK` button is often sufficient to trigger mental awareness and break hyper-focus without forcing an intrusive countdown.
     - *The Structured User:* Requires an active progress bar with strict duration tracking and structured `Skip` / `Postpone` controls.
-- **Missing Transitional Nudge:** Lacks a subtle 60-second ambient pre-warning before firing an interruption, causing abrupt pop-ups to cut into active typing or precision design work.# Break Remainder App - PRD
+- **Missing Transitional Nudge:** Lacks a subtle 60-second ambient pre-warning before firing an interruption, causing abrupt pop-ups to cut into active typing or precision design work.
 
-[Roadmap](Roadmap%203e64457121ca805d9febc23fa19d8bf5.md)
+# BreakMark — Product Requirements Document (PRD v1.0)
 
-[Problem Discovery & Definition](Problem%20Discovery%20&%20Definition%203e64457121ca807fa8eef7355cb92e13.md)
+*Last Synced: BreakMark v1.0 Release — aligned with production codebase and [QA.md](QA.md).*
 
-[Competitive Audit](Competitive%20Audit%203e84457121ca80ddbcd0ea992aaf492e.md)
-
-[Secondary Research & Insights](Secondary%20Research%20&%20Insights%203e84457121ca805e9d25dc9284555aa1.md)
-
-[Final Updated Feature Specification](Final%20Updated%20Feature%20Specification%203e94457121ca809583afe962dbd8b443.md)
-
-[Flows, Tiers, IA](Flows,%20Tiers,%20IA%203e94457121ca80e2b17ade940a9a2a0b.md)# Big Stretch Reminder
-
-### 1. Overview & Architecture
-
-- **Platform:** Native Windows Utility (runs from the System Tray).
-- **Core Value:** Low-resource, straightforward interval reminder that respects system idle time.
-- **Key Layout Pattern:** Five-tab configuration architecture (`Timer`, `Display`, `Message`, `Sound`, `Advanced`).
-
-### 2. Tab-by-Tab UX Breakdown
-
-#### Tab 1: Timer (Core Engine)
-
-- **Direct Value First:** Opens directly into the timer setup; avoids burying primary functionality behind deep settings menus.
-- **Input Formatting:** Uses explicit `HH:MM:SS` input masks, eliminating ambiguity between minutes and hours.
-- **State Visibility:** Displays active countdown context (e.g., *"Next break in 18m"*), providing clear, real-time system feedback.
-- **Global Action:** Houses a persistent **Preview Reminder** button to test the visual output immediately from any tab without waiting for a full timer cycle.
-
-#### Tab 2: Display & Escalation
-
-- **Visual Tiers:**
-    - *Taskbar Flash:* Non-disruptive, ambient icon nudge for high-concentration flow states.
-    - *Notification / Toast:* Standard OS-level passive notification.
-    - *Pop-Up Window:* Centered modal card requiring manual acknowledgment (e.g., an `OK` button).
-    - *Timed Break:* A strict countdown progress bar (0% to 100%) that runs for the full duration of the break (e.g., 5 minutes) with optional skip or postpone actions.
-- **Escalation Engine:** Automatically ramps up visual prominence to an intrusive modal if consecutive breaks are dismissed, ignored, or not taken.
-
-#### Tab 3: Message & Context
-
-- **Structured Modes:** Radio selections between *Break Messages*, *Motivational Quotes*, or *Custom User Copy*.
-- **Zero-Effort Presets:** Pre-loaded with default ergonomic prompts, removing mandatory writing effort for the user.
-- **Content Management:** Inline options to edit, add, or delete custom text entries.
-
-#### Tab 4: Sound & Auditory Cues
-
-- **Feedback Loop:** Inline volume sliders paired with an instant **Test Play** action.
-- **Dual-Boundary Chimes:** Plays independent audio cues at both the start and the conclusion of a timed break, supporting true eyes-off resting without having to watch the display.
-
-#### Tab 5: Advanced (System Awareness & Rules)
-
-- **Input Activity Tracking:** Uses OS-level idle hooks (`GetLastInputInfo`) tracking keyboard and mouse inactivity rather than hardware camera sensors.
-- **Natural Break Detection:** Resets or pauses the active timer automatically if the user walks away for longer than the minimum break threshold.
-- **Focus Guardrails:** Suppresses reminders when full-screen applications or presentations are actively running.
-
-### 3. Key UX Strengths to Adopt
-
-- **Global Preview Button:** Letting users preview the result of their settings changes right away saves significant setup and testing time.
-- **Dual-Boundary Sound Chimes:** Audio alerts at both the beginning and conclusion of a break allow complete screen disengagement.
-- **Natural Idle Reset:** Recognizing natural desk absences prevents the frustration of receiving a break prompt immediately after sitting down.
-- **Clean Information Architecture:** The five-tab structure maps cleanly to core functional tasks without nested navigation friction.
-
-### 4. UX Failures & Gaps (Personal Audit Insights)
-
-- **Ambiguous System Terminology:** Phrases like *"while you are away"* create user uncertainty regarding tracking methods. Labeling must explicitly state input-idle conditions (e.g., *"When system is idle for X minutes"*).
-- **Settings Overload (Advanced Tab):** A dense cluster of uncurated, negative-framed checkboxes (*"skip..."*, *"disable..."*, *"wait..."*) causes visual clutter and configuration fatigue.
-- **Divergent Enforcement Needs:**
-    - *The Minimalist (Core Need):* A simple, centered pop-up with an `OK` button is often sufficient to trigger mental awareness and break hyper-focus without forcing an intrusive countdown.
-    - *The Structured User:* Requires an active progress bar with strict duration tracking and structured `Skip` / `Postpone` controls.
-- **Missing Transitional Nudge:** Lacks a subtle 60-second ambient pre-warning before firing an interruption, causing abrupt pop-ups to cut into active typing or precision design work.# Break Remainder App - PRD
-
-[Roadmap](Roadmap%203e64457121ca805d9febc23fa19d8bf5.md)
-
-[Problem Discovery & Definition](Problem%20Discovery%20&%20Definition%203e64457121ca807fa8eef7355cb92e13.md)
-
-[Competitive Audit](Competitive%20Audit%203e84457121ca80ddbcd0ea992aaf492e.md)
-
-[Secondary Research & Insights](Secondary%20Research%20&%20Insights%203e84457121ca805e9d25dc9284555aa1.md)
-
-[Final Updated Feature Specification](Final%20Updated%20Feature%20Specification%203e94457121ca809583afe962dbd8b443.md)
-
-[Flows, Tiers, IA](Flows,%20Tiers,%20IA%203e94457121ca80e2b17ade940a9a2a0b.md)# Big Stretch Reminder
-
-### 1. Overview & Architecture
-
-- **Platform:** Native Windows Utility (runs from the System Tray).
-- **Core Value:** Low-resource, straightforward interval reminder that respects system idle time.
-- **Key Layout Pattern:# Competitive Audit
+# Competitive Audit
 
 [Big Stretch Reminder](Big%20Stretch%20Reminder%203e84457121ca80c98c03e564614dec2f.md)
 
@@ -183,7 +102,9 @@
 1. **Lightweight Runtime:** Sub-15 MB installer, under 40 MB idle RAM (Tauri/Win32).
 2. **Timer-First Layout:** Opens directly into timer setup on launch, complete with a persistent Preview Break button
 3. **Flexible Inputs (Precision + Presets):** Precise segmented numeric fields combined with instant one-click duration presets for zero typing effort..
-4. **Straightforward Single-Loop Logic:** Maintain a straightforward, unified break schedule with clear idle detection status rather than having 2 break (long & short).# Core User Flows
+4. **Straightforward Single-Loop Logic:** Maintain a straightforward, unified break schedule with clear idle detection status rather than having 2 break (long & short).
+
+# Core User Flows
 
 ## Flow 1: Setup & First Launch (Onboarding)
 
@@ -193,7 +114,7 @@ How a user configures their focus rhythm on first run.
 [ Launch App ]
       │
       ▼
-[ Main Window Opens ] ──► (Defaults: Tier 3 Timed, 45m Work, 03m Break; Starts in "Ready to Focus" stopped state)
+[ Main Window Opens ] ──► (Fresh Install Defaults: Tier 2 Popup, 45m Work; Starts in "Ready to Focus" stopped state)
       │
       ├── Select Intervention Tier (Tiers 1 to 4)
       ├── Set Work Session [HH:MM]
@@ -207,7 +128,7 @@ How a user configures their focus rhythm on first run.
 
 | **Step / Feature** | **System Behavior** | **Guardrail / Rule** |
 | --- | --- | --- |
-| **First Run Defaults** | Preloads **Tier 3 (Timed)**, **45m Work**, **03m Break** initialized in stopped state (*"Ready to Focus"*). | Clean, user-directed start; session only begins when user clicks *Start Session* or starts a break. |
+| **First Run Defaults** | Preloads **Tier 2 (Simple Popup)**, **45m Work** initialized in stopped state (*"Ready to Focus"*). Break length is hidden until a timed tier (Tier 3 or 4) is selected. | Clean, user-directed start; session only begins when user clicks *Start Session* or starts a break. |
 | **Dynamic Inputs** | **Tiers 1 & 2:** Hides Break Duration.<br><br>**Tiers 3 & 4:** Shows Break Duration `[MM:SS]`. | Prevents irrelevant inputs for untimed tiers. |
 | **Input Validation** | Setting `00:00` work reveals red inline alert: *"Work duration must be at least 1 minute."* | Disables *Start Session* while stopped so no invalid empty loop can start. |
 | **Global Preview** | `[ Preview Break ]` fires active tier's alert and chimes. | Snapshot-safe test: restores exact prior running/paused/stopped state afterward; blocked during a real active break. |
@@ -237,31 +158,34 @@ What happens when the work session reaches `00:00`, split across the four tiers.
 | **Tier Mode** | **Trigger & Visual Behavior** | **Dismissal / Completion** | **Active Guardrail** |
 | --- | --- | --- | --- |
 | **Tier 1: Ambient** | Soft start chime; 1.8s 4-edge specular amber horizon bloom (click-through). | Auto-resets work session after 1.85s. | **Zero Takeover:** `ignoreCursor: true`, never steals window focus or blocks input. |
-| **Tier 2: Popup** | Soft chime; centered modal (`520px`, `24px` radius) with ergonomic tip. | User clicks **[ Got It ]** (or auto-dismisses after 60s inactivity). | **Anti-Twitch & Burn-In Guard:** 300ms click/key block on appearance + 60s auto-close. |
-| **Tier 3: Timed** *(Default)* | Start chime; centered modal displays countdown bar & **Skip Break (Esc)**. | Auto-closes after `600ms` settle on break-end chime. | **Calm resting experience:** Clean right-aligned skip link; unhurried mindfulness with zero jarring anti-cheating alerts. |
-| **Tier 4: Strict** | Start chime; all displays dim (`#0D0D0D`/94 + `backdrop-blur-xl` frosted detachment); inputs blocked. | Auto-un-dims on break-end chime. | **Emergency Override & 1.5px Border:** 1.5px radiant card border; hold `Esc` for **10s** (turns red) to force unlock and pause `15m`. Optional auto-pause of media players. |
+| **Tier 2: Popup** *(Default)* | Soft chime; centered modal (`520px`, `24px` radius) with ergonomic tip. | User clicks **[ Got It ]** (or auto-dismisses after 60s inactivity). | **Anti-Twitch & Burn-In Guard:** 300ms click/key block on appearance + 60s auto-close. |
+| **Tier 3: Timed** | Start chime; centered modal displays countdown bar & **Skip Break (Esc)**. | Auto-closes after `600ms` settle on break-end chime. | **Gentle Eye-Rest Nudge:** Moving the mouse ($\ge 14\text{px}$) or typing after a `600ms` grace period temporarily swaps the prompt to a Lucide Eye icon + *"Rest your eyes"* and pulses the progress bar amber (`#feb635`), reverting after `1.5s` of calm. |
+| **Tier 4: Strict** | Start chime; all displays dim (`#0D0D0D`/94 + `backdrop-blur-xl` frosted detachment); inputs blocked. | Auto-un-dims on break-end chime. | **Emergency Override & 1.5px Border:** 1.5px radiant card border; hold `Esc` for **10s** (turns red) to force unlock and pause **`10m`**. Optional auto-pause of media players. |
 
 ## Flow 3: Natural Break / Away From Desk (AFK)
 
-How the app respects real-world departures (coffee runs, restroom, stepping away).
+How the app respects real-world departures (coffee runs, restroom, stepping away) using **native Windows OS notifications** (no disruptive in-app popups).
 
 ```
 [ Working at Computer ]
         │
         ▼ (Configurable 1–15m Inactive; Default: 3m)
-[ Session Pauses Automatically ]
+[ Session Pauses Automatically ] ──► Windows OS Notification: "Session auto-paused"
         │
-        ▼ (User Returns / Input Detected)
-[ Away Time Check ]
-        ├── Away < Break Duration ──► Resume Session (Keep remaining time)
-        └── Away ≥ Break Duration ──► Reset Session (Fresh 45m interval)
+        ├── (While Away: Idle ≥ Break Duration)
+        │        └──► Timer Resets to Default + Windows OS Notification: "Focus timer has been reset"
+        │
+        ▼ (User Returns / Moves Mouse / Opens Laptop / Clicks Footer [ Resume ])
+[ Return Check ]
+        ├── Away < Break Duration ──► Resume Session + Windows OS Notification: "Focus session resumed"
+        └── Away ≥ Break Duration ──► Start Fresh Session + Windows OS Notification: "Natural break credited — focus timer reset and started"
 ```
 
-| **Inactivity Check** | **System Outcome** | **Operational Rule** |
+| **Inactivity Stage** | **System Outcome** | **Operational Rule** |
 | --- | --- | --- |
-| **Inactivity Trigger** | Work timer pauses after 3 minutes idle (configurable `1–15m`). | Monitored via OS idle APIs (`GetLastInputInfo` on Windows, `CGEventSourceSecondsSinceLastEventType` on macOS). |
-| **Away < Break Length** | Resumes active session where paused. | Keeps elapsed focus time intact; quiet toast confirms resume. |
-| **Away** $\ge$ **Break Length** | Resets session to fresh interval. | Refreshes focus countdown cleanly when user returns; suppressed if waking from OS sleep (`> 90s` tick gap). |
+| **1. Inactivity Trigger** | Work timer pauses after `3m` idle (configurable `1–15m`). | Monitored via OS idle hooks (`GetLastInputInfo` on Windows, `CGEventSourceSecondsSinceLastEventType` on macOS). Fires a native Windows OS notification only (`nativeOnly: true`). |
+| **2. Natural Break Reached (While Away)** | Resets focus timer back to default work duration while idle. | Once away duration $\ge$ break length, resets `currentWorkRemaining` and fires a single native Windows OS notification (*"Natural break completed. Focus timer has been reset."*). |
+| **3. User Returns (or Clicks Footer Resume)** | Auto-starts the focus session cleanly. | If a natural break occurred, starts a fresh work interval and sends a native Windows OS notification (*"Welcome back! Natural break credited — focus timer reset and started."*). If away $<$ break length, resumes remaining time with *"Welcome back! Focus session resumed."* |
 
 ## Flow 4: Hardware & System Protections
 
@@ -275,7 +199,9 @@ Automatic system-level safeguards preventing disruptions, screen burn-in, or sta
 | --- | --- | --- |
 | **Abandoned Mid-Break** | Tier 2 popup triggers while user is away from desk. | Auto-closes card after 60s of zero input to prevent display burn-in. |
 | **Display Disconnect / Change** | External monitor plugged/unplugged or overlay moved mid-break. | Native `sync_overlay_monitors` reconciles overlays & secondary scrims every 2s onto active displays. |
-| **Sleep / Lid Close** | System wakes from suspended sleep state (`> 90s` clock jump). | Closes any active break overlay, avoids false AFK double-toasts, and resets a fresh focus session cleanly. |# Final Updated Feature Specification
+| **Sleep / Lid Close** | System wakes from suspended sleep state (`> 90s` clock jump). | Closes any active break overlay, avoids false AFK double-toasts, and resets a fresh focus session cleanly. |
+
+# Final Updated Feature Specification
 
 # Feature Specification & Scope
 
@@ -283,10 +209,11 @@ Automatic system-level safeguards preventing disruptions, screen burn-in, or sta
 
 | **Excluded Feature** | **Rational Grounding** |
 | --- | --- |
-| **No Delay / Postpone Actions** | Closes the loophole where users repeatedly click "Delay 5m" and work through a 2-hour strain block. |
+| **No Delay / Postpone ("Snooze") Actions** | Closes the loophole where users repeatedly click "Delay 5m" and work through a 2-hour strain block. |
 | **No Gamified Streaks or Scores** | Eliminates guilt-driven uninstalls caused by missing artificial daily goals during urgent deadlines. |
 | **No Inescapable OS Lockouts** | Prevents system hijacking and broken workflows during precision drawing or rendering. |
 | **No Dual-Clock (Micro vs. Macro) Timers** | Removes the configuration fatigue of managing two competing background clocks. |
+| **No Full-Screen / Presentation Shield** | Deliberately removed from v1.0 to keep OS hooks minimal, predictable, and transparent; users control focus protection via quick Tray Pause (`30m` / `1h` / `Until Tomorrow`) or Tier 1 Ambient mode. |
 
 ## 2. Master Feature Inventory
 
@@ -294,31 +221,31 @@ Automatic system-level safeguards preventing disruptions, screen burn-in, or sta
 | --- | --- |
 | **Asymmetric Segmented Inputs** | `[ hrs ] : [ min ]` (`1m`–`12h 59m`) for work sessions; `[ min ] : [ sec ]` (`1s`–`59m 59s`) for breaks, plus one-click preset chips. |
 | **Unified Single Loop** | A single `Work -> Rest -> Repeat` cadence with no parallel background timers. |
-| **Smart Idle Detection & Auto-Reset** | Pauses session after `3m` default zero input (configurable `1–15m`); auto-resets if away $\ge$ break duration. |
-| **Tiered Break Overlays** | Four escalating modes (1.8s edge glow, popup card, timed countdown modal, multi-display strict overlay) with rotating ergonomic or custom rest prompts. |
+| **Smart Idle Detection & Auto-Reset** | Pauses session after `3m` default zero input (configurable `1–15m`); resets timer when away $\ge$ break duration and auto-restarts on return via native Windows OS notifications. |
+| **Tiered Break Overlays** | Four escalating modes (1.8s edge glow, popup card, timed countdown modal with eye-rest reminder, multi-display strict overlay) with rotating ergonomic or custom rest prompts. |
 | **Protected Dismissal** | 300ms `[ Got It ]` cooldown on Tier 2; `Skip Break (Esc)` on Tier 3; **10s Hold `Esc`** emergency exit (with `Alt+F4`/`Cmd+W` block and 10-minute grace pause) on Tier 4 Strict. |
 | **Dual-Boundary Audio Chimes** | Built-in Web Audio synthesis (`Zen Chime` default at `70%` volume) + optional `public/sounds/` drop-in; break-start alert + distinct break-end chime on timed modes. |
 | **Snapshot-Safe Global Preview** | On-demand button to test any tier's visuals and chimes without disturbing the active session state. |
 | **System Tray Residency & Custom Window** | Cross-platform tray integration with custom Penpot-styled frosted glass tray window (`tray-popup`, 384 × 260px), live countdown status pill, quick pause menu, and `1m` heads-up notification. |
-| **Tauri Native Runtime** | Sub-15 MB installer footprint, under 40 MB idle RAM, offline-only strict CSP, native idle/fullscreen hooks, native Windows Action Center notifications (`tauri-plugin-notification`), and background timer heartbeat. |
+| **Tauri Native Runtime** | Sub-15 MB installer footprint, under 40 MB idle RAM, offline-only strict CSP, native idle hooks, native Windows Action Center notifications (`tauri-plugin-notification`), and background timer heartbeat. |
 
 ## 3. Technical & Behavioral Mechanics
 
 ### Asymmetric Segmented Inputs
 
 - **Input Masks:** Work sessions accept `[ hrs ] : [ min ]` (`0h 01m` to `12h 59m`, default `45m`). Breaks accept `[ min ] : [ sec ]` (`0m 01s` to `59m 59s`, default `3m`, Tiers 3 & 4 only).
-- **Rationale:** Work intervals span coarse creative blocks (`45m`, `60m`, multi-hour), while clinical eye rests (20-20-20 rule) require fine second increments (`30s`, `3m`).
-- **Preset Chips & Guard:** Quick-select chips (`15m`, `30m`, `45m`, `60m` for work; `30s`, `3m`, `5m`, `10m` for breaks) populate inputs in one click. Setting work to `00:00` shows inline red validation and disables *Start Session* while stopped.
+- **Rationale:** Work intervals span coarse creative blocks (`45m`, `60m`, multi-hour), while focused breath & eye rests require dedicated minute/second increments (`1m`, `3m`).
+- **Preset Chips & Guard:** Quick-select chips (`15m`, `30m`, `45m`, `60m` for work; `1m`, `3m`, `5m`, `10m` for breaks) populate inputs in one click. Setting work to `00:00` shows inline red validation and disables *Start Session* while stopped.
 
 ### Unified Single Loop
 
-- **Cadence Flow:** Operates on a single alternating cycle: `Work Interval -> Break Duration -> Repeat` (auto-starting on launch).
+- **Cadence Flow:** Operates on a single alternating cycle: `Work Interval -> Break Duration -> Repeat` (starting cleanly in the *"Ready to focus"* stopped state until initiated by the user).
 - **Zero Competing Clocks:** Eliminates parallel micro/macro counters so the user never has to figure out which timer is currently running.
 
 ### Smart Idle Detection (`GetLastInputInfo` / `CGEventSource`) & Auto-Reset
 
-- **Inactivity Pause:** Monitored via OS idle APIs (`GetLastInputInfo` on Windows, `CGEventSourceSecondsSinceLastEventType` on macOS). After `3m` (configurable `1–15m`) of zero mouse/keyboard input, the focus clock pauses (`Status: Away from keyboard`).
-- **Natural AFK Break Reset:** If away time reaches or exceeds the configured break duration, returning resets the work session cleanly (suppressed when waking from OS sleep `> 90s` gap).
+- **Inactivity Pause:** Monitored via OS idle APIs (`GetLastInputInfo` on Windows, `CGEventSourceSecondsSinceLastEventType` on macOS). After `3m` (configurable `1–15m`) of zero mouse/keyboard input, the focus clock pauses (`Status: Away from keyboard`) and sends a native Windows OS notification.
+- **Natural AFK Break Reset & Return:** While away, if idle time reaches or exceeds the configured break duration, the timer resets and notifies via native Windows OS toast. When the user returns (or clicks `[ Resume ]` in the footer), the session auto-starts with a native Windows OS welcome-back notification (suppressed when waking from OS sleep `> 90s` gap).
 
 ### Centered Break Modals & Rest Prompts
 
@@ -328,7 +255,7 @@ Automatic system-level safeguards preventing disruptions, screen burn-in, or sta
 ### Protected Dismissal Logic
 
 - **Tier 2 Click Debounce:** The **`[ Got It ]`** CTA enforces a 300ms click/key block upon appearance to prevent accidental double-click dismissals while typing.
-- **Tier 3 Gentle Exit & Cheating Pulse:** Single `Esc` or clicking *Skip Break (Esc)* closes intentionally; pointer moves ($\ge 14\text{px}$ after 600ms grace) or typing pulse the progress bar amber (*"Rest your eyes"*).
+- **Tier 3 Gentle Exit & Eye-Rest Cheating Reminder:** Single `Esc` or clicking *Skip Break (Esc)* closes intentionally; pointer moves ($\ge 14\text{px}$ after `600ms` grace) or non-modifier keypresses swap the prompt to a **Lucide Eye icon + *"Rest your eyes"*** and pulse the progress bar amber (`#feb635`), reverting after `1.5s` of calm.
 - **Tier 4 Esc Hold & Close Guard:** Window `CloseRequested` (`Alt+F4`/`Cmd+W`) is blocked during active breaks. Emergency unlock requires holding **`Esc` for 10 seconds** (including across secondary displays), which skips the break and pauses tracking for a **10-minute grace period** (`10m`).
 
 ### Dual-Boundary Audio Chimes
@@ -342,23 +269,27 @@ Automatic system-level safeguards preventing disruptions, screen burn-in, or sta
 - **Verification Pattern:** A persistent **"Preview Break"** action sits in the footer of the main setup window.
 - **Snapshot Integrity:** Captures exact running, paused, timed-pause, AFK, or stopped state before launching the selected tier preview, then restores that exact state when the preview completes or is skipped.
 
-### System Tray Residency & Background Heartbeat
+### System Tray Residency, Native OS Notifications & Background Heartbeat
 
 - **Cross-Platform Tray / Menu Bar:** On Windows, minimizes to the system tray; on macOS, runs with `ActivationPolicy::Accessory` using crisp monochrome template icons in the menu bar.
 - **Custom Penpot Tray Window (`tray-popup`):** Dedicated frameless webview popup (`384 × 260px`, `12px` radius) positioned dynamically above the system tray on right-click, styled with obsidian frosted glass (`#0D0D0D`/90, `backdrop-blur-2xl`, `#282828` border). Displays live reactive status pill and routes actions (`Take Break Now`, `Pause Timer` for 30m/1h/Tomorrow, `Open BreakMark`, `Quit BreakMark`). Left-click toggles main window visibility.
-- **Custom Desktop Toast Window (`toast-popup`):** Dedicated frameless, click-through webview window (`360 × 72px`, `14px` radius, `WS_EX_TRANSPARENT`) positioned above the taskbar. Displays milestone notifications using obsidian frosted glass (`#0D0D0D`/95), auto-fading after 3.5 seconds with a 4.2-second native Rust auto-hide failsafe, zero focus stealing, zero cursor blocking, and zero Windows Action Center accumulation.
+- **Native Windows OS Notifications (`tauri-plugin-notification`):** All background lifecycle events (inactivity auto-pause, natural break timer reset while away, welcome-back auto-start/resume, and timed-pause auto-resume) dispatch strictly as **native Windows Action Center notifications** (`nativeOnly: true`) with zero distracting in-app overlay popups. Priority heads-up and break-completion alerts also deliver via Windows OS notifications, while minor direct UI confirmations (e.g., *"Custom reminder updated"*) use the lightweight click-through desktop toast (`toast-popup`).
 - **Native Heartbeat & Close Toggle:** A background thread (`breakmark://bg-tick`) keeps hidden timers accurate even when OS WebView throttling occurs. Closing the window minimizes to tray by default, or cleanly quits (`exit_app`) when *Minimize to Tray on Close* is unchecked.
 
 ### Tauri Native Runtime
 
 - **Resource Preservation & Offline Privacy:** Runs in the OS WebView with zero external network calls (strict self-only CSP), single-instance lock, native input idle detection, and 2-second multi-monitor overlay sync (`sync_overlay_monitors`), keeping idle memory under 40 MB RAM and installer size under 15 MB.
-- **System Politeness:** Leaves memory and CPU threads open for heavy creative suites (Figma, Blender, DaVinci Resolve).# Flows, Tiers, IA
+- **System Politeness:** Leaves memory and CPU threads open for heavy creative suites (Figma, Blender, DaVinci Resolve).
+
+# Flows, Tiers, IA
 
 [Core User Flows](Core%20User%20Flows%203e94457121ca80588e99fc23fff5cd96.md)
 
 [Intervention Modes & Behavioral States](Intervention%20Modes%20&%20Behavioral%20States%203e94457121ca8088b6b6d3f45faa52cd.md)
 
-[Information Architecture](Information%20Architecture%203e94457121ca800080d0ff0833899162.md)# Information Architecture
+[Information Architecture](Information%20Architecture%203e94457121ca800080d0ff0833899162.md)
+
+# Information Architecture
 
 ## 1. System Ecosystem & Surface Topology
 
@@ -406,7 +337,7 @@ Automatic system-level safeguards preventing disruptions, screen burn-in, or sta
   │     │     │     ├── Hero Live Countdown + Status Pill
   │     │     │     ├── Intervention Tier Selector [ Ambient | Popup | Timed | Strict ]
   │     │     │     ├── Work Duration Group [ hrs : min + Presets 15m/30m/45m/60m ]
-  │     │     │     └── Break Duration Group [ min : sec + Presets 30s/3m/5m/10m ]*
+  │     │     │     └── Break Duration Group [ min : sec + Presets 1m/3m/5m/10m ]*
   │     │     │
   │     │     ├── [ TAB 2: SOUNDS & ALERTS ]
   │     │     │     ├── Start Sound [ Custom Dropdown + Volume (70%) + Test ]
@@ -416,9 +347,11 @@ Automatic system-level safeguards preventing disruptions, screen burn-in, or sta
   │     │     │
   │     │     └── [ TAB 3: ADVANCED ]
   │     │           ├── Auto-Pause on Away [ Toggle + 1–15m Stepper (3m default) ]
+  │     │           ├── Auto-Pause Media Players [ Toggle ]
   │     │           ├── Minimize to Tray on Close [ Toggle ]
   │     │           ├── Launch at Startup [ Toggle ]
-  │     │           └── Utility Row [ BreakMark v1.0 · MIT License | Send Feedback ]
+  │     │           ├── Reset to Defaults [ Compact Secondary Button + Confirm Modal ]
+  │     │           └── Utility Row [ BreakMark v1.0 · By Adwaith · MIT License | Send Feedback ]
   │     │
   │     └── 2.3 Persistent Sticky Footer
   │           ├── [ Preview Break ]
@@ -454,10 +387,10 @@ Automatic system-level safeguards preventing disruptions, screen burn-in, or sta
 
 ```
 [ Tray Icon ]  (4 States: Running with Green dot, Warning with static Crimson dot, Paused, Stopped)
-     ├── Hover ────────► "Break in 14m left (Tier 3: Timed)"
+     ├── Hover ────────► "Break in 14m (Tier 3: Timed)"
      ├── Left-Click ───► Toggle Main Control Hub (Show / Hide with 340ms/240ms fluid physics)
      └── Right-Click ──► Custom Penpot Frosted Glass Window (tray-popup: 384 × 260px)
-           ├── [ ● Focusing: 45m left ]  (Dynamic reactive status pill in #22C55E)
+           ├── [ ● Focusing: 45m ]  (Dynamic reactive status pill in #22C55E)
            ├── ☕ Take Break Now
            ├── ⏸️ Pause Timer ──► [ 30 Minutes | 1 Hour | Until Tomorrow ]
            ├── ⚙️ Open BreakMark
@@ -481,7 +414,7 @@ Automatic system-level safeguards preventing disruptions, screen burn-in, or sta
 
 ```
 ┌─────────────────────────────────────────────────────────────┐ [520px]
-│ BreakMark                                            — □ ✕  │  <-- TitleBar
+│ BreakMark                                              — ✕  │  <-- TitleBar
 ├─────────────────────────────────────────────────────────────┤
 │    [⏱ Timer]       [🔊 Sounds & Alerts]      [⚙ Advanced]    │  <-- Tabs
 │   ═════════════ (Amber indicator underline)                 │
@@ -504,7 +437,7 @@ Automatic system-level safeguards preventing disruptions, screen burn-in, or sta
 │                                                             │
 │   BREAK DURATION  (Dynamically hidden on Ambient & Popup)   │
 │   ┌─────────────────────────────────────────────────────┐   │
-│   │ [ 3 ] min : [ 0 ] sec    | (30s) (3m)* (5m)  (10m)  │   │  <-- Break Row
+│   │ [ 3 ] min : [ 0 ] sec    | (1m)  (3m)* (5m)  (10m)  │   │  <-- Break Row
 │   └─────────────────────────────────────────────────────┘   │     (472x48px)
 │                                                             │
 ├─────────────────────────────────────────────────────────────┤
@@ -517,9 +450,9 @@ Automatic system-level safeguards preventing disruptions, screen burn-in, or sta
 | **Component** | **Format / Mask** | **Rules & Dynamic Logic** |
 | --- | --- | --- |
 | **Hero Live Countdown** | Typographic Display (`54px` JetBrains Mono 500) | • Positioned at the top of Tab 1 inside the Hero Card (`472 × 132px`, radius `8px`).<br>• Shows live tabular numerals `[ MM : SS ]` (or `[ HH : MM : SS ]` when $\ge 1\text{h}$).<br>• Dynamic status pill reflects live state (*"Ready to focus"*, *"Focus time left"*, *"About to End"* at $\le 60\text{s}$, *"Paused"*, *"Away from keyboard"*, *"Break in progress"*). |
-| **Intervention Tier** | 4-Option Segmented Control (`472 × 57px`) | • Single-select: `Ambient`, `Popup`, `Timed` *(default)*, `Strict`.<br>• Selecting `Ambient` or `Popup` dynamically hides the Break Duration field and dims/disables End Sound (`inert`).<br>• **Tooltip Architecture:** Windows 11 Fluent Standard `700ms` dwell delay. Edge alignment (`left: 0` on Tier 1 Ambient, `right: 0` on Tier 4 Strict) strictly prevents window clipping.<br>• Hardware-accelerated glider indicator. |
+| **Intervention Tier** | 4-Option Segmented Control (`472 × 57px`) | • Single-select: `Ambient`, `Popup` *(default)*, `Timed`, `Strict`.<br>• Selecting `Ambient` or `Popup` dynamically hides the Break Duration field and dims/disables End Sound (`inert`).<br>• **Tooltip Architecture:** Windows 11 Fluent Standard `700ms` dwell delay. Edge alignment (`left: 0` on Tier 1 Ambient, `right: 0` on Tier 4 Strict) strictly prevents window clipping.<br>• Hardware-accelerated glider indicator. |
 | **Work Duration Input** | Segmented Wells (`[ hrs ] : [ min ]`) + Preset Chips | • Range: `0h 01m` to `12h 59m` (`0–12` hrs, `0–59` min; default `45m`). Preset chips (`15m`, `30m`, `45m`, `60m`) populate values instantly.<br>• **Validation Guard:** Inputting `00:00` displays red inline alert (*"Work duration must be at least 1 minute."*) and disables *Start Session* while stopped. |
-| **Break Duration Input** | Segmented Wells (`[ min ] : [ sec ]`) + Preset Chips | • Range: `0m 01s` to `59m 59s` (`0–59` min, `0–59` sec; default `3m`; normalizes `00:00` on blur/start to `30s`). Preset chips (`30s`, `3m`, `5m`, `10m`) populate values instantly.<br>• **Dynamic Visibility:** Automatically hidden when `Ambient` or `Popup` tier is active; revealed for `Timed` and `Strict`. |
+| **Break Duration Input** | Segmented Wells (`[ min ] : [ sec ]`) + Preset Chips | • Range: `0m 01s` to `59m 59s` (`0–59` min, `0–59` sec; default `3m`; normalizes `00:00` on blur/start to `1m`). Preset chips (`1m`, `3m`, `5m`, `10m`) populate values instantly.<br>• **Dynamic Visibility:** Automatically hidden when `Ambient` or `Popup` tier is active; revealed for `Timed` and `Strict`. |
 
 #### C. Component Logic: Tab 2 (Sounds & Alerts)
 
@@ -564,11 +497,12 @@ Automatic system-level safeguards preventing disruptions, screen burn-in, or sta
 
 | **Control** | **Type** | **Operational Logic** |
 | --- | --- | --- |
-| **Auto-Pause on Away** | Toggle Switch + Stepper (`1–15m`, default `3m`) | • Pauses focus countdown after `3 minutes` (default) of zero mouse/keyboard input via OS idle API (`GetLastInputInfo` / `CGEventSource`), showing toast: *"Inactivity detected (3m). Session auto-paused."*<br>• Turning off Auto-Pause while in `afk` immediately resumes the session.<br>• **Natural Reset Rule:** If away $< \text{break duration}$, resumes with *"Welcome back! Session resumed."* If away $\ge \text{break duration}$, resets work interval cleanly with *"Welcome back! Natural break detected: Session refreshed."* |
+| **Auto-Pause on Away** | Toggle Switch + Stepper (`1–15m`, default `3m`) | • Pauses focus countdown after `3 minutes` (default) of zero mouse/keyboard input via OS idle API (`GetLastInputInfo` / `CGEventSource`), sending a native Windows OS notification (*"Inactivity detected (3m). Session auto-paused."*).<br>• Turning off Auto-Pause while in `afk` immediately resumes the session.<br>• **Natural Reset Rule (Two-Stage Native OS Alerts):** While away, if idle time reaches or exceeds break duration, the timer resets and notifies via Windows OS toast (*"Natural break completed. Focus timer has been reset."*). On returning (or clicking Footer `[ Resume ]`), the session auto-starts with *"Welcome back! Natural break credited — focus timer reset and started."* (or *"Welcome back! Focus session resumed."* if away $<$ break duration). |
 | **Auto-Pause Media Players** | Toggle Switch | Opt-in toggle (default `false`). When enabled, sends Win32 `VK_MEDIA_PLAY_PAUSE` keystroke emulation when Tier 4 Strict breaks begin, and resumes media playback on break completion or skip. |
 | **Minimize to Tray on Close** | Toggle Switch | • Default: Active (`true`).<br>• **Enabled:** Clicking the window `✕` close button hides the window to the system tray while keeping timers and OS listeners running.<br>• **Disabled:** Clicking `✕` stops any active timer and exits cleanly (`exit_app`). |
 | **Launch at Startup** | Toggle Switch | Syncs startup registration via `tauri-plugin-autostart` (Windows startup registry / macOS LaunchAgent). |
-| **Bottom Utility Dock** | Sticky Dock with Scrim (`sticky bottom-0 -mx-6 px-6 pt-14 pb-4`) | • **Backdrop Scrim:** 56px top padding feathering zone using `--bm-dock-scrim` (quintic ease transparency curve) dissolving smoothly over scrolling settings.<br>• **Click-Through Ergonomics:** `pointer-events-none` container allows clicks to pass through to underlying settings, while `pointer-events-auto` keeps links interactive.<br>• **Left (`BreakMark v1.0 · MIT License`):** Opens offline `#modalMitLicense` viewer dialog with smooth 340ms enter / 240ms exit transitions.<br>• **Right (`Send Feedback`):** Opens Google Form feedback dialog via `openExternalUrl`. |
+| **Reset to Defaults** | Compact Secondary Button (`.penpot-btn-secondary`, `height: 38px`) + Confirmation Modal | • **Standalone Utility Action:** Left-aligned compact button positioned below settings stack.<br>• **Confirmation Modal (`#modalResetConfirm`):** Minimal header-less dialog card (`400px`, `24px` radius) with `Roboto` 18px headline (*"Are you sure?"*), `Inter` 12px description (*"This will restore all settings to their original factory defaults."*), `Esc` / backdrop cancel, secondary `[ Cancel ]` button, and red CTA `[ ↺ Reset ]` button (`.penpot-btn-cta-stop` with stroke-rendered `rotate-ccw` icon).<br>• **State Reset:** Restores `45m` work, `Tier 2 (Popup)` default, `3m` break, `Zen Chime` at `70%`, `3m` AFK, and saves to `localStorage`. Re-syncs all tabs instantly without page reload.<br>• **Quiet Feedback:** Bare-text micro-feedback (*"Settings restored to original defaults"*) gently fades in next to the button for 2s (zero container, zero pill, zero Windows Action Center spam). |
+| **Bottom Utility Dock** | Sticky Dock with Scrim (`sticky bottom-0 -mx-6 px-6 pt-14 pb-4`) | • **Backdrop Scrim:** 56px top padding feathering zone using `--bm-dock-scrim` (quintic ease transparency curve) dissolving smoothly over scrolling settings.<br>• **Click-Through Ergonomics:** `pointer-events-none` container allows clicks to pass through to underlying settings, while `pointer-events-auto` keeps links interactive.<br>• **Left Links (`BreakMark v1.0 · By Adwaith · MIT License`):** `BreakMark v1.0` opens the official GitHub repository (`openExternalUrl`), `By Adwaith` opens the creator's portfolio (`https://adwaith-ux.framer.website/`), and `MIT License` opens the offline `#modalMitLicense` dialog with smooth 340ms enter / 240ms exit transitions.<br>• **Right (`Send Feedback`):** Opens Google Form feedback dialog via `openExternalUrl`. |
 
 #### E. Persistent Sticky Footer (Auto-Save Architecture)
 
@@ -581,7 +515,7 @@ Automatic system-level safeguards preventing disruptions, screen burn-in, or sta
 
 - **No "Save Changes" Button:** All adjustments to inputs, tiers, sounds, and toggles auto-save immediately to `localStorage` (`breakmark_settings_v1`).
 - **[ Preview Break ]:** Triggers a snapshot-safe test of the active tier's visual surface and chimes; restores exact prior running, paused, timed-pause, AFK, or stopped state afterward.
-- **[ ⏸ Pause / ▶ Resume ]:** Secondary outline CTA. Freezes/resumes active clock; disabled when stopped or during an active break.
+- **[ ⏸ Pause / ▶ Resume ]:** Secondary outline CTA. Freezes/resumes active clock; disabled when stopped or during an active break. Clicking `[ Resume ]` while in `afk` routes through `resumeFromAfk()` so Natural Break resets are always honored.
 - **[ Start Session / Stop Session ]:** Primary CTA (disabled if stopped with invalid `00:00` work duration). Shifts styling to red-accented **[ Stop Session ]** while active, cancelling any running timer or break cleanly.
 
 ## 4. Intervention Surfaces & Prompt Integration (Contextual at 00:00)
@@ -590,12 +524,12 @@ Automatic system-level safeguards preventing disruptions, screen burn-in, or sta
 | --- | --- | --- | --- |
 | **Tier 1: Ambient Nudge** | Full-screen click-through layer (`ignoreCursor: true`) | **No message displayed.** Soft start chime + 1.8s Realme UI Horizon Light edge lighting (4 specular rails + multi-stop amber bloom). | Auto-resets work session after 1.85s. Dispatches micro-break toast to native Windows Action Center. Zero focus theft or click interruption. |
 | **Tier 2: Simple Popup** | Floating Card (`520px` width, radius `24px`) over `50%` blur scrim | Displays active rest prompt (Curated or Custom). | `[ Got It ]` enforces a **300ms click/keystroke guard** (before becoming enabled/focused) + **60s inactivity auto-close**. 340ms enter / 240ms exit motion lifecycle. |
-| **Tier 3: Timed Break** | Centered Modal (`520px` width, radius `24px`) over `50%` blur scrim | Displays active rest prompt above `[MM:SS]` countdown and `340 × 6px` progress bar. | Closes after `600ms` settle on completion chime. `Skip Break (Esc)` exits early. 340ms enter / 240ms exit motion lifecycle. Calm resting design with no jarring anti-cheating alerts. |
+| **Tier 3: Timed Break** | Centered Modal (`520px` width, radius `24px`) over `50%` blur scrim | Displays active rest prompt above `[MM:SS]` countdown and `340 × 6px` progress bar. | Closes after `600ms` settle on completion chime. `Skip Break (Esc)` exits early. Moving mouse ($\ge 14\text{px}$) or typing after `600ms` grace swaps the prompt to a Lucide Eye icon + *"Rest your eyes"* and pulses the progress bar amber (`#feb635`), reverting after `1.5s` of calm. |
 | **Tier 4: Strict Overlay** | Fullscreen `#0D0D0D`/72 Scrim with `backdrop-blur-xl` + `520px` Card (`24px` radius, `1.5px` border) | Large centered rest prompt above prominent `64px` countdown clock. | Background clicks & `Alt+F4`/`Cmd+W` blocked across all monitors. Un-dims on completion chime. Zero-flicker reveal handshake via `reveal_overlay_window`. Emergency exit: **Hold `Esc` for 10 seconds** (danger red glow transition, skips break and pauses for a **10-minute grace period**). |
 
 ## 5. Master Conditional Matrix
 
-| **Feature / Element** | **Tier 1: Ambient** | **Tier 2: Simple Popup** | **Tier 3: Timed Break (Default)** | **Tier 4: Strict Overlay** |
+| **Feature / Element** | **Tier 1: Ambient** | **Tier 2: Simple Popup (Default)** | **Tier 3: Timed Break** | **Tier 4: Strict Overlay** |
 | --- | --- | --- | --- | --- |
 | **Hero Live Countdown** | Active (`MM:SS` / `HH:MM:SS`) | Active (`MM:SS` / `HH:MM:SS`) | Active (`MM:SS` / `HH:MM:SS`) | Active (`MM:SS` / `HH:MM:SS`) |
 | **Work Duration Input** | Visible (`[hrs] : [min]`) | Visible (`[hrs] : [min]`) | Visible (`[hrs] : [min]`) | Visible (`[hrs] : [min]`) |
@@ -610,14 +544,14 @@ Automatic system-level safeguards preventing disruptions, screen burn-in, or sta
 
 ## 1. Master Mode Comparison
 
-| **System Dimension** | **Tier 1: Ambient Nudge** | **Tier 2: Simple Popup** | **Tier 3: Timed Break (Default)** | **Tier 4: Strict Overlay** |
+| **System Dimension** | **Tier 1: Ambient Nudge** | **Tier 2: Simple Popup (Default)** | **Tier 3: Timed Break** | **Tier 4: Strict Overlay** |
 | --- | --- | --- | --- | --- |
 | **Best For** | Deep artistic focus (drawing, 3D viewport, coding, gaming). | General reading, writing, and layout design. | Structured eye strain relief (20-20-20 rule) and posture resets. | People who habitually ignore alerts or work through RSI pain. |
 | **What You See** | **Realme UI Horizon Light Edge Glow** (4 specular rails + amber bloom, 1.8s, click-through). | Centered tip card (`520px` wide, `24px` radius) over `50%` blur scrim. | Centered card (`520px` wide, `24px` radius) with countdown progress bar over `50%` blur scrim. | All connected monitors dim with `60%` backdrop scrim and background blur (`520px` card). |
 | **Break Timer Field** | Hidden (untimed). | Hidden (untimed). | **Visible** (`[ min ] : [ sec ]` duration). | **Visible** (`[ min ] : [ sec ]` duration). |
 | **Sounds** | Soft start sound (silent if muted). | Soft start sound. | **Start tone + Finish chime.** | **Start tone + Finish chime.** |
 | **How It Clears** | Auto-closes after `1.85s`. | Click **[ Got It ]** (or `60s` auto-close). | Closes after `600ms` settle at zero (or *Skip Break (Esc)*). | Unlocks on its own when timer hits zero. |
-| **Safety Guard** | `ignoreCursor: true`; edge glow still fires if audio is muted. | `300ms` button guard + `60s` burn-in auto-close. | Typing / $\ge 14\text{px}$ mouse move pulses bar amber (*"Rest your eyes"*). | **Hold `Esc` for 10 seconds** across any display to unlock (`15m` pause). |
+| **Safety Guard** | `ignoreCursor: true`; edge glow still fires if audio is muted. | `300ms` button guard + `60s` burn-in auto-close. | Typing / $\ge 14\text{px}$ mouse move swaps to Lucide Eye icon + *"Rest your eyes"* & pulses bar amber (`#feb635`). | **Hold `Esc` for 10 seconds** across any display to unlock (`10m` pause). |
 
 ## 2. Mode Specifications
 
@@ -639,7 +573,7 @@ Automatic system-level safeguards preventing disruptions, screen burn-in, or sta
 - **Break Timer Field:** Hidden on the main setup screen.
 - **Muted Audio Handling:** If system audio is muted or headphones are unplugged, the screen-edge glow still fires silently so the visual cue is never missed.
 
-### Tier 2: Simple Popup (Conscious Acknowledgment)
+### Tier 2: Simple Popup (Conscious Acknowledgment) — [Default]
 
 ```
 [ Timer: 00:00 ]
@@ -662,7 +596,7 @@ Automatic system-level safeguards preventing disruptions, screen burn-in, or sta
 - **Anti-Twitch Guard:** The **[ Got It ]** button remains disabled and ignores clicks/keystrokes for the first `300ms` before focusing cleanly, preventing rapid typing from accidentally closing the card.
 - **Burn-In Prevention:** If the user walked away right as Tier 2 triggered, the card automatically dismisses after `60s` of inactivity.
 
-### Tier 3: Timed Break (Paced Countdown) — [Default]
+### Tier 3: Timed Break (Paced Countdown)
 
 ```
 [ Timer: 00:00 ]
@@ -671,7 +605,7 @@ Automatic system-level safeguards preventing disruptions, screen burn-in, or sta
 [ Start Chime Rings ]
        │
        ▼
-[ Centered 520px Card ] ──► Typing / >=14px Mouse ──► Pulse Amber ("Rest your eyes")
+[ Centered 520px Card ] ──► Typing / >=14px Mouse ──► Eye Icon + "Rest your eyes" + Amber Pulse
        │                 └── Skip Break (Esc) ──► Early Reset
        ▼ (Timer reaches 100%)
 [ End Chime Plays ──► 600ms Settle ]
@@ -680,9 +614,9 @@ Automatic system-level safeguards preventing disruptions, screen burn-in, or sta
 [ Card Auto-Closes ──► Session Resets ]
 ```
 
-- **Core Mechanic:** A calm start tone sounds as a `520px` centered card begins counting down (default `3m`, or `30s` / custom). When complete, an upbeat chime plays and the card settles for `600ms` before auto-closing.
+- **Core Mechanic:** A calm start tone sounds as a `520px` centered card begins counting down (default `3m`, or `1m` / custom). When complete, an upbeat chime plays and the card settles for `600ms` before auto-closing.
 - **Break Timer Field:** Visible on setup screen as `[ min ] : [ sec ]`.
-- **Cheating Reminder:** Non-modifier keypresses or pointer movements $\ge 14\text{px}$ (after an initial `600ms` grace window and excluding hovering *Skip Break*) gently pulse the progress bar amber with *"Rest your eyes"*, while the timer continues running.
+- **Cheating Reminder:** Non-modifier keypresses or pointer movements $\ge 14\text{px}$ (after an initial `600ms` grace window) temporarily swap the prompt to a **Lucide Eye icon + *"Rest your eyes"*** and pulse the progress bar amber (`#feb635`), reverting back to the active tip after `1.5s` of calm while the timer continues running.
 
 ### Tier 4: Strict Overlay (Desktop Dim / Lockout)
 
@@ -693,7 +627,7 @@ Automatic system-level safeguards preventing disruptions, screen burn-in, or sta
 [ Start Chime Rings ]
        │
        ▼
-[ All Displays Dim 60% + Blur ] ──► Emergency: Hold Esc 10s ──► Force Unlock (15m Pause)
+[ All Displays Dim 60% + Blur ] ──► Emergency: Hold Esc 10s ──► Force Unlock (10m Pause)
   (Background & Alt+F4 blocked)
        │
        ▼ (Timer reaches 100%)
@@ -756,22 +690,43 @@ Entering a flow state is essential for deep work (Figma, DaVinci Resolve, Blende
 > Digital creatives suffer from severe eye strain, posture fatigue, and time blindness during deep-work sessions. Existing desktop break utilities fail because they lack contextual awareness—they are either too passive and effortlessly ignored, or too aggressive and disrupt critical workflows, forcing users to abandon them.
 > 
 
-### 6. Success Metrics
+### 6. Revised Success Metrics (BreakMark v1.0)
 
-| **Metric** | **Target Outcome** |
-| --- | --- |
-| **Higher Engagement Rate**
-    | Users actively click "Take Break" or "Snooze" instead of blindly hitting "Close" or "X".    |
-| **Zero Disruption Penalty**
-    | The app never interrupts a full-screen presentation, rendering engine, or active typing session. |# Roadmap
+*Updated for v1.0 offline desktop architecture (replaces early draft metrics that referenced removed "Snooze" buttons and removed Presentation Shield). Pre-release QA verification is tracked in [QA.md](QA.md).*
+
+#### A. Pre-Release Product & Quality Benchmarks
+| **Pillar** | **Metric (Plain English)** | **Target Outcome** |
+| --- | --- | --- |
+| **Performance & Politeness** | Lightweight Installer & Low Idle Memory | Installer `< 15 MB`, idle RAM `< 40 MB`, idle CPU `< 0.5%`, and `0` external network requests (100% offline). |
+| **Core Reliability** | Background Clock Accuracy & Break Fidelity | `< 1s` drift over a 45m minimized session; 100% pass across Tiers 1–4, snapshot-safe Preview, and two-stage Coffee Break resets via Windows OS notifications (`nativeOnly: true`). |
+| **UX & Ergonomic Craft** | Fast Setup & Zero Accidental Dismissals | `< 15s` from first launch to starting a session; `0%` twitch dismissals (`300ms` Tier 2 lock, gentle Tier 3 eye-rest pulse, `10s` Tier 4 Escape hold); WCAG 2.2 AA contrast & keyboard navigation. |
+
+#### B. Post-Launch Product Success Metrics (Real-World User Validation)
+*Because BreakMark is 100% offline with zero telemetry or tracking servers, post-launch success is measured through beta check-ins, the in-app **Send Feedback** Google Form, and GitHub/download feedback.*
+
+| **Post-Launch Metric** | **What Success Looks Like (Plain English)** | **How to Measure** | **Target** |
+| --- | --- | --- | --- |
+| **1. Perceived Ergonomic Relief** *(Core Mission)* | After 1–2 weeks of daily use, creatives feel noticeably **less eye strain, fewer headaches, and less neck stiffness**. | 1–5 comfort rating in *Send Feedback* / 2-week beta check-in | $\ge 4.0 / 5.0$ average |
+| **2. "Coffee Break" Idle Trust Score** | Auto-pause feels smart and invisible — never firing a break alert 30s after sitting back down, and avoiding annoying false pauses. | Beta feedback & user reports on idle accuracy | `< 5%` reports of annoying false pauses/resets |
+| **3. First-Time Install Smoothness** | Non-technical designers can download, pass Windows SmartScreen, install, and start their first session without getting stuck. | 5-user first-run observation + support reports | $\ge 90\%$ complete setup without help |
+| **4. 7-Day Active Retention** | Users still keep BreakMark running at startup after their first week (proving it helps without annoying them into uninstalling). | Beta cohort 7-day follow-up | $\ge 60\%$ still active at Day 7 |
+| **5. Break Tier Adoption Balance** | Users find a comfortable tier among Ambient, Popup, Timed, and Strict; the default (`45m Work / Tier 2 Popup`) feels right for most users. | Optional question in *Send Feedback* form | Majority stick with default or intentional tier |
+| **6. Break Completion Sentiment** | Users actually rest during breaks instead of routinely hitting *Skip Break* or closing the app. | Beta survey / feedback form | Users report completing most scheduled breaks |
+| **7. Zero "Trapped Screen" / Crash Rate** | Zero reports of a frozen screen dim, stuck Tier 4 overlay, or app crash. | GitHub Issues / feedback reports per 100 downloads | `0` stuck-screen or critical crash bugs |
+| **8. Organic Recommendations (Word of Mouth)** | Creatives genuinely share BreakMark with teammates or communities. | GitHub stars, community shares, feedback quotes | Positive organic recommendations |
+
+# Roadmap
 
 | **Step** | **Phase Name** | **Primary Deliverable** | **Tools Used** |
 | --- | --- | --- | --- |
 | **1** | **Problem Discovery & Definition** | Core Problem Statement & The "Anti-Patterns" we refuse to build. | Chat / Notion |
 | **2** | **Research & Scope Boundaries** | Competitor Breakdown, Constraints, and Scope Cap (Must-Haves vs. Exclusions). | Search & Chat |
 | **3** | **Feature Ideation (HMW)** | How-Might-We statements translated into a strict 3-feature core spec. | Penpot / Chat |
-| **4** | **MVP Logic Prototyping** | Functional state machine (timer, snooze, triggers, alerts). | Google AI Studio |
-| **5** | **Production Refinement & Packaging** | Modular code, polished desktop shell, and downloadable build. | Antigravity / Git |# Secondary Research & Insights
+| **4** | **MVP Logic Prototyping** | Functional state machine (timer, timed pause, triggers, alerts). | Google AI Studio |
+| **5** | **Production Refinement & Packaging** | Modular code, polished desktop shell, and downloadable build. | Antigravity / Git |
+| **6** | **Quality Assurance & Release Sign-Off** | Comprehensive Verification Report & Revised Success Metrics Scorecard (`QA.md`). | Antigravity / QA |
+
+# Secondary Research & Insights
 
 ### Secondary Research Findings
 
@@ -780,6 +735,10 @@ Entering a flow state is essential for deep work (Figma, DaVinci Resolve, Blende
 | **Optometry** | 20-20-20 rule; screen focus drops blink rates by ~50%, drying eyes and locking muscles. | *PMC / NIH (Computer Vision Syndrome studies)* |
 | **Cognitive Science** | Abrupt task interruptions cause severe attention residue, taking up to ~23m to recover focus. | *Dr. Gloria Mark (UC Irvine) & Dr. Sophie Leroy (2009)* |
 | **Behavioral Psychology** | Missing artificial streaks triggers guilt and app abandonment (Abstinence Violation Effect). | *Marlatt & Gordon (Relapse / AVE behavioral model)* |
+| **Work Rhythms (Telemetry)** | Top 10% most productive knowledge workers average 52m focused work followed by 17m rest (52/17 rule). | *Draugiem Group / DeskTime Telemetry Study (2014)* |
+| **Cognitive Vigilance** | Attention suffers a sharp vigilance decrement at 40–50m; brief goal deactivation restores peak baseline. | *Dr. Alejandro Lleras (University of Illinois, Cognition 2011)* |
+| **Ergonomics & Posture** | A 5–10m break is recommended after every 45–60m continuous monitor use to prevent Asthenopia and spinal compression. | *OSHA & NIOSH Computer Workstation Standards* |
+| **Ultradian Cycles** | Mental alertness and deliberate practice peak within 45–60m focused blocks before fatigue sets in. | *Dr. K. Anders Ericsson & Dr. Nathaniel Kleitman* |
 | **Community Feedback** | Apps firing alerts immediately after someone returns from an organic break get deleted. | *r/productivity & desk-worker forum sentiment* |
 | **System Benchmarks** | Electron reminder utilities consume 150–300 MB idle RAM, lagging workstation software. | *Stretchly vs. Tauri runtime memory benchmarks* |
 
@@ -789,11 +748,59 @@ Entering a flow state is essential for deep work (Figma, DaVinci Resolve, Blende
 | --- | --- |
 | **Screen Liberation** | True eye rest requires looking away from the monitor, not watching an on-screen countdown bar. |
 | **Respect for Flow** | An interruption without warning feels like a crash; transitions into a break must be signaled early. |
+| **The 45-Minute Sweet Spot** | 25m Pomodoro cuts flow too early; 1.5–2h grinds cause unnoticed eye/postural strain. 45m protects both deep focus and health. |
+| **Dual Break Cadence** | Users alternate between quick hydration/eye resets (2–5m) and full recovery breaks (10–15m). |
 | **Guilt-Free Utility** | Creative deadlines are unpredictable; failing an artificial daily streak punishes necessary reality. |
 | **Contextual Awareness** | A timer that runs blindly while a user is away from their desk insults their intelligence. |
-| **Workstation Politeness** | A background utility must never compete for the RAM needed by heavy creative software. |# Stretchly Audit
+| **Workstation Politeness** | A background utility must never compete for the RAM needed by heavy creative software. |
+
+# Primary User Research & Survey Findings
+
+**Source:** Quick Work & Screen Break Survey (Google Forms - https://docs.google.com/forms/d/11wTExhXmNhryXainqWiBIXLklJTP3kTITb-19cgszzw/edit#responses , `r/SampleSize`)  
+**Sample Size:** 10 responses
+
+### 1. Quantitative Breakdown (n = 10)
+
+| Category | Breakdown | Key Signal |
+| :--- | :--- | :--- |
+| **Desk Setup** | • **50%** (5/10): Laptop screen only<br>• **50%** (5/10): External / Multi-monitor setup (2 Laptop + External, 2 Dual Desktop, 1 Ultrawide) | Half of users work on constrained single screens; half need multi-display awareness so subtle cues aren't missed. |
+| **Focus Session Length** | • **40%** (4/10): 1.5 to 2 hours<br>• **20%** (2/10): ~1 hour<br>• **20%** (2/10): 2+ hours (loses track of time)<br>• **10%** (1/10): 30–45 minutes<br>• **10%** (1/10): 20–25 minutes | **80%** work for 1+ hour before pausing. Classic 25-minute Pomodoro defaults are too frequent for natural desktop workflows. |
+| **Break Duration** | • **50%** (5/10): 10–15 minutes (coffee/tea/proper reset)<br>• **30%** (3/10): 2–5 minutes (water/quick stretch)<br>• **10%** (1/10): Under 1 minute<br>• **10%** (1/10): ~1 hour (meal/reading break) | Users alternate between quick hydration/stretch breathers and longer 10–15 minute recovery breaks. |
+| **Preferred Reminder Style** | • **40%** (4/10): Subtle cue (sound, screen glow, or taskbar blink)<br>• **40%** (4/10): Small dismissible popup card<br>• **30%** (3/10): Small skippable countdown timer<br>• **0%** (0/10): Bigger countdown timer (harder to skip) | **100%** of responses favored gentle, low-friction reminders over strict/aggressive timers. |
+| **Prior App Experience** | • **90%** (9/10): Never used a break reminder app before<br>• **10%** (1/10): Found previous alerts/sounds startling or annoying | Most users are greenfield adopters building a new habit rather than switching from a competitor. |
 
 ---
+
+### 2. Qualitative Insights
+
+* **Zero Appetite for Aggressive Interruptions:** Even when given the option for a stricter, harder-to-skip timer, **0%** of respondents selected it. Users overwhelmingly prefer cues that respect their agency—split evenly between ambient peripheral cues (glow/sound) and lightweight, easily dismissible cards.
+* **Greenfield Onboarding Opportunity:** With **90%** of respondents having never used a break reminder utility before, BreakMark does not need to over-index on complex power-user settings out of the box. First-run onboarding must feel effortless, calm, and self-explanatory.
+* **Two Distinct Break Rhythms:** Open-ended responses (*"90-second quick break"* vs. *"1-hour meal/reading break"*) alongside the quantitative split confirm that users take two types of pauses: short **micro-breaks** (2–5 min) and **recovery breaks** (10–15 min).
+
+---
+
+### 3. Product Decisions & Direct Rationale (Fresh Install Defaults)
+
+1. **Default Focus Interval: 45 Minutes**
+   * **Decision:** Set default work session to **45 minutes** on fresh installations, supported by instant preset chips (`15m`, `30m`, `45m`, `60m`).
+   * **Rationale:** 80% of surveyed users work for 1+ hours (rejecting 25m Pomodoro). Cognitive science (Dr. Lleras, 2011) and ergonomic standards (OSHA/NIOSH) identify 40–50 minutes as the critical threshold where vigilance drops and blink rates plunge by 66%. 45m respects deep flow while preventing strain *before* fatigue sets in. Preset chips provide instant flexibility for users who prefer shorter or longer blocks.
+
+2. **Default Intervention Mode: Tier 2 (Simple Popup Card)**
+   * **Decision:** Set **Tier 2 (Simple Popup Card)** as the default intervention on fresh installations.
+   * **Rationale:** 80% of respondents favored low-friction reminders (40% subtle ambient, 40% dismissible popup card; 0% wanted strict lockouts). Because Tier 2 is untimed (`[ Got It ]` button with rotating tips and no countdown clock), the break duration input is hidden on first launch. This completely removes configuration friction for the 90% first-time adopters, allowing them to start immediately without configuring a break timer.
+
+3. **Dual Break Presets: Quick Breather (3m) & Proper Reset (10m)**
+   * **Decision:** Provide **3m** and **10m** presets that dynamically reveal when selecting Timed Tiers (Tier 3 or 4).
+   * **Rationale:** Directly mirrors survey data where 30% take quick breathers (2–5m) and 50% take full recovery resets (10–15m). 10 minutes gives ample time to step away and hydrate without losing task context.
+
+4. **Multi-Monitor Support**
+   * **Decision:** Prompts appear on the active cursor display; secondary screens dim via `sync_overlay_monitors` during Tier 4.
+   * **Rationale:** Directly supports the 50% of users working on multi-monitor/ultrawide setups.
+
+5. **Persistence (Learned Preferences)**
+   * **Decision:** Defaults (`45m Work / Tier 2 Popup`) apply only on initial install. All user adjustments immediately auto-save to `localStorage` (`breakmark_settings_v1`) and persist across all subsequent cycles.
+
+# Stretchly Audit
 
 ---
 

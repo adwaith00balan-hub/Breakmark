@@ -2,7 +2,7 @@
 // ADVANCED / SYSTEM HARMONY TAB COMPONENT
 // =========================================================================
 import './advanced.css';
-import { state, saveSettings } from '../../core/state.js';
+import { state, saveSettings, resetToDefaults } from '../../core/state.js';
 import { showToast } from '../../core/toast.js';
 import {
   isTauri,
@@ -12,7 +12,7 @@ import {
   openExternalUrl,
 } from '../../core/tauri-bridge.js';
 
-export function initAdvancedTab({ onAfkToggleChange } = {}) {
+export function initAdvancedTab({ onAfkToggleChange, onResetDefaults } = {}) {
   const desktopTauri = isTauri();
   const elements = {
     toggleAfk: document.getElementById('toggleAfk'),
@@ -23,6 +23,14 @@ export function initAdvancedTab({ onAfkToggleChange } = {}) {
     togglePauseMedia: document.getElementById('togglePauseMedia'),
     toggleCloseToTray: document.getElementById('toggleCloseToTray'),
     toggleStartup: document.getElementById('toggleStartup'),
+    btnResetDefaults: document.getElementById('btnResetDefaults'),
+    resetStatusFeedback: document.getElementById('resetStatusFeedback'),
+    modalResetConfirm: document.getElementById('modalResetConfirm'),
+    btnDismissResetModal: document.getElementById('btnDismissResetModal'),
+    btnCancelReset: document.getElementById('btnCancelReset'),
+    btnConfirmReset: document.getElementById('btnConfirmReset'),
+    btnProjectSite: document.getElementById('btnProjectSite'),
+    btnAuthorPortfolio: document.getElementById('btnAuthorPortfolio'),
     btnOpenLicense: document.getElementById('btnOpenLicense'),
     modalMitLicense: document.getElementById('modalMitLicense'),
     btnDismissMitLicense: document.getElementById('btnDismissMitLicense'),
@@ -186,7 +194,7 @@ export function initAdvancedTab({ onAfkToggleChange } = {}) {
       if (restoreTarget && typeof restoreTarget.focus === 'function') {
         try {
           restoreTarget.focus();
-        } catch (_) {}
+        } catch (_) { }
       }
     };
 
@@ -245,6 +253,158 @@ export function initAdvancedTab({ onAfkToggleChange } = {}) {
       }
     }
   });
+
+  // =========================================================================
+  // RESET TO DEFAULTS CONFIRMATION MODAL & BARE-TEXT FEEDBACK
+  // =========================================================================
+  let isClosingResetModal = false;
+  let lastResetTrigger = null;
+  let feedbackTimeout = null;
+
+  const showBareTextFeedback = () => {
+    if (!elements.resetStatusFeedback) return;
+    if (feedbackTimeout) clearTimeout(feedbackTimeout);
+    elements.resetStatusFeedback.classList.remove('opacity-0');
+    elements.resetStatusFeedback.classList.add('opacity-100');
+    feedbackTimeout = setTimeout(() => {
+      elements.resetStatusFeedback.classList.remove('opacity-100');
+      elements.resetStatusFeedback.classList.add('opacity-0');
+      feedbackTimeout = null;
+    }, 2000);
+  };
+
+  const openResetModal = () => {
+    if (!elements.modalResetConfirm) return;
+    lastResetTrigger = document.activeElement;
+    elements.modalResetConfirm.classList.remove('hidden', 'modal-exit');
+    elements.modalResetConfirm.classList.add('modal-enter');
+    const cancelBtn = elements.btnCancelReset || elements.modalResetConfirm.querySelector('button');
+    if (cancelBtn) {
+      setTimeout(() => cancelBtn.focus(), 30);
+    }
+  };
+
+  const closeResetModal = () => {
+    if (!elements.modalResetConfirm || isClosingResetModal || elements.modalResetConfirm.classList.contains('hidden')) return;
+    isClosingResetModal = true;
+    elements.modalResetConfirm.classList.remove('modal-enter');
+    elements.modalResetConfirm.classList.add('modal-exit');
+
+    const finalizeClose = () => {
+      elements.modalResetConfirm.classList.remove('modal-exit');
+      elements.modalResetConfirm.classList.add('hidden');
+      isClosingResetModal = false;
+      const restoreTarget =
+        lastResetTrigger && document.contains(lastResetTrigger)
+          ? lastResetTrigger
+          : elements.btnResetDefaults;
+      lastResetTrigger = null;
+      if (restoreTarget && typeof restoreTarget.focus === 'function') {
+        try { restoreTarget.focus(); } catch (_) { }
+      }
+    };
+
+    elements.modalResetConfirm.addEventListener('animationend', finalizeClose, { once: true });
+    setTimeout(finalizeClose, 180);
+  };
+
+  if (elements.btnResetDefaults) {
+    elements.btnResetDefaults.addEventListener('click', openResetModal);
+  }
+  if (elements.btnDismissResetModal) {
+    elements.btnDismissResetModal.addEventListener('click', closeResetModal);
+  }
+  if (elements.btnCancelReset) {
+    elements.btnCancelReset.addEventListener('click', closeResetModal);
+  }
+  if (elements.modalResetConfirm) {
+    elements.modalResetConfirm.addEventListener('click', (e) => {
+      if (e.target === elements.modalResetConfirm) closeResetModal();
+    });
+  }
+
+  if (elements.btnConfirmReset) {
+    elements.btnConfirmReset.addEventListener('click', () => {
+      closeResetModal();
+      resetToDefaults();
+
+      // Re-hydrate Advanced tab controls
+      if (elements.toggleAfk) elements.toggleAfk.checked = !!state.afkDetection;
+      if (elements.inputAfkMins) elements.inputAfkMins.value = state.afkThresholdMins;
+      if (elements.togglePauseMedia) elements.togglePauseMedia.checked = !!state.pauseMediaOnBreak;
+      if (elements.toggleCloseToTray) elements.toggleCloseToTray.checked = !!state.closeToTray;
+      if (elements.toggleStartup) elements.toggleStartup.checked = !!state.startupLaunch;
+      syncAfkSubpanelState();
+
+      if (desktopTauri) {
+        syncCloseToTray(state.closeToTray);
+        syncAutostart(Boolean(state.startupLaunch));
+      }
+
+      // Notify main orchestrator to re-hydrate Timer, Sounds, and live clock displays
+      if (typeof onResetDefaults === 'function') {
+        onResetDefaults();
+      }
+
+      showBareTextFeedback();
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (state.status === 'break') return;
+    if (!elements.modalResetConfirm || elements.modalResetConfirm.classList.contains('hidden')) return;
+
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeResetModal();
+      return;
+    }
+
+    if (e.key === 'Tab') {
+      const focusables = Array.from(
+        elements.modalResetConfirm.querySelectorAll(
+          'button:not([disabled]), [tabindex]:not([tabindex="-1"]), a[href]'
+        )
+      );
+      if (focusables.length === 0) {
+        e.preventDefault();
+        return;
+      }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey) {
+        if (
+          document.activeElement === first ||
+          !elements.modalResetConfirm.contains(document.activeElement)
+        ) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (
+        document.activeElement === last ||
+        !elements.modalResetConfirm.contains(document.activeElement)
+      ) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
+
+  // Project Site / GitHub Repo Action
+  if (elements.btnProjectSite) {
+    elements.btnProjectSite.addEventListener('click', async () => {
+      showToast("Opening BreakMark repository...", "info");
+      await openExternalUrl('https://github.com/adwaith00balan-hub/Break-Reminder-App');
+    });
+  }
+
+  // Author Portfolio Action
+  if (elements.btnAuthorPortfolio) {
+    elements.btnAuthorPortfolio.addEventListener('click', async () => {
+      showToast("Opening Adwaith's portfolio...", "info");
+      await openExternalUrl('https://adwaith-ux.framer.website/');
+    });
+  }
 
   // Send Feedback Action (Opens user feedback Google Form in browser)
   if (elements.btnFeedback) {

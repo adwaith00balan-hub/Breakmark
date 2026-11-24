@@ -260,8 +260,8 @@ function updateStatusDisplay() {
         : state.status === 'running' ||
           state.status === 'afk' ||
           (state.status === 'paused' && Boolean(state.pauseEndTimestamp))
-        ? 1
-        : 0;
+          ? 1
+          : 0;
     syncTimerMode(timerMode);
     syncTrayState({
       tooltip: nativeTooltip,
@@ -512,18 +512,18 @@ async function initTrayPopupMode() {
       variant === 'warning'
         ? 'alert-triangle'
         : variant === 'paused'
-        ? 'pause-circle'
-        : variant === 'stopped'
-        ? 'check-circle'
-        : 'clock';
+          ? 'pause-circle'
+          : variant === 'stopped'
+            ? 'check-circle'
+            : 'clock';
     const colorClass =
       variant === 'warning'
         ? 'text-[#fe7171]'
         : variant === 'paused'
-        ? 'text-[#feb635]'
-        : variant === 'stopped'
-        ? 'text-[#999999]'
-        : 'text-[#22c55e]';
+          ? 'text-[#feb635]'
+          : variant === 'stopped'
+            ? 'text-[#999999]'
+            : 'text-[#22c55e]';
     statusPill.className = `flex items-center gap-1.5 ${colorClass} font-medium`;
     statusPill.innerHTML = `<i data-lucide="${iconName}" class="w-3.5 h-3.5 shrink-0"></i><span>${statusText}</span>`;
     renderIcons(statusPill);

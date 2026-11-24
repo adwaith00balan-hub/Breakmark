@@ -3,16 +3,16 @@
 // =========================================================================
 
 export const state = {
-  tier: 3, // 1: Ambient, 2: Popup, 3: Timed (Default), 4: Strict
+  tier: 2, // 1: Ambient, 2: Popup (Default), 3: Timed, 4: Strict
   workDurationSec: 45 * 60, // 45 minutes (Default)
-  breakDurationSec: 3 * 60,  // 3 minutes (Default)
-  
+  breakDurationSec: 3 * 60,  // 3 minutes (Default for timed tiers)
+
   currentWorkRemaining: 45 * 60,
   currentBreakRemaining: 3 * 60,
-  
+
   status: 'stopped', // 'running' | 'paused' | 'stopped' | 'break' | 'afk'
   isWindowOpen: true,
-  
+
   // Sounds
   startSound: 'zen',
   endSound: 'zen',
@@ -23,7 +23,7 @@ export const state = {
   promptSource: 'curated', // 'curated' | 'custom'
   customPrompts: [],
   customPromptIndex: 0,
-  
+
   // System Harmony / Advanced
   preBreakHeadsUp: true,
   headsUpFired: false,
@@ -32,7 +32,7 @@ export const state = {
   pauseMediaOnBreak: false,
   closeToTray: true,
   startupLaunch: true,
-  
+
   // Break session runtime
   activeBreakTier: null,
   isBreakPreview: false,
@@ -98,6 +98,47 @@ export function loadSettings() {
   state.currentBreakRemaining = state.breakDurationSec;
 }
 
+export const DEFAULT_SETTINGS = Object.freeze({
+  tier: 2,
+  workDurationSec: 45 * 60,
+  breakDurationSec: 3 * 60,
+  startSound: 'zen',
+  endSound: 'zen',
+  startVolume: 0.7,
+  endVolume: 0.7,
+  promptSource: 'curated',
+  customPrompts: [],
+  preBreakHeadsUp: true,
+  afkDetection: true,
+  afkThresholdMins: 3,
+  pauseMediaOnBreak: false,
+  closeToTray: true,
+  startupLaunch: true,
+});
+
+export function resetToDefaults() {
+  state.tier = DEFAULT_SETTINGS.tier;
+  state.workDurationSec = DEFAULT_SETTINGS.workDurationSec;
+  state.breakDurationSec = DEFAULT_SETTINGS.breakDurationSec;
+  state.currentWorkRemaining = DEFAULT_SETTINGS.workDurationSec;
+  state.currentBreakRemaining = DEFAULT_SETTINGS.breakDurationSec;
+  state.startSound = DEFAULT_SETTINGS.startSound;
+  state.endSound = DEFAULT_SETTINGS.endSound;
+  state.startVolume = DEFAULT_SETTINGS.startVolume;
+  state.endVolume = DEFAULT_SETTINGS.endVolume;
+  state.promptSource = DEFAULT_SETTINGS.promptSource;
+  state.customPrompts = [];
+  state.customPromptIndex = 0;
+  state.preBreakHeadsUp = DEFAULT_SETTINGS.preBreakHeadsUp;
+  state.headsUpFired = false;
+  state.afkDetection = DEFAULT_SETTINGS.afkDetection;
+  state.afkThresholdMins = DEFAULT_SETTINGS.afkThresholdMins;
+  state.pauseMediaOnBreak = DEFAULT_SETTINGS.pauseMediaOnBreak;
+  state.closeToTray = DEFAULT_SETTINGS.closeToTray;
+  state.startupLaunch = DEFAULT_SETTINGS.startupLaunch;
+  saveSettings();
+}
+
 export function saveSettings() {
   try {
     if (typeof localStorage === 'undefined') return;
@@ -129,7 +170,6 @@ loadSettings();
 export const ergonomicTips = [
   "Look at an object 20 feet away to relax your eyes.",
   "Roll your shoulders backwards 5 times and release tension.",
-  "Take 3 deep belly breaths: inhale 4s, hold 2s, exhale 6s.",
   "Stand up, stretch your hamstrings, and drink a sip of water.",
   "Blink intentionally 10 times to re-lubricate your corneas.",
   "Drop your hands to your sides and shake out wrist strain."

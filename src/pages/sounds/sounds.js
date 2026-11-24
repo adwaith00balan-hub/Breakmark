@@ -281,7 +281,7 @@ export function initSoundsTab({ onStateChange } = {}) {
     elements.customPhrasesList.innerHTML = '';
 
     const phrases = Array.isArray(state.customPrompts) ? state.customPrompts : [];
-    
+
     // Update phrase count indicator
     if (elements.customPhraseCount) {
       elements.customPhraseCount.textContent = `${phrases.length}/8 phrases`;
@@ -448,7 +448,7 @@ export function initSoundsTab({ onStateChange } = {}) {
       if (restoreTarget && typeof restoreTarget.focus === 'function') {
         try {
           restoreTarget.focus();
-        } catch (_) {}
+        } catch (_) { }
       }
     };
 

@@ -117,8 +117,8 @@ export function initTimerTab({ onStateChange, triggerBreak }) {
       if (elements.inputWorkH && String(elements.inputWorkH.value).trim() === '') elements.inputWorkH.value = h;
       if (elements.inputWorkM && String(elements.inputWorkM.value).trim() === '') elements.inputWorkM.value = m;
       if (totalBreakSec <= 0) {
-        if (elements.inputBreakM) elements.inputBreakM.value = 0;
-        if (elements.inputBreakS) elements.inputBreakS.value = 30;
+        if (elements.inputBreakM) elements.inputBreakM.value = 1;
+        if (elements.inputBreakS) elements.inputBreakS.value = 0;
       } else {
         if (elements.inputBreakM && String(elements.inputBreakM.value).trim() === '') elements.inputBreakM.value = bm;
         if (elements.inputBreakS && String(elements.inputBreakS.value).trim() === '') elements.inputBreakS.value = bs;
@@ -133,7 +133,7 @@ export function initTimerTab({ onStateChange, triggerBreak }) {
     }
 
     state.workDurationSec = totalWorkSec;
-    state.breakDurationSec = totalBreakSec > 0 ? totalBreakSec : 30;
+    state.breakDurationSec = totalBreakSec > 0 ? totalBreakSec : 60;
     if (state.status === 'stopped') {
       state.currentWorkRemaining = totalWorkSec;
       state.headsUpFired = false;

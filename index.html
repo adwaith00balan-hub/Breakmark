@@ -5,8 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BreakMark - Focus & Break Reminder Utility</title>
-  <meta name="description"
-    content="Lightweight offline desktop break reminder utility app for Windows 11 and macOS." />
+  <meta name="description" content="Lightweight offline desktop break reminder utility app for Windows 11 and macOS." />
   <meta property="og:title" content="BreakMark" />
   <meta property="og:description" content="Lightweight Offline Desktop Break Reminder" />
 </head>
@@ -15,7 +14,8 @@
   class="bg-[#09090b] text-[#f4f4f5] font-sans antialiased overflow-hidden select-none h-screen w-screen flex flex-col justify-between">
 
   <!-- Ambient Edge Breathing Indicator Overlay (Realme UI-Style Edge Lighting on All 4 Edges) -->
-  <div id="ambientEdgeOverlay" class="fixed inset-0 pointer-events-none z-50 transition-opacity duration-300 opacity-0 overflow-hidden">
+  <div id="ambientEdgeOverlay"
+    class="fixed inset-0 pointer-events-none z-50 transition-opacity duration-300 opacity-0 overflow-hidden">
     <!-- Top & Bottom Specular Accent Rims -->
     <div class="ambient-specular-pillar ambient-specular-h ambient-specular-top"></div>
     <div class="ambient-specular-pillar ambient-specular-h ambient-specular-bottom"></div>
@@ -25,8 +25,7 @@
   </div>
 
   <!-- MAIN DESKTOP ENVIRONMENT CANVAS (Windows 11 Dark Bloom Wallpaper) -->
-  <div id="desktopCanvas"
-    class="win11-bloom-desktop relative flex-1 p-4 overflow-hidden select-none">
+  <div id="desktopCanvas" class="win11-bloom-desktop relative flex-1 p-4 overflow-hidden select-none">
 
     <!-- WINDOWS 11 DARK BLOOM AMBIENT WALLPAPER GRAPHIC MESH -->
     <div class="absolute inset-0 pointer-events-none overflow-hidden select-none">
@@ -42,11 +41,13 @@
       class="absolute z-30 w-[520px] h-[669px] bg-[#0d0d0d] border border-white/[0.08] rounded-[16px] shadow-2xl shadow-black/90 flex flex-col justify-between overflow-hidden opacity-100">
 
       <!-- 2.1 Window TitleBar (TitleBar: 520 × 40px) -->
-      <div id="windowTitleBar" class="h-10 bg-transparent px-6 flex items-center justify-between shrink-0 cursor-move select-none">
+      <div id="windowTitleBar"
+        class="h-10 bg-transparent px-6 flex items-center justify-between shrink-0 cursor-move select-none">
         <!-- Brand & App Identity (115 × 16px) -->
         <div class="flex items-center">
           <!-- Official BreakMark Title bar Vector Asset -->
-          <img src="/Logo Assets/Title bar.svg" alt="BreakMark" class="h-4 w-auto shrink-0 select-none pointer-events-none" height="16" width="116" />
+          <img src="/Logo Assets/Title bar.svg" onerror="if(!this.dataset.fallback){this.dataset.fallback=1;this.src='/assets/title-bar.svg';}" alt="BreakMark"
+            class="h-4 w-auto shrink-0 select-none pointer-events-none" height="16" width="116" />
         </div>
 
         <!-- Window Controls (Minimize, Close) -->
@@ -63,17 +64,21 @@
       </div>
 
       <!-- 2.2 Segmented Tab Switcher (Navigation / Tabs: 472 × 50px, Centered with mx-6) -->
-      <nav id="appTabNav" class="relative h-[50px] bg-transparent mx-6 grid grid-cols-3 gap-0 shrink-0 border-b border-white/[0.06]"
+      <nav id="appTabNav"
+        class="relative h-[50px] bg-transparent mx-6 grid grid-cols-3 gap-0 shrink-0 border-b border-white/[0.06]"
         role="tablist" aria-label="Application Tabs">
-        <button id="tabBtnTimer" data-tab="tabTimer" role="tab" aria-selected="true" aria-controls="tabTimer" class="penpot-tab-btn active">
+        <button id="tabBtnTimer" data-tab="tabTimer" role="tab" aria-selected="true" aria-controls="tabTimer"
+          class="penpot-tab-btn active">
           <i data-lucide="clock" class="w-[18px] h-[18px]"></i>
           <span>Timer</span>
         </button>
-        <button id="tabBtnSounds" data-tab="tabSounds" role="tab" aria-selected="false" aria-controls="tabSounds" class="penpot-tab-btn">
+        <button id="tabBtnSounds" data-tab="tabSounds" role="tab" aria-selected="false" aria-controls="tabSounds"
+          class="penpot-tab-btn">
           <i data-lucide="volume-2" class="w-[18px] h-[18px]"></i>
           <span>Sounds & Alerts</span>
         </button>
-        <button id="tabBtnAdvanced" data-tab="tabAdvanced" role="tab" aria-selected="false" aria-controls="tabAdvanced" class="penpot-tab-btn">
+        <button id="tabBtnAdvanced" data-tab="tabAdvanced" role="tab" aria-selected="false" aria-controls="tabAdvanced"
+          class="penpot-tab-btn">
           <i data-lucide="sliders-horizontal" class="w-[18px] h-[18px]"></i>
           <span>Advanced</span>
         </button>
@@ -85,8 +90,9 @@
       <div class="flex-1 overflow-y-auto px-6 flex flex-col justify-start">
 
         <!-- ==================== TAB 1: TIMER SETUP (Penpot Screen 1: 520 × 669px) ==================== -->
-        <div id="tabTimer" role="tabpanel" aria-labelledby="tabBtnTimer" class="tab-panel flex flex-col select-none" style="padding-top: 26px; padding-bottom: 0px;">
-          
+        <div id="tabTimer" role="tabpanel" aria-labelledby="tabBtnTimer" class="tab-panel flex flex-col select-none"
+          style="padding-top: 26px; padding-bottom: 0px;">
+
           <!-- Hero Amber Clock Card (Card / HeroTimerDisplay: 472 × 132px, Radius: 8px) -->
           <div id="heroCountdownCard" class="penpot-hero-card" role="timer" aria-live="polite">
             <!-- Tabular Clock Display (54px JetBrains Mono 500, Penpot Component 12) -->
@@ -105,7 +111,7 @@
 
           <!-- Time Inputs & Tier Controls Stack (472 × 279px) -->
           <div class="w-[472px] mx-auto flex flex-col pb-12">
-            
+
             <!-- Intervention Tier Selector (Control / InterventionTierSection: 472 × 80px) -->
             <div class="flex flex-col">
               <div class="flex items-center justify-between mb-2">
@@ -113,29 +119,33 @@
               </div>
               <!-- Outer Segmented Container (472 × 57px, Radius: 8px) -->
               <div id="tierContainer" class="penpot-tier-container" role="group" aria-label="Intervention tier">
-                <div id="tierGlider" class="penpot-tier-glider"></div>
+                <div id="tierGlider" class="penpot-tier-glider" style="transform: translateX(calc(100% + 4px));"></div>
                 <button data-tier="1" aria-pressed="false" class="tier-btn penpot-tier-item">
                   <span>Ambient</span>
                   <div class="tier-tooltip">
-                    <span class="tier-tooltip-desc">Gentle edge light glow with a soft sound. Never interrupts your work.</span>
+                    <span class="tier-tooltip-desc">Gentle edge light glow with a soft sound. Never interrupts your
+                      work.</span>
                   </div>
                 </button>
-                <button data-tier="2" aria-pressed="false" class="tier-btn penpot-tier-item">
+                <button data-tier="2" aria-pressed="true" class="tier-btn penpot-tier-item active">
                   <span>Popup</span>
                   <div class="tier-tooltip">
-                    <span class="tier-tooltip-desc">A centered rest card that stays until you acknowledge and dismiss it.</span>
+                    <span class="tier-tooltip-desc">A centered rest card that stays until you acknowledge and dismiss
+                      it.</span>
                   </div>
                 </button>
-                <button data-tier="3" aria-pressed="true" class="tier-btn penpot-tier-item active">
+                <button data-tier="3" aria-pressed="false" class="tier-btn penpot-tier-item">
                   <span>Timed</span>
                   <div class="tier-tooltip">
-                    <span class="tier-tooltip-desc">A guided break countdown that automatically closes when finished.</span>
+                    <span class="tier-tooltip-desc">A guided break countdown that automatically closes when
+                      finished.</span>
                   </div>
                 </button>
                 <button data-tier="4" aria-pressed="false" class="tier-btn penpot-tier-item">
                   <span>Strict</span>
                   <div class="tier-tooltip">
-                    <span class="tier-tooltip-desc">Dims your screen to keep you away. Can be bypassed in emergencies.</span>
+                    <span class="tier-tooltip-desc">Dims your screen to keep you away. Can be bypassed in
+                      emergencies.</span>
                   </div>
                 </button>
               </div>
@@ -165,7 +175,8 @@
                   <!-- min box (88 × 48px) -->
                   <div class="flex items-center gap-1.5">
                     <div class="penpot-digit-well">
-                      <input id="inputWorkM" type="number" min="0" max="59" value="45" aria-label="Work duration minutes"
+                      <input id="inputWorkM" type="number" min="0" max="59" value="45"
+                        aria-label="Work duration minutes"
                         class="w-full bg-transparent text-center font-mono text-[16px] font-medium text-white tabular-nums focus:outline-none"
                         style="letter-spacing: -1.28px;" />
                     </div>
@@ -175,16 +186,20 @@
 
                 <!-- Shortcut Preset Chips (178 × 48px, Gap: 6px) -->
                 <div class="flex items-center gap-[6px]">
-                  <button type="button" aria-pressed="false" class="preset-work penpot-preset-chip" data-h="0" data-m="15">
+                  <button type="button" aria-pressed="false" class="preset-work penpot-preset-chip" data-h="0"
+                    data-m="15">
                     <span>15m</span>
                   </button>
-                  <button type="button" aria-pressed="false" class="preset-work penpot-preset-chip" data-h="0" data-m="30">
+                  <button type="button" aria-pressed="false" class="preset-work penpot-preset-chip" data-h="0"
+                    data-m="30">
                     <span>30m</span>
                   </button>
-                  <button type="button" aria-pressed="true" class="preset-work penpot-preset-chip active" data-h="0" data-m="45">
+                  <button type="button" aria-pressed="true" class="preset-work penpot-preset-chip active" data-h="0"
+                    data-m="45">
                     <span>45m</span>
                   </button>
-                  <button type="button" aria-pressed="false" class="preset-work penpot-preset-chip" data-h="1" data-m="0">
+                  <button type="button" aria-pressed="false" class="preset-work penpot-preset-chip" data-h="1"
+                    data-m="0">
                     <span>60m</span>
                   </button>
                 </div>
@@ -196,7 +211,7 @@
             </div>
 
             <!-- Break Duration Section (Hidden for Tier 1: Ambient & Tier 2: Popup per Combined.md) -->
-            <div id="breakLengthContainer" class="flex flex-col">
+            <div id="breakLengthContainer" class="flex flex-col hidden">
               <!-- Vertical Gap: 24px -->
               <div class="h-6"></div>
 
@@ -209,7 +224,8 @@
                   <!-- min box (90 × 48px) -->
                   <div class="flex items-center gap-1.5">
                     <div class="penpot-digit-well">
-                      <input id="inputBreakM" type="number" min="0" max="59" value="3" aria-label="Break duration minutes"
+                      <input id="inputBreakM" type="number" min="0" max="59" value="3"
+                        aria-label="Break duration minutes"
                         class="w-full bg-transparent text-center font-mono text-[16px] font-medium text-white tabular-nums focus:outline-none"
                         style="letter-spacing: -1.28px;" />
                     </div>
@@ -219,7 +235,8 @@
                   <!-- sec box (90 × 48px) -->
                   <div class="flex items-center gap-1.5">
                     <div class="penpot-digit-well">
-                      <input id="inputBreakS" type="number" min="0" max="59" value="0" aria-label="Break duration seconds"
+                      <input id="inputBreakS" type="number" min="0" max="59" value="0"
+                        aria-label="Break duration seconds"
                         class="w-full bg-transparent text-center font-mono text-[16px] font-medium text-white tabular-nums focus:outline-none"
                         style="letter-spacing: -1.28px;" />
                     </div>
@@ -229,16 +246,20 @@
 
                 <!-- Shortcut Preset Chips (178 × 48px, Gap: 6px) -->
                 <div class="flex items-center gap-[6px]">
-                  <button type="button" aria-pressed="false" class="preset-break penpot-preset-chip" data-m="0" data-s="30">
-                    <span>30s</span>
+                  <button type="button" aria-pressed="false" class="preset-break penpot-preset-chip" data-m="1"
+                    data-s="0">
+                    <span>1m</span>
                   </button>
-                  <button type="button" aria-pressed="true" class="preset-break penpot-preset-chip active" data-m="3" data-s="0">
+                  <button type="button" aria-pressed="true" class="preset-break penpot-preset-chip active" data-m="3"
+                    data-s="0">
                     <span>3m</span>
                   </button>
-                  <button type="button" aria-pressed="false" class="preset-break penpot-preset-chip" data-m="5" data-s="0">
+                  <button type="button" aria-pressed="false" class="preset-break penpot-preset-chip" data-m="5"
+                    data-s="0">
                     <span>5m</span>
                   </button>
-                  <button type="button" aria-pressed="false" class="preset-break penpot-preset-chip" data-m="10" data-s="0">
+                  <button type="button" aria-pressed="false" class="preset-break penpot-preset-chip" data-m="10"
+                    data-s="0">
                     <span>10m</span>
                   </button>
                 </div>
@@ -249,8 +270,9 @@
         </div>
 
         <!-- ==================== TAB 2: SOUNDS & ALERTS (Penpot Screen 2: 520 × 669px) ==================== -->
-        <div id="tabSounds" role="tabpanel" aria-labelledby="tabBtnSounds" class="tab-panel hidden flex flex-col select-none pt-6 pb-12">
-          
+        <div id="tabSounds" role="tabpanel" aria-labelledby="tabBtnSounds"
+          class="tab-panel hidden flex flex-col select-none pt-6 pb-12">
+
           <!-- START Sound Row (Section / StartSound: 472 × 98px) -->
           <div class="flex flex-col">
             <div class="flex items-center justify-between mb-2.5">
@@ -272,27 +294,33 @@
 
                 <!-- Custom Dropdown Component -->
                 <div id="customSelectStartSound" class="bm-custom-select" data-select-id="selectStartSound">
-                  <button type="button" class="bm-select-trigger" aria-label="Start sound" aria-haspopup="listbox" aria-expanded="false">
+                  <button type="button" class="bm-select-trigger" aria-label="Start sound" aria-haspopup="listbox"
+                    aria-expanded="false">
                     <span class="bm-select-label">Zen Chime</span>
                     <i data-lucide="chevron-down" class="bm-select-chevron"></i>
                   </button>
                   <div class="bm-select-menu" role="listbox" aria-label="Start sound options">
-                    <button type="button" class="bm-select-option is-selected" role="option" aria-selected="true" data-value="zen">
+                    <button type="button" class="bm-select-option is-selected" role="option" aria-selected="true"
+                      data-value="zen">
                       <span>Zen Chime</span>
                     </button>
-                    <button type="button" class="bm-select-option" role="option" aria-selected="false" data-value="bell">
+                    <button type="button" class="bm-select-option" role="option" aria-selected="false"
+                      data-value="bell">
                       <span>Subtle Bell</span>
                     </button>
-                    <button type="button" class="bm-select-option" role="option" aria-selected="false" data-value="gong">
+                    <button type="button" class="bm-select-option" role="option" aria-selected="false"
+                      data-value="gong">
                       <span>Gentle Gong</span>
                     </button>
                     <button type="button" class="bm-select-option" role="option" aria-selected="false" data-value="pip">
                       <span>Digital Pip</span>
                     </button>
-                    <button type="button" class="bm-select-option" role="option" aria-selected="false" data-value="ping">
+                    <button type="button" class="bm-select-option" role="option" aria-selected="false"
+                      data-value="ping">
                       <span>Double Ping</span>
                     </button>
-                    <button type="button" class="bm-select-option" role="option" aria-selected="false" data-value="resonance">
+                    <button type="button" class="bm-select-option" role="option" aria-selected="false"
+                      data-value="resonance">
                       <span>Resonance</span>
                     </button>
                   </div>
@@ -302,10 +330,12 @@
               <!-- Volume & Play Test (ControlRow / VolumeAndTest: 234 × 36px) -->
               <div class="w-[234px] flex items-center justify-end gap-2.5">
                 <i data-lucide="volume-1" class="w-4 h-4 text-[#808080] shrink-0"></i>
-                <input id="sliderStartVol" type="range" min="0" max="100" value="70" aria-label="Start sound volume" class="penpot-slider w-[115px]" />
+                <input id="sliderStartVol" type="range" min="0" max="100" value="70" aria-label="Start sound volume"
+                  class="penpot-slider w-[115px]" />
                 <span id="startVolReadout"
                   class="text-[11px] font-mono tabular-nums text-[#999999] w-7 text-right">70%</span>
-                <button id="btnTestStartSound" type="button" class="penpot-btn-icon-test ml-1" title="Play Test" aria-label="Play test start sound">
+                <button id="btnTestStartSound" type="button" class="penpot-btn-icon-test ml-1" title="Play Test"
+                  aria-label="Play test start sound">
                   <i data-lucide="play" class="w-3.5 h-3.5 fill-[#999999] text-[#999999]"></i>
                 </button>
               </div>
@@ -335,27 +365,33 @@
 
                 <!-- Custom Dropdown Component -->
                 <div id="customSelectEndSound" class="bm-custom-select" data-select-id="selectEndSound">
-                  <button type="button" class="bm-select-trigger" aria-label="End sound" aria-haspopup="listbox" aria-expanded="false">
+                  <button type="button" class="bm-select-trigger" aria-label="End sound" aria-haspopup="listbox"
+                    aria-expanded="false">
                     <span class="bm-select-label">Zen Chime</span>
                     <i data-lucide="chevron-down" class="bm-select-chevron"></i>
                   </button>
                   <div class="bm-select-menu" role="listbox" aria-label="End sound options">
-                    <button type="button" class="bm-select-option is-selected" role="option" aria-selected="true" data-value="zen">
+                    <button type="button" class="bm-select-option is-selected" role="option" aria-selected="true"
+                      data-value="zen">
                       <span>Zen Chime</span>
                     </button>
-                    <button type="button" class="bm-select-option" role="option" aria-selected="false" data-value="bell">
+                    <button type="button" class="bm-select-option" role="option" aria-selected="false"
+                      data-value="bell">
                       <span>Subtle Bell</span>
                     </button>
-                    <button type="button" class="bm-select-option" role="option" aria-selected="false" data-value="gong">
+                    <button type="button" class="bm-select-option" role="option" aria-selected="false"
+                      data-value="gong">
                       <span>Gentle Gong</span>
                     </button>
                     <button type="button" class="bm-select-option" role="option" aria-selected="false" data-value="pip">
                       <span>Digital Pip</span>
                     </button>
-                    <button type="button" class="bm-select-option" role="option" aria-selected="false" data-value="ping">
+                    <button type="button" class="bm-select-option" role="option" aria-selected="false"
+                      data-value="ping">
                       <span>Double Ping</span>
                     </button>
-                    <button type="button" class="bm-select-option" role="option" aria-selected="false" data-value="resonance">
+                    <button type="button" class="bm-select-option" role="option" aria-selected="false"
+                      data-value="resonance">
                       <span>Resonance</span>
                     </button>
                   </div>
@@ -365,9 +401,12 @@
               <!-- Volume & Play Test (ControlRow / VolumeAndTest: 234 × 36px) -->
               <div class="w-[234px] flex items-center justify-end gap-2.5">
                 <i data-lucide="volume-2" class="w-4 h-4 text-[#808080] shrink-0"></i>
-                <input id="sliderEndVol" type="range" min="0" max="100" value="70" aria-label="End sound volume" class="penpot-slider w-[115px]" />
-                <span id="endVolReadout" class="text-[11px] font-mono tabular-nums text-[#999999] w-7 text-right">70%</span>
-                <button id="btnTestEndSound" type="button" class="penpot-btn-icon-test ml-1" title="Play Test" aria-label="Play test end sound">
+                <input id="sliderEndVol" type="range" min="0" max="100" value="70" aria-label="End sound volume"
+                  class="penpot-slider w-[115px]" />
+                <span id="endVolReadout"
+                  class="text-[11px] font-mono tabular-nums text-[#999999] w-7 text-right">70%</span>
+                <button id="btnTestEndSound" type="button" class="penpot-btn-icon-test ml-1" title="Play Test"
+                  aria-label="Play test end sound">
                   <i data-lucide="play" class="w-3.5 h-3.5 fill-[#999999] text-[#999999]"></i>
                 </button>
               </div>
@@ -384,7 +423,8 @@
             <div id="endSoundUnavailableNotice"
               class="hidden flex items-center gap-2 text-[11px] text-[#a1a1aa] bg-[#1a1a1a]/90 border border-[#2a2a2a] px-3 py-1.5 rounded-[6px] mt-2.5">
               <i data-lucide="info" class="w-3.5 h-3.5 shrink-0 text-[#feb635]"></i>
-              <span>End Sound is available for Timed (Tier 3) and Strict (Tier 4) modes. Ambient and Popup breaks are instantaneous.</span>
+              <span>End Sound is available for Timed (Tier 3) and Strict (Tier 4) modes. Ambient and Popup breaks are
+                instantaneous.</span>
             </div>
           </div>
 
@@ -422,10 +462,11 @@
                 <textarea id="inputNewPhrase" maxlength="60" rows="1" aria-label="New custom reminder phrase"
                   placeholder="e.g. Drink water, stretch wrists, roll shoulders..."
                   class="bm-phrase-text-field bm-phrase-textarea-field"></textarea>
-                
+
                 <div class="bm-phrase-trailing-group">
                   <span id="phraseCharCounter" class="bm-phrase-counter">0/60</span>
-                  <button id="btnAddPhrase" type="button" title="Add phrase" aria-label="Add custom phrase" class="bm-phrase-add-btn">
+                  <button id="btnAddPhrase" type="button" title="Add phrase" aria-label="Add custom phrase"
+                    class="bm-phrase-add-btn">
                     <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                   </button>
                 </div>
@@ -443,11 +484,14 @@
           <!-- Pre-Break Heads-up Row (ControlRow / PreBreakHeadsUpToggle: 472 × 60px) -->
           <div class="flex items-center justify-between">
             <div class="pr-3">
-              <div class="text-[16px] font-normal text-white" style="font-family: Roboto, sans-serif;">Pre-Break Heads-up</div>
-              <div class="text-[12px] text-[#999999] font-sans mt-0.5">Show a gentle notification 1 minute before break starts</div>
+              <div class="text-[16px] font-normal text-white" style="font-family: Roboto, sans-serif;">Pre-Break
+                Heads-up</div>
+              <div class="text-[12px] text-[#999999] font-sans mt-0.5">Show a gentle notification 1 minute before break
+                starts</div>
             </div>
             <label class="relative inline-flex items-center cursor-pointer shrink-0">
-              <input id="togglePreBreak" type="checkbox" checked aria-label="Pre-break heads-up alert" class="sr-only penpot-switch-input">
+              <input id="togglePreBreak" type="checkbox" checked aria-label="Pre-break heads-up alert"
+                class="sr-only penpot-switch-input">
               <div class="penpot-switch-track">
                 <div class="penpot-switch-knob"></div>
               </div>
@@ -456,19 +500,23 @@
         </div>
 
         <!-- ==================== TAB 3: ADVANCED (Penpot Screen 3: 520 × 669px) ==================== -->
-        <div id="tabAdvanced" role="tabpanel" aria-labelledby="tabBtnAdvanced" class="tab-panel hidden flex flex-col select-none grow shrink-0 pt-6 pb-0 relative">
-          
+        <div id="tabAdvanced" role="tabpanel" aria-labelledby="tabBtnAdvanced"
+          class="tab-panel hidden flex flex-col select-none grow shrink-0 pt-6 pb-0 relative">
+
           <!-- Advanced Settings Cards Stack -->
           <div class="flex flex-col pb-16">
             <!-- Auto-Pause on Away (Section / AutoPauseOnAway: 472 × 110px) -->
             <div class="flex flex-col">
               <div class="flex items-center justify-between">
                 <div class="pr-3">
-                  <div class="text-[16px] font-normal text-white" style="font-family: Roboto, sans-serif;">Auto-Pause on Away</div>
-                  <div class="text-[12px] text-[#999999] font-sans mt-0.5">Pauses the timer during idle time and refreshes it if away for a full break</div>
+                  <div class="text-[16px] font-normal text-white" style="font-family: Roboto, sans-serif;">Auto-Pause on
+                    Away</div>
+                  <div class="text-[12px] text-[#999999] font-sans mt-0.5">Pauses the timer during idle time and
+                    refreshes it if away for a full break</div>
                 </div>
                 <label class="relative inline-flex items-center cursor-pointer shrink-0">
-                  <input id="toggleAfk" type="checkbox" checked aria-label="Auto-pause on away" class="sr-only penpot-switch-input">
+                  <input id="toggleAfk" type="checkbox" checked aria-label="Auto-pause on away"
+                    class="sr-only penpot-switch-input">
                   <div class="penpot-switch-track">
                     <div class="penpot-switch-knob"></div>
                   </div>
@@ -480,14 +528,17 @@
                 class="flex items-center gap-2.5 pt-3.5 text-[12px] text-[#999999] font-sans">
                 <span>Pause timer after</span>
                 <div class="flex items-center gap-1.5">
-                  <button id="btnAfkDec" type="button" class="penpot-btn-stepper" title="Decrease threshold" aria-label="Decrease inactivity threshold">
+                  <button id="btnAfkDec" type="button" class="penpot-btn-stepper" title="Decrease threshold"
+                    aria-label="Decrease inactivity threshold">
                     <i data-lucide="minus" class="w-3.5 h-3.5 text-white/80"></i>
                   </button>
                   <div class="penpot-stepper-well">
-                    <input id="inputAfkMins" type="number" min="1" max="15" value="3" aria-label="Inactivity threshold minutes"
+                    <input id="inputAfkMins" type="number" min="1" max="15" value="3"
+                      aria-label="Inactivity threshold minutes"
                       class="w-full bg-transparent text-center font-mono text-[12px] font-medium text-white tabular-nums focus:outline-none" />
                   </div>
-                  <button id="btnAfkInc" type="button" class="penpot-btn-stepper" title="Increase threshold" aria-label="Increase inactivity threshold">
+                  <button id="btnAfkInc" type="button" class="penpot-btn-stepper" title="Increase threshold"
+                    aria-label="Increase inactivity threshold">
                     <i data-lucide="plus" class="w-3.5 h-3.5 text-white/80"></i>
                   </button>
                 </div>
@@ -500,11 +551,14 @@
             <!-- Auto-Pause Media on Strict Break -->
             <div class="flex items-center justify-between">
               <div class="pr-3">
-                <div class="text-[16px] font-normal text-white" style="font-family: Roboto, sans-serif;">Auto-Pause Media Players</div>
-                <div class="text-[12px] text-[#999999] font-sans mt-0.5">Send system pause to media apps (Spotify, YouTube) when Strict break starts</div>
+                <div class="text-[16px] font-normal text-white" style="font-family: Roboto, sans-serif;">Auto-Pause
+                  Media Players</div>
+                <div class="text-[12px] text-[#999999] font-sans mt-0.5">Send system pause to media apps (Spotify,
+                  YouTube) when Strict break starts</div>
               </div>
               <label class="relative inline-flex items-center cursor-pointer shrink-0">
-                <input id="togglePauseMedia" type="checkbox" aria-label="Auto-pause media players during breaks" class="sr-only penpot-switch-input">
+                <input id="togglePauseMedia" type="checkbox" aria-label="Auto-pause media players during breaks"
+                  class="sr-only penpot-switch-input">
                 <div class="penpot-switch-track">
                   <div class="penpot-switch-knob"></div>
                 </div>
@@ -516,11 +570,14 @@
             <!-- Minimize to Tray on Close -->
             <div class="flex items-center justify-between">
               <div class="pr-3">
-                <div class="text-[16px] font-normal text-white" style="font-family: Roboto, sans-serif;">Minimize to Tray on Close</div>
-                <div class="text-[12px] text-[#999999] font-sans mt-0.5">Keep timer running in the background when closing the window</div>
+                <div class="text-[16px] font-normal text-white" style="font-family: Roboto, sans-serif;">Minimize to
+                  Tray on Close</div>
+                <div class="text-[12px] text-[#999999] font-sans mt-0.5">Keep timer running in the background when
+                  closing the window</div>
               </div>
               <label class="relative inline-flex items-center cursor-pointer shrink-0">
-                <input id="toggleCloseToTray" type="checkbox" checked aria-label="Minimize to tray on close" class="sr-only penpot-switch-input">
+                <input id="toggleCloseToTray" type="checkbox" checked aria-label="Minimize to tray on close"
+                  class="sr-only penpot-switch-input">
                 <div class="penpot-switch-track">
                   <div class="penpot-switch-knob"></div>
                 </div>
@@ -532,29 +589,56 @@
             <!-- Launch at Startup (Section / LaunchAtStartup: 472 × 65px) -->
             <div class="flex items-center justify-between">
               <div class="pr-3">
-                <div class="text-[16px] font-normal text-white" style="font-family: Roboto, sans-serif;">Launch at Startup</div>
-                <div class="text-[12px] text-[#999999] font-sans mt-0.5">Launch automatically when computer turns on</div>
+                <div class="text-[16px] font-normal text-white" style="font-family: Roboto, sans-serif;">Launch at
+                  Startup</div>
+                <div class="text-[12px] text-[#999999] font-sans mt-0.5">Launch automatically when computer turns on
+                </div>
               </div>
               <label class="relative inline-flex items-center cursor-pointer shrink-0">
-                <input id="toggleStartup" type="checkbox" checked aria-label="Launch at startup" class="sr-only penpot-switch-input">
+                <input id="toggleStartup" type="checkbox" checked aria-label="Launch at startup"
+                  class="sr-only penpot-switch-input">
                 <div class="penpot-switch-track">
                   <div class="penpot-switch-knob"></div>
                 </div>
               </label>
             </div>
+
+            <div class="penpot-settings-divider"></div>
+
+            <!-- Standalone Reset Action & Quiet Bare-Text Feedback -->
+            <div class="pt-4 flex items-center gap-3">
+              <button id="btnResetDefaults" type="button" class="penpot-btn-secondary" style="height: 38px; padding: 0 16px; width: fit-content;" title="Reset all settings to factory defaults">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-[#d4d4d8]"></i>
+                <span>Reset to Defaults</span>
+              </button>
+              <span id="resetStatusFeedback" class="text-[12px] text-[#a1a1aa] font-sans opacity-0 transition-opacity duration-200 pointer-events-none select-none" aria-live="polite">
+                Settings restored to original defaults
+              </span>
+            </div>
           </div>
 
           <!-- Bottom Utility Row Dock: Sticky with Backdrop Scrim (Version + MIT License Left, Send Feedback Right) -->
-          <div class="sticky bottom-0 -mx-6 px-6 pt-14 pb-4 flex items-center justify-between text-[12px] font-sans text-[var(--semantic-text-color-muted)] z-10 pointer-events-none"
+          <div
+            class="sticky bottom-0 -mx-6 px-6 pt-14 pb-4 flex items-center justify-between text-[12px] font-sans text-[var(--semantic-text-color-muted)] z-10 pointer-events-none"
             style="background: var(--bm-dock-scrim);">
             <div class="flex items-center gap-2 pointer-events-auto">
-              <span>BreakMark v1.0</span>
+              <button id="btnProjectSite" type="button" class="p-0 bg-transparent border-none text-inherit font-inherit cursor-pointer transition-colors duration-150 hover:text-[var(--semantic-text-color-primary)] active:scale-[0.98]" title="View BreakMark on GitHub">
+                <span>BreakMark v1.0</span>
+              </button>
               <span aria-hidden="true">·</span>
-              <button id="btnOpenLicense" type="button" class="p-0 bg-transparent border-none text-inherit font-inherit cursor-pointer transition-colors duration-150 hover:text-[var(--semantic-text-color-primary)] active:scale-[0.98]" title="View MIT License">
+              <button id="btnAuthorPortfolio" type="button" class="p-0 bg-transparent border-none text-inherit font-inherit cursor-pointer transition-colors duration-150 hover:text-[var(--semantic-text-color-primary)] active:scale-[0.98]" title="Designed by Adwaith (opens portfolio)">
+                <span>By Adwaith</span>
+              </button>
+              <span aria-hidden="true">·</span>
+              <button id="btnOpenLicense" type="button"
+                class="p-0 bg-transparent border-none text-inherit font-inherit cursor-pointer transition-colors duration-150 hover:text-[var(--semantic-text-color-primary)] active:scale-[0.98]"
+                title="View MIT License">
                 <span>MIT License</span>
               </button>
             </div>
-            <button id="btnFeedback" type="button" class="p-0 bg-transparent border-none text-inherit font-inherit cursor-pointer transition-colors duration-150 hover:text-[var(--semantic-text-color-primary)] active:scale-[0.98] pointer-events-auto" title="Send Feedback">
+            <button id="btnFeedback" type="button"
+              class="p-0 bg-transparent border-none text-inherit font-inherit cursor-pointer transition-colors duration-150 hover:text-[var(--semantic-text-color-primary)] active:scale-[0.98] pointer-events-auto"
+              title="Send Feedback">
               <span>Send Feedback</span>
             </button>
           </div>
@@ -588,6 +672,33 @@
 
   </div>
 
+  <!-- MODAL: RESET TO DEFAULTS CONFIRMATION -->
+  <div id="modalResetConfirm" role="dialog" aria-modal="true" aria-labelledby="modalResetConfirmTitle"
+    class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-6 select-none">
+    <div class="bm-edit-phrase-card flex flex-col items-center text-center" style="max-width: 460px; width: fit-content; gap: 14px; padding: 28px 28px;">
+      <!-- Title in Design System Modal Title Typography (Preserved User's Roboto 28px Light 300) -->
+      <h3 id="modalResetConfirmTitle" class="text-[28px] font-light text-white m-0 tracking-normal text-center" style="font-family: Roboto, sans-serif; line-height: 1.3;">
+        Are you sure?
+      </h3>
+
+      <!-- Description in Design System Body Typography (Inter 12px #999999 - Strictly Single Line) -->
+      <p class="text-[12px] text-[#999999] font-sans leading-relaxed m-0 text-center whitespace-nowrap">
+        This will restore all settings to their original factory defaults.
+      </p>
+
+      <!-- Modal Actions Footer: Secondary Cancel + Red CTA Reset (Center Aligned) -->
+      <div class="flex items-center justify-center gap-3 mt-3 w-full">
+        <button id="btnCancelReset" type="button" class="bm-btn-secondary-cancel" style="height: 36px; padding: 0 18px; font-size: 12px;">
+          Cancel
+        </button>
+        <button id="btnConfirmReset" type="button" class="penpot-btn-cta-stop" style="width: auto; height: 36px; padding: 0 18px; font-size: 12px; gap: 6px;">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5" style="fill: none !important; stroke: #fe3b3b !important;"></i>
+          <span>Reset</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: MIT LICENSE (Offline In-App License Viewer) -->
   <div id="modalMitLicense" role="dialog" aria-modal="true" aria-labelledby="modalMitLicenseTitle"
     class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-6 select-none">
@@ -596,13 +707,16 @@
 
       <div class="bm-edit-phrase-header">
         <h3 id="modalMitLicenseTitle" class="bm-edit-phrase-title">MIT License · BreakMark v1.0</h3>
-        <button id="btnDismissMitLicense" type="button" class="bm-edit-phrase-close" title="Close (Esc)" aria-label="Close MIT License modal">
+        <button id="btnDismissMitLicense" type="button" class="bm-edit-phrase-close" title="Close (Esc)"
+          aria-label="Close MIT License modal">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <div class="rounded-[8px] bg-[#141414] border border-white/[0.08] p-3.5 max-h-[260px] overflow-y-auto select-text">
-        <pre class="whitespace-pre-wrap font-mono text-[10.5px] leading-relaxed text-[#a1a1aa]">MIT License
+      <div
+        class="rounded-[8px] bg-[#141414] border border-white/[0.08] p-3.5 max-h-[260px] overflow-y-auto select-text">
+        <pre
+          class="whitespace-pre-wrap font-mono text-[10.5px] leading-relaxed text-[#a1a1aa]">MIT License
 
 Copyright (c) 2026 Adwaith B
 
@@ -626,11 +740,12 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-6 select-none">
     <div class="bm-edit-phrase-card">
       <div class="bm-modal-stroke-overlay"></div>
-      
+
       <!-- Header (No Edit Icon, Clean Desktop Alignment) -->
       <div class="bm-edit-phrase-header">
         <h3 id="modalEditPhraseTitle" class="bm-edit-phrase-title">Edit Custom Reminder</h3>
-        <button id="btnDismissEditPhrase" type="button" class="bm-edit-phrase-close" title="Close (Esc)" aria-label="Close Edit Custom Reminder modal">
+        <button id="btnDismissEditPhrase" type="button" class="bm-edit-phrase-close" title="Close (Esc)"
+          aria-label="Close Edit Custom Reminder modal">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
@@ -638,8 +753,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
       <!-- Textarea Box with bottom-anchored counter -->
       <div class="bm-edit-textarea-capsule">
         <textarea id="inputEditPhrase" maxlength="60" rows="2" aria-label="Edit custom reminder phrase"
-          placeholder="Enter custom reminder..."
-          class="bm-edit-textarea-field"></textarea>
+          placeholder="Enter custom reminder..." class="bm-edit-textarea-field"></textarea>
         <div class="bm-edit-textarea-footer">
           <span id="editPhraseCharCounter" class="bm-phrase-counter">0/60</span>
         </div>
@@ -660,10 +774,10 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   <!-- INTERVENTION SURFACE 2: TIER 2 POPUP MODAL (Clean Windows Overlay & Single Floating Card) -->
   <div id="tier2PopupModal" role="dialog" aria-modal="true" aria-labelledby="tier2TipTitle"
     class="fixed inset-0 z-50 bg-black/50 backdrop-blur-md hidden items-center justify-center p-6 select-none">
-    
+
     <!-- Floating Intervention Card (520px Universal Semantic Width, Radius: 24px) -->
     <div class="bm-modal-card">
-      
+
       <!-- 1px Stroke Overlay -->
       <div class="bm-modal-stroke-overlay"></div>
 
@@ -680,8 +794,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
       </h3>
 
       <!-- Action Button (Tier 2 Popup Got It CTA: 104 × 40px, Roboto 500 14px, #282828 Text & Icon) -->
-      <button id="btnTier2GotIt" disabled
-        class="penpot-btn-cta opacity-50 cursor-not-allowed">
+      <button id="btnTier2GotIt" disabled class="penpot-btn-cta opacity-50 cursor-not-allowed">
         <i data-lucide="thumbs-up" class="w-4 h-4 text-[#282828]"></i>
         <span>Got It</span>
       </button>
@@ -691,10 +804,10 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   <!-- INTERVENTION SURFACE 3: TIER 3 TIMED BREAK MODAL (Clean Windows Overlay & Single Floating Card) -->
   <div id="tier3TimedModal" role="dialog" aria-modal="true" aria-labelledby="tier3TipText"
     class="fixed inset-0 z-50 bg-black/50 backdrop-blur-md hidden items-center justify-center p-6 select-none">
-    
+
     <!-- Floating Intervention Card (520px Universal Semantic Width, Radius: 24px) -->
     <div id="tier3Card" class="bm-modal-card">
-      
+
       <!-- 1px Stroke Overlay -->
       <div class="bm-modal-stroke-overlay"></div>
 
@@ -727,7 +840,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   <!-- INTERVENTION SURFACE 4: TIER 4 STRICT OVERLAY (Clean Windows Overlay & Single Floating Card) -->
   <div id="tier4StrictOverlay" role="dialog" aria-modal="true" aria-labelledby="tier4Headline" tabindex="-1"
     class="fixed inset-0 z-50 bg-[#0d0d0d]/72 backdrop-blur-xl hidden flex-col items-center justify-center p-6 select-none outline-none">
-    
+
     <!-- Floating Intervention Card (520px Universal Semantic Width, Radius: 24px) -->
     <div id="tier4Card" class="penpot-tier4-card shadow-2xl shadow-black/90">
       <div id="tier4BorderOverlay" class="penpot-tier4-border"></div>
@@ -748,7 +861,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
       <div class="penpot-tier4-footer">
         <div id="tier4KeyWrap" class="penpot-tier4-key-wrap">
           <svg class="w-[68px] h-[68px] -rotate-90" viewBox="0 0 68 68">
-            <circle id="tier4TrackRing" cx="34" cy="34" r="30" stroke="currentColor" stroke-width="3.5" fill="none" class="penpot-tier4-track-ring" />
+            <circle id="tier4TrackRing" cx="34" cy="34" r="30" stroke="currentColor" stroke-width="3.5" fill="none"
+              class="penpot-tier4-track-ring" />
             <circle id="tier4EscRing" cx="34" cy="34" r="30" stroke="currentColor" stroke-width="3.5" fill="none"
               stroke-dasharray="188.5" stroke-dashoffset="188.5" class="text-[#fe3b3b] transition-all duration-75" />
           </svg>
@@ -770,19 +884,22 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   <!-- DEDICATED PENPOT DESKTOP TOAST WINDOW (?window=toast) -->
   <div id="desktopToastCard"
     class="hidden w-[360px] h-[72px] bg-[#0d0d0d]/95 backdrop-blur-2xl border border-[#282828] rounded-[14px] shadow-2xl px-4 py-3 items-center gap-3.5 select-none font-sans pointer-events-none">
-    <div id="desktopToastIconWrap" class="w-10 h-10 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
+    <div id="desktopToastIconWrap"
+      class="w-10 h-10 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
       <i id="desktopToastIcon" data-lucide="sparkles" class="w-5 h-5 text-[#22c55e]"></i>
     </div>
     <div class="flex flex-col min-w-0 flex-1">
-      <span id="desktopToastTitle" class="text-xs font-semibold text-white truncate font-['Space_Grotesk']">BreakMark</span>
-      <span id="desktopToastBody" class="text-[11px] text-[#a1a1aa] leading-tight line-clamp-2">Time for a micro-break!</span>
+      <span id="desktopToastTitle"
+        class="text-xs font-semibold text-white truncate font-['Space_Grotesk']">BreakMark</span>
+      <span id="desktopToastBody" class="text-[11px] text-[#a1a1aa] leading-tight line-clamp-2">Time for a
+        micro-break!</span>
     </div>
   </div>
 
   <!-- SYSTEM TRAY CONTEXT MENU (Frame 174: 224 × 188px, Radius 12px) -->
   <div id="trayContextMenu"
     class="fixed bottom-14 right-6 z-50 w-[224px] bg-[#0d0d0d]/90 backdrop-blur-2xl border border-[#282828] rounded-[12px] shadow-2xl py-1 text-[12px] text-[#e5e5e5] hidden select-none animate-in fade-in zoom-in-95 duration-150 font-sans">
-    
+
     <!-- Top Status Readout -->
     <div class="px-4 py-2.5 flex items-center border-b border-[#282828] text-[11px] font-mono">
       <div id="trayMenuStatusPill" class="flex items-center gap-1.5 text-[#22c55e] font-medium">
@@ -812,11 +929,14 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
       <div
         class="hidden group-hover:block absolute bottom-0 right-full mr-1.5 w-[149px] h-[114px] bg-[#0d0d0d]/90 backdrop-blur-2xl border border-[#282828] rounded-[12px] shadow-2xl p-1 text-[11px] before:absolute before:-right-3 before:inset-y-0 before:w-4 before:content-['']">
         <button id="menuPause30m"
-          class="w-full h-[34px] px-3 rounded-[6px] text-left hover:bg-[#242424] text-[#d4d4d8] hover:text-white cursor-pointer flex items-center">30 Minutes</button>
+          class="w-full h-[34px] px-3 rounded-[6px] text-left hover:bg-[#242424] text-[#d4d4d8] hover:text-white cursor-pointer flex items-center">30
+          Minutes</button>
         <button id="menuPause1h"
-          class="w-full h-[34px] px-3 rounded-[6px] text-left hover:bg-[#242424] text-[#d4d4d8] hover:text-white cursor-pointer flex items-center">1 Hour</button>
+          class="w-full h-[34px] px-3 rounded-[6px] text-left hover:bg-[#242424] text-[#d4d4d8] hover:text-white cursor-pointer flex items-center">1
+          Hour</button>
         <button id="menuPauseTomorrow"
-          class="w-full h-[34px] px-3 rounded-[6px] text-left hover:bg-[#242424] text-[#d4d4d8] hover:text-white cursor-pointer flex items-center">Until Tomorrow</button>
+          class="w-full h-[34px] px-3 rounded-[6px] text-left hover:bg-[#242424] text-[#d4d4d8] hover:text-white cursor-pointer flex items-center">Until
+          Tomorrow</button>
       </div>
     </div>
 
@@ -905,7 +1025,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
           <div
             class="h-24 bg-zinc-950/90 rounded-lg border border-zinc-800 flex flex-col items-center justify-center text-center p-2 space-y-1">
             <div id="previewTileTime" class="font-mono text-sm font-bold text-zinc-100 tabular-nums">45:00</div>
-            <div id="previewTileLabel" class="text-[9px] font-semibold text-zinc-400 tracking-wider uppercase">READY TO FOCUS</div>
+            <div id="previewTileLabel" class="text-[9px] font-semibold text-zinc-400 tracking-wider uppercase">READY TO
+              FOCUS</div>
           </div>
         </div>
       </div>

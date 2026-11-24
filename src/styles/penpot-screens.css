@@ -224,6 +224,14 @@
   fill: #fe3b3b !important;
 }
 
+/* Allow stroke-based icons (like rotate-ccw or other line glyphs) to retain transparent fill */
+.penpot-btn-cta-stop svg[fill="none"],
+.penpot-btn-cta-stop .lucide-rotate-ccw,
+.penpot-btn-cta-stop [data-lucide="rotate-ccw"] {
+  fill: none !important;
+  stroke: #fe3b3b !important;
+}
+
 .penpot-btn-cta-stop::before {
   content: '';
   position: absolute;

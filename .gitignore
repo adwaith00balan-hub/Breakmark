@@ -16,3 +16,6 @@ video/
 *.webm
 *.avi
 *.mkv
+
+# Framer Case Study (Local Portfolio Assets Only - Excluded from Git)
+Framer Case Study/

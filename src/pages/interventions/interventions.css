@@ -260,6 +260,22 @@
   padding-top: 4px;
 }
 
+/* Shared "Rest your eyes" Reminder Component (Tier 3 & Tier 4 — Zero Height Shift) */
+.bm-rest-eyes-active {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.bm-rest-eyes-content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: inherit;
+}
+
 /* Tier 3 Ergonomic Cheating Reminder Amber Pulse */
 @keyframes cheatingPulse {
   0%, 100% {
@@ -275,4 +291,97 @@
 .progress-cheating-pulse {
   animation: cheatingPulse 0.8s ease-in-out infinite !important;
   background-color: #feb635 !important;
+}
+
+/* =========================================================================
+   TIER 3 & TIER 4 ACTIVE TIMER BREATHING GLOW (Synced 3.6s Thermal Pulse)
+   Preserves existing --bm-tier-card-glow & radiant border tokens untouched.
+   ========================================================================= */
+#tier3Card > :not(.bm-modal-stroke-overlay),
+#tier4Card > :not(.penpot-tier4-border) {
+  position: relative;
+  z-index: 2;
+}
+
+#tier3Card::after,
+#tier4Card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse 90% 68% at 50% 120%,
+      rgba(255, 235, 205, 0.24) 0%,
+      rgba(255, 159, 32, 0.30) 25%,
+      rgba(218, 141, 0, 0.18) 45%,
+      rgba(140, 50, 0, 0.10) 65%,
+      transparent 85%
+    ),
+    radial-gradient(ellipse 70% 28% at 50% 0%,
+      rgba(255, 215, 160, 0.10) 0%,
+      rgba(255, 159, 32, 0.06) 40%,
+      transparent 80%
+    );
+  pointer-events: none;
+  mix-blend-mode: screen;
+  z-index: 1;
+  animation: flameBreathing 3.6s ease-in-out infinite alternate;
+  transition: background 300ms ease;
+}
+
+@keyframes modalBorderThermalPulse {
+  0%, 100% {
+    opacity: 0.35;
+    filter: drop-shadow(0 0 0px transparent);
+  }
+  50% {
+    opacity: 1;
+    filter:
+      drop-shadow(0 0 10px var(--bm-border-pulse-outer, rgba(254, 182, 53, 0.85)))
+      drop-shadow(0 0 3px var(--bm-border-pulse-inner, rgba(255, 235, 205, 0.9)));
+  }
+}
+
+#tier3Card .bm-modal-stroke-overlay,
+#tier4Card .penpot-tier4-border {
+  z-index: 3;
+  animation: modalBorderThermalPulse 3.6s ease-in-out infinite;
+  transition: background 300ms ease;
+}
+
+/* Tier 3 (Skip Hover) & Tier 4 (10s Esc Hold) Seamless Danger-Red Breathing Shift */
+#tier3Card.is-skip-hover {
+  background: var(--bm-tier-card-danger-glow);
+}
+
+#tier3Card.is-skip-hover .bm-modal-stroke-overlay {
+  background: var(--bm-hero-danger-border);
+}
+
+#tier3Card.is-skip-hover #tier3ProgressBar {
+  background-color: #fe7171 !important;
+  box-shadow: 0 0 10px rgba(254, 59, 59, 0.45);
+  animation: none !important;
+}
+
+#tier3Card.is-skip-hover,
+#tier4Card.is-holding-esc {
+  --bm-border-pulse-outer: rgba(254, 59, 59, 0.85);
+  --bm-border-pulse-inner: rgba(254, 154, 154, 0.9);
+}
+
+#tier3Card.is-skip-hover::after,
+#tier4Card.is-holding-esc::after {
+  background:
+    radial-gradient(ellipse 90% 68% at 50% 120%,
+      rgba(255, 240, 240, 0.24) 0%,
+      rgba(254, 59, 59, 0.34) 28%,
+      rgba(97, 13, 13, 0.18) 55%,
+      transparent 85%
+    ),
+    radial-gradient(ellipse 70% 28% at 50% 0%,
+      rgba(254, 154, 154, 0.10) 0%,
+      rgba(254, 59, 59, 0.06) 40%,
+      transparent 80%
+    );
 }

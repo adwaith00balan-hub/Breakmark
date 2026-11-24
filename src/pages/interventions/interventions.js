@@ -26,6 +26,7 @@ function getInterventionElements() {
     tier2TipTitle: document.getElementById('tier2TipTitle'),
     btnTier2GotIt: document.getElementById('btnTier2GotIt'),
     tier3TimedModal: document.getElementById('tier3TimedModal'),
+    tier3Card: document.getElementById('tier3Card'),
     tier3TimeLeft: document.getElementById('tier3TimeLeft'),
     tier3ProgressBar: document.getElementById('tier3ProgressBar'),
     tier3TipText: document.getElementById('tier3TipText'),
@@ -67,46 +68,123 @@ function handleTabFocusTrap(e, activeModal) {
   }
 }
 
-function createTier3CheatingDetector({ getModal, getTip, getProgressBar, isCompleting }) {
+const REST_EYES_MARKUP =
+  '<span class="bm-rest-eyes-content"><i data-lucide="eye" class="w-6 h-6 shrink-0"></i><span>Rest your eyes</span></span>';
+
+function showRestEyesTitle(titleEl) {
+  if (!titleEl) return;
+  if (!titleEl.classList.contains('bm-rest-eyes-active')) {
+    const lockedHeight = titleEl.offsetHeight;
+    if (lockedHeight > 0) {
+      titleEl.style.minHeight = `${lockedHeight}px`;
+    }
+    titleEl.classList.add('bm-rest-eyes-active');
+  }
+  titleEl.innerHTML = REST_EYES_MARKUP;
+  renderIcons(titleEl);
+}
+
+function restoreRestEyesTitle(titleEl, originalText) {
+  if (!titleEl) return;
+  titleEl.classList.remove('bm-rest-eyes-active');
+  titleEl.style.minHeight = '';
+  if (typeof originalText === 'string') {
+    titleEl.textContent = originalText;
+  }
+}
+
+function createTier3CheatingDetector({ getModal, getCard, getTip, getProgressBar, getSkipButton, isCompleting }) {
   let cheatingTimer = null;
   let cheatingActive = false;
+  let isHoveringSkip = false;
   let originalPrompt = '';
   let lastPointerX = null;
   let lastPointerY = null;
   let openedAt = 0;
+  let suppressMoveUntil = 0;
 
-  function trigger(fallbackPrompt = '') {
+  function revertNow(fallbackPrompt = '') {
+    if (cheatingTimer) {
+      clearTimeout(cheatingTimer);
+      cheatingTimer = null;
+    }
+    cheatingActive = false;
+    const cardEl = getCard?.();
+    if (cardEl) cardEl.classList.remove('is-skip-hover');
+    const barEl = getProgressBar();
+    if (barEl) barEl.classList.remove('progress-cheating-pulse');
+    const tipEl = getTip();
+    if (tipEl) {
+      restoreRestEyesTitle(tipEl, originalPrompt || fallbackPrompt || '');
+    }
+  }
+
+  function activateVisual(fallbackPrompt = '', { useAmberPulse = true } = {}) {
     const tipEl = getTip();
     const barEl = getProgressBar();
-    if (!tipEl || !barEl || isCompleting()) return;
-
+    if (!tipEl || !barEl || isCompleting()) return false;
     if (!cheatingActive) {
       cheatingActive = true;
       if (!originalPrompt) {
         originalPrompt = tipEl.textContent?.trim() || fallbackPrompt || '';
       }
-      tipEl.innerHTML = `<span class="inline-flex items-center justify-center gap-2.5 text-[#feb635]"><i data-lucide="eye" class="w-6 h-6 shrink-0 text-[#feb635]"></i><span>Rest your eyes</span></span>`;
-      renderIcons(tipEl);
-      barEl.classList.add('progress-cheating-pulse');
+      showRestEyesTitle(tipEl);
     }
+    if (useAmberPulse) {
+      barEl.classList.add('progress-cheating-pulse');
+    } else {
+      barEl.classList.remove('progress-cheating-pulse');
+    }
+    return true;
+  }
 
+  function trigger(fallbackPrompt = '') {
+    if (!activateVisual(fallbackPrompt, { useAmberPulse: !isHoveringSkip })) return;
     if (cheatingTimer) {
       clearTimeout(cheatingTimer);
-    }
-    cheatingTimer = setTimeout(() => {
-      cheatingActive = false;
       cheatingTimer = null;
-      if (barEl) barEl.classList.remove('progress-cheating-pulse');
-      if (tipEl) {
-        tipEl.textContent = originalPrompt || fallbackPrompt || '';
-      }
-    }, 1500);
+    }
+    // Keep active while hovering Skip Break; otherwise revert after 1.5s of calm
+    if (!isHoveringSkip) {
+      cheatingTimer = setTimeout(() => {
+        if (!isHoveringSkip) {
+          revertNow(fallbackPrompt);
+        }
+      }, 1500);
+    }
+  }
+
+  function onSkipEnter() {
+    const modal = getModal();
+    if (!modal || modal.classList.contains('hidden') || isCompleting()) return;
+    isHoveringSkip = true;
+    if (cheatingTimer) {
+      clearTimeout(cheatingTimer);
+      cheatingTimer = null;
+    }
+    const cardEl = getCard?.();
+    if (cardEl) cardEl.classList.add('is-skip-hover');
+    activateVisual(originalPrompt, { useAmberPulse: false });
+  }
+
+  function onSkipLeave() {
+    isHoveringSkip = false;
+    lastPointerX = null;
+    lastPointerY = null;
+    suppressMoveUntil = Date.now() + 500;
+    revertNow(originalPrompt);
   }
 
   function onPointerMove(e) {
     const modal = getModal();
     if (!modal || modal.classList.contains('hidden') || isCompleting()) return;
-    if (Date.now() - openedAt < 600) return;
+    if (isHoveringSkip) return;
+    const now = Date.now();
+    if (now - openedAt < 600 || now < suppressMoveUntil) {
+      lastPointerX = e.clientX;
+      lastPointerY = e.clientY;
+      return;
+    }
 
     if (lastPointerX === null || lastPointerY === null) {
       lastPointerX = e.clientX;
@@ -140,8 +218,15 @@ function createTier3CheatingDetector({ getModal, getTip, getProgressBar, isCompl
     originalPrompt = promptText || '';
     lastPointerX = null;
     lastPointerY = null;
+    isHoveringSkip = false;
+    suppressMoveUntil = 0;
     window.addEventListener('mousemove', onPointerMove, { passive: true });
     window.addEventListener('keydown', onKeyDown, { passive: true });
+    const skipBtn = getSkipButton?.();
+    if (skipBtn) {
+      skipBtn.addEventListener('mouseenter', onSkipEnter);
+      skipBtn.addEventListener('mouseleave', onSkipLeave);
+    }
   }
 
   function clear() {
@@ -151,15 +236,24 @@ function createTier3CheatingDetector({ getModal, getTip, getProgressBar, isCompl
     }
     window.removeEventListener('mousemove', onPointerMove);
     window.removeEventListener('keydown', onKeyDown);
+    const skipBtn = getSkipButton?.();
+    if (skipBtn) {
+      skipBtn.removeEventListener('mouseenter', onSkipEnter);
+      skipBtn.removeEventListener('mouseleave', onSkipLeave);
+    }
     cheatingActive = false;
+    isHoveringSkip = false;
     lastPointerX = null;
     lastPointerY = null;
     openedAt = 0;
+    suppressMoveUntil = 0;
+    const cardEl = getCard?.();
+    if (cardEl) cardEl.classList.remove('is-skip-hover');
     const barEl = getProgressBar();
     if (barEl) barEl.classList.remove('progress-cheating-pulse');
     const tipEl = getTip();
-    if (tipEl && originalPrompt) {
-      tipEl.textContent = originalPrompt;
+    if (tipEl) {
+      restoreRestEyesTitle(tipEl, originalPrompt || undefined);
     }
     originalPrompt = '';
   }
@@ -168,6 +262,55 @@ function createTier3CheatingDetector({ getModal, getTip, getProgressBar, isCompl
     start,
     clear,
     trigger,
+  };
+}
+
+function createTier4RestEyesController({ getHeadline }) {
+  let originalPrompt = '';
+  let isActive = false;
+
+  function setPrompt(promptText) {
+    clear({ restore: false });
+    originalPrompt = promptText || '';
+  }
+
+  function activate() {
+    const el = getHeadline();
+    if (!el || isActive) return;
+    if (!originalPrompt) {
+      originalPrompt = el.textContent?.trim() || '';
+    }
+    isActive = true;
+    showRestEyesTitle(el);
+  }
+
+  function deactivate() {
+    if (!isActive) return;
+    isActive = false;
+    restoreRestEyesTitle(getHeadline(), originalPrompt);
+  }
+
+  function clear({ restore = true } = {}) {
+    const el = getHeadline();
+    if (el) {
+      if (restore && originalPrompt) {
+        restoreRestEyesTitle(el, originalPrompt);
+      } else {
+        el.classList.remove('bm-rest-eyes-active');
+        el.style.minHeight = '';
+      }
+    }
+    isActive = false;
+    if (restore) {
+      originalPrompt = '';
+    }
+  }
+
+  return {
+    setPrompt,
+    activate,
+    deactivate,
+    clear,
   };
 }
 
@@ -185,9 +328,15 @@ export function initInterventions({
 
   const tier3CheatingDetector = createTier3CheatingDetector({
     getModal: () => elements.tier3TimedModal,
+    getCard: () => elements.tier3Card,
     getTip: () => elements.tier3TipText,
     getProgressBar: () => elements.tier3ProgressBar,
+    getSkipButton: () => elements.btnTier3Skip,
     isCompleting: () => tier3Completing || state.status !== 'break' || state.activeBreakTier !== 3,
+  });
+
+  const tier4RestEyes = createTier4RestEyesController({
+    getHeadline: () => elements.tier4Headline,
   });
   let lastFocusedElement = null;
   let focusDelayTimerId = null;
@@ -272,6 +421,7 @@ export function initInterventions({
     }
     if (elements.tier4Card) {
       elements.tier4Card.style.background = 'var(--bm-tier-card-glow)';
+      elements.tier4Card.classList.remove('is-holding-esc');
     }
     if (elements.tier4BorderOverlay) {
       elements.tier4BorderOverlay.style.background = 'var(--bm-modal-border)';
@@ -316,6 +466,7 @@ export function initInterventions({
     }
     tier3Completing = false;
     tier3CheatingDetector.clear();
+    tier4RestEyes.clear();
     if (!keepSettling) {
       isSettlingBreak = false;
     }
@@ -840,6 +991,7 @@ export function initInterventions({
       // TIER 4: STRICT LOCKOUT OVERLAY
       const totalDuration = state.breakDurationSec;
       state.currentBreakRemaining = totalDuration;
+      tier4RestEyes.setPrompt(currentPrompt);
       if (elements.tier4Headline) elements.tier4Headline.textContent = currentPrompt;
       elements.tier4TimeLeft.textContent = formatTimeDigital(totalDuration);
       elements.tier4EscRing.style.strokeDashoffset = '188.5';
@@ -1009,8 +1161,11 @@ export function initInterventions({
       state.escHoldStartTime = Date.now();
       const duration = 10000; // Penpot Specification: 10s emergency hold
 
+      tier4RestEyes.activate();
+
       if (elements.tier4Card) {
         elements.tier4Card.style.background = 'var(--bm-tier-card-danger-glow)';
+        elements.tier4Card.classList.add('is-holding-esc');
       }
       if (elements.tier4BorderOverlay) {
         elements.tier4BorderOverlay.style.background = 'var(--bm-hero-danger-border)';
@@ -1041,6 +1196,7 @@ export function initInterventions({
         clearInterval(state.escHoldTimerId);
         state.escHoldTimerId = null;
         resetTier4CardVisuals();
+        tier4RestEyes.deactivate();
       }
     }
 
@@ -1105,26 +1261,39 @@ export async function initOverlayMode() {
 
   const tier3CheatingDetector = createTier3CheatingDetector({
     getModal: () => elements.tier3TimedModal,
+    getCard: () => elements.tier3Card,
     getTip: () => elements.tier3TipText,
     getProgressBar: () => elements.tier3ProgressBar,
+    getSkipButton: () => elements.btnTier3Skip,
     isCompleting: () => tier3Completing || activeTier !== 3,
+  });
+
+  const tier4RestEyes = createTier4RestEyesController({
+    getHeadline: () => elements.tier4Headline,
   });
 
   function resetTier4Visuals() {
     if (elements.tier4EscRing) elements.tier4EscRing.style.strokeDashoffset = '188.5';
-    if (elements.tier4Card) elements.tier4Card.style.background = 'var(--bm-tier-card-glow)';
+    if (elements.tier4Card) {
+      elements.tier4Card.style.background = 'var(--bm-tier-card-glow)';
+      elements.tier4Card.classList.remove('is-holding-esc');
+    }
     if (elements.tier4BorderOverlay) elements.tier4BorderOverlay.style.background = 'var(--bm-modal-border)';
     if (elements.tier4KeyWrap) elements.tier4KeyWrap.classList.remove('is-holding-esc');
   }
 
   function cancelEscHold(source = null) {
     if (source && escSource && source !== escSource) return;
+    const wasHolding = Boolean(escHoldTimerId);
     if (escHoldTimerId) {
       clearInterval(escHoldTimerId);
       escHoldTimerId = null;
     }
     escSource = null;
     resetTier4Visuals();
+    if (wasHolding) {
+      tier4RestEyes.deactivate();
+    }
   }
 
   function openOverlayModalAnimated(modalEl, initialFocusEl) {
@@ -1166,6 +1335,7 @@ export async function initOverlayMode() {
     }
     tier3Completing = false;
     tier3CheatingDetector.clear();
+    tier4RestEyes.clear();
     if (elements.ambientEdgeOverlay) {
       elements.ambientEdgeOverlay.classList.remove('opacity-100', 'ambient-screen-pulse');
       elements.ambientEdgeOverlay.classList.add('opacity-0');
@@ -1207,8 +1377,11 @@ export async function initOverlayMode() {
     escHoldStartTime = Date.now();
     const duration = 10000;
 
+    tier4RestEyes.activate();
+
     if (elements.tier4Card) {
       elements.tier4Card.style.background = 'var(--bm-tier-card-danger-glow)';
+      elements.tier4Card.classList.add('is-holding-esc');
     }
     if (elements.tier4BorderOverlay) {
       elements.tier4BorderOverlay.style.background = 'var(--bm-hero-danger-border)';
@@ -1273,6 +1446,7 @@ export async function initOverlayMode() {
         tier3CheatingDetector.start(payload.prompt || '');
       }
     } else if (payload.tier === 4) {
+      tier4RestEyes.setPrompt(payload.prompt || '');
       if (elements.tier4Headline) elements.tier4Headline.textContent = payload.prompt || '';
       if (elements.tier4TimeLeft) {
         elements.tier4TimeLeft.textContent = formatTimeDigital(payload.timeLeftSec || 0);
