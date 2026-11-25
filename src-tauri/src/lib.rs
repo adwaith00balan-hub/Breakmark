@@ -418,7 +418,8 @@ fn build_fullscreen_window(
     let lw = (phys_size.width as f64) / safe_scale;
     let lh = (phys_size.height as f64) / safe_scale;
 
-    let builder = WebviewWindowBuilder::new(app, label, WebviewUrl::App(url.into()))
+    #[allow(unused_mut)]
+    let mut builder = WebviewWindowBuilder::new(app, label, WebviewUrl::App(url.into()))
         .title(title)
         .position(lx, ly)
         .inner_size(lw, lh)
@@ -841,7 +842,8 @@ pub fn run() {
             }
 
             let initial_icon = Image::from_bytes(TRAY_ICON_STOPPED)?;
-            let tray_builder = TrayIconBuilder::with_id(TRAY_ID)
+            #[allow(unused_mut)]
+            let mut tray_builder = TrayIconBuilder::with_id(TRAY_ID)
                 .icon(initial_icon)
                 .tooltip("BreakMark")
                 .show_menu_on_left_click(false)

@@ -171,7 +171,7 @@ function createTier3CheatingDetector({ getModal, getCard, getTip, getProgressBar
     isHoveringSkip = false;
     lastPointerX = null;
     lastPointerY = null;
-    suppressMoveUntil = Date.now() + 500;
+    suppressMoveUntil = Date.now() + 1200;
     revertNow(originalPrompt);
   }
 
