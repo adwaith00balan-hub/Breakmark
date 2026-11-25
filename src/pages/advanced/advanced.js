@@ -10,6 +10,7 @@ import {
   syncAutostart,
   isAutostartEnabled,
   openExternalUrl,
+  showOsNotification,
 } from '../../core/tauri-bridge.js';
 
 export function initAdvancedTab({ onAfkToggleChange, onResetDefaults } = {}) {
@@ -24,7 +25,6 @@ export function initAdvancedTab({ onAfkToggleChange, onResetDefaults } = {}) {
     toggleCloseToTray: document.getElementById('toggleCloseToTray'),
     toggleStartup: document.getElementById('toggleStartup'),
     btnResetDefaults: document.getElementById('btnResetDefaults'),
-    resetStatusFeedback: document.getElementById('resetStatusFeedback'),
     modalResetConfirm: document.getElementById('modalResetConfirm'),
     btnDismissResetModal: document.getElementById('btnDismissResetModal'),
     btnCancelReset: document.getElementById('btnCancelReset'),
@@ -130,7 +130,7 @@ export function initAdvancedTab({ onAfkToggleChange, onResetDefaults } = {}) {
       saveSettings();
       showToast(
         state.pauseMediaOnBreak
-          ? "Auto-pause media enabled for Strict breaks."
+          ? "Auto-pause media enabled for Strict Mode breaks."
           : "Auto-pause media disabled.",
         "info"
       );
@@ -255,23 +255,10 @@ export function initAdvancedTab({ onAfkToggleChange, onResetDefaults } = {}) {
   });
 
   // =========================================================================
-  // RESET TO DEFAULTS CONFIRMATION MODAL & BARE-TEXT FEEDBACK
+  // RESET TO DEFAULTS CONFIRMATION MODAL & OS TOAST NOTIFICATION
   // =========================================================================
   let isClosingResetModal = false;
   let lastResetTrigger = null;
-  let feedbackTimeout = null;
-
-  const showBareTextFeedback = () => {
-    if (!elements.resetStatusFeedback) return;
-    if (feedbackTimeout) clearTimeout(feedbackTimeout);
-    elements.resetStatusFeedback.classList.remove('opacity-0');
-    elements.resetStatusFeedback.classList.add('opacity-100');
-    feedbackTimeout = setTimeout(() => {
-      elements.resetStatusFeedback.classList.remove('opacity-100');
-      elements.resetStatusFeedback.classList.add('opacity-0');
-      feedbackTimeout = null;
-    }, 2000);
-  };
 
   const openResetModal = () => {
     if (!elements.modalResetConfirm) return;
@@ -346,7 +333,11 @@ export function initAdvancedTab({ onAfkToggleChange, onResetDefaults } = {}) {
         onResetDefaults();
       }
 
-      showBareTextFeedback();
+      if (desktopTauri) {
+        showOsNotification('BreakMark', 'All settings have been restored to factory defaults.');
+      } else {
+        showToast('All settings have been restored to factory defaults.', 'rotate-ccw', 'default');
+      }
     });
   }
 

@@ -29,6 +29,11 @@
   --bm-specular-bloom-opacity: 0.85; /* Traveling beam soft bloom intensity (0 = off, 1 = max) */
   --bm-hero-radiator-opacity: 0.82;  /* Hero downward U-curve bloom intensity (0 = off, 1 = max) */
   --bm-footer-bloom-opacity: 0.85;   /* Footer canopy arch bloom intensity (0 = off, 1 = max) */
+  --bm-idle-flip-angle: -34deg;      /* Auto-Pause card appear flip angle (30-40deg range) */
+  --bm-idle-flip-duration: 0.72s;    /* Auto-Pause card flip settle duration */
+  --bm-reveal-distance: 14px;        /* Upward glide distance on scroll appear */
+  --bm-reveal-duration: 0.7s;        /* Scroll appear fade & glide duration */
+  --bm-reveal-stagger: 110ms;        /* Delay step between staggered elements */
 
   /* Danger / Strict Spectrum */
   --bm-error-200: #FE9A9A;

@@ -320,4 +320,20 @@
   --bm-radius-pill:             var(--semantic-radius-badge);
   /* Semantic Surface & Border Scrims */
   --semantic-dock-scrim:                linear-gradient(to top, rgba(13, 13, 13, 1) 0%, rgba(13, 13, 13, 0.92) 55%, rgba(13, 13, 13, 0) 100%);
+
+  /* =========================================================================
+     3. TIMER HERO CARD OPTICAL GLASS EDGE INNER GLOW TOKENS
+     Directly controls the inner shade / internal glass glow bleeding from edges
+     ========================================================================= */
+  --semantic-timer-edge-glow-color:           rgba(254, 182, 53, 0.4);
+  --semantic-timer-edge-glow-spread:          20px;
+  --semantic-timer-edge-glow-specular:        rgba(255, 255, 255, 0.16);
+  --semantic-timer-edge-warning-color:        rgba(254, 59, 59, 0.40);
+  --semantic-timer-edge-inner-glow:           inset 0 0 var(--semantic-timer-edge-glow-spread) 0 var(--semantic-timer-edge-glow-color),
+                                              inset 0 1px 1px 0 var(--semantic-timer-edge-glow-specular);
+  --semantic-timer-edge-inner-glow-warning:   inset 0 0 28px 1px var(--semantic-timer-edge-warning-color),
+                                              inset 0 1px 1px 0 rgba(255, 240, 240, 0.25);
+
+  --bm-timer-edge-glow:         var(--semantic-timer-edge-inner-glow);
+  --bm-timer-edge-glow-warning: var(--semantic-timer-edge-inner-glow-warning);
 }

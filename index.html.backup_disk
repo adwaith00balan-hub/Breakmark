@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BreakMark - Focus & Break Reminder Utility</title>
+  <meta name="description" content="Lightweight offline desktop break reminder utility app for Windows 11 and macOS." />
+  <meta property="og:title" content="BreakMark" />
+  <meta property="og:description" content="Lightweight Offline Desktop Break Reminder" />
+</head>
+
+<body
+  class="bg-[#09090b] text-[#f4f4f5] font-sans antialiased overflow-hidden select-none h-screen w-screen flex flex-col justify-between">
+
+  <!-- Ambient Edge Breathing Indicator Overlay (Realme UI-Style Edge Lighting on All 4 Edges) -->
+  <div id="ambientEdgeOverlay"
+    class="fixed inset-0 pointer-events-none z-50 transition-opacity duration-300 opacity-0 overflow-hidden">
+    <!-- Top & Bottom Specular Accent Rims -->
+    <div class="ambient-specular-pillar ambient-specular-h ambient-specular-top"></div>
+    <div class="ambient-specular-pillar ambient-specular-h ambient-specular-bottom"></div>
+    <!-- Left & Right Specular Accent Rims -->
+    <div class="ambient-specular-pillar ambient-specular-v ambient-specular-left"></div>
+    <div class="ambient-specular-pillar ambient-specular-v ambient-specular-right"></div>
+  </div>
+
+  <!-- MAIN DESKTOP ENVIRONMENT CANVAS (Windows 11 Dark Bloom Wallpaper) -->
+  <div id="desktopCanvas" class="win11-bloom-desktop relative flex-1 p-4 overflow-hidden select-none">
+
+    <!-- WINDOWS 11 DARK BLOOM AMBIENT WALLPAPER GRAPHIC MESH -->
+    <div class="absolute inset-0 pointer-events-none overflow-hidden select-none">
+      <div
+        class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-gradient-to-tr from-blue-700/25 via-indigo-600/20 to-sky-500/15 rounded-full blur-[110px] opacity-75">
+      </div>
+      <div class="absolute inset-0 bg-radial from-transparent via-[#0b0f19]/30 to-[#070a12]/85 pointer-events-none">
+      </div>
+    </div>
+
+    <!-- MAIN CONTROL HUB SPECIFICATION (520px Adaptive Utility Geometry, Penpot Screen 1/2/3 Redesign: 520 × 669px Fixed) -->
+    <main id="mainControlHub"
+      class="absolute z-30 w-[520px] h-[669px] bg-[#0d0d0d] border border-white/[0.08] rounded-[16px] shadow-2xl shadow-black/90 flex flex-col justify-between overflow-hidden opacity-100">
+
+      <!-- 2.1 Window TitleBar (TitleBar: 520 × 40px) -->
+      <div id="windowTitleBar"
+        class="h-10 bg-transparent px-6 flex items-center justify-between shrink-0 cursor-move select-none">
+        <!-- Brand & App Identity (115 × 16px) -->
+        <div class="flex items-center">
+          <!-- Official BreakMark Title bar Vector Asset -->
+          <img src="/Logo Assets/Title bar.svg" onerror="if(!this.dataset.fallback){this.dataset.fallback=1;this.src='/assets/title-bar.svg';}" alt="BreakMark"
+            class="h-4 w-auto shrink-0 select-none pointer-events-none" height="16" width="116" />
+        </div>
+
+        <!-- Window Controls (Minimize, Close) -->
+        <div class="flex items-center gap-1 text-zinc-400">
+          <button id="btnWinMinimize" title="Minimize to Tray" aria-label="Minimize BreakMark to tray"
+            class="w-6 h-6 rounded flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition-colors">
+            <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+          </button>
+          <button id="btnWinClose" title="Close to Tray" aria-label="Close BreakMark"
+            class="w-6 h-6 rounded flex items-center justify-center text-white/80 hover:text-white hover:bg-red-950/50 hover:text-red-400 transition-colors">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2.2 Segmented Tab Switcher (Navigation / Tabs: 472 × 50px, Centered with mx-6) -->
+      <nav id="appTabNav"
+        class="relative h-[50px] bg-transparent mx-6 grid grid-cols-3 gap-0 shrink-0 border-b border-white/[0.06]"
+        role="tablist" aria-label="Application Tabs">
+        <button id="tabBtnTimer" data-tab="tabTimer" role="tab" aria-selected="true" aria-controls="tabTimer"
+          class="penpot-tab-btn active">
+          <i data-lucide="clock" class="w-[18px] h-[18px]"></i>
+          <span>Timer</span>
+        </button>
+        <button id="tabBtnSounds" data-tab="tabSounds" role="tab" aria-selected="false" aria-controls="tabSounds"
+          class="penpot-tab-btn">
+          <i data-lucide="volume-2" class="w-[18px] h-[18px]"></i>
+          <span>Sounds & Alerts</span>
+        </button>
+        <button id="tabBtnAdvanced" data-tab="tabAdvanced" role="tab" aria-selected="false" aria-controls="tabAdvanced"
+          class="penpot-tab-btn">
+          <i data-lucide="sliders-horizontal" class="w-[18px] h-[18px]"></i>
+          <span>Advanced</span>
+        </button>
+        <!-- Gliding Amber Underline Indicator -->
+        <div id="tabIndicatorGlider" class="penpot-tab-glider" aria-hidden="true"></div>
+      </nav>
+
+      <!-- TAB CONTENTS (Scrollable interior with 472px content column) -->
+      <div class="flex-1 overflow-y-auto px-6 flex flex-col justify-start">
+
+        <!-- ==================== TAB 1: TIMER SETUP (Penpot Screen 1: 520 × 669px) ==================== -->
+        <div id="tabTimer" role="tabpanel" aria-labelledby="tabBtnTimer" class="tab-panel flex flex-col select-none"
+          style="padding-top: 26px; padding-bottom: 0px;">
+
+          <!-- Hero Amber Clock Card (Card / HeroTimerDisplay: 472 × 132px, Radius: 8px) -->
+          <div id="heroCountdownCard" class="penpot-hero-card" role="timer" aria-live="polite">
+            <!-- Tabular Clock Display (54px JetBrains Mono 500, Penpot Component 12) -->
+            <div id="heroCountdown" class="penpot-hero-clock-display">
+              <span id="heroCountdownM">45</span><span>:</span><span id="heroCountdownS">00</span>
+            </div>
+
+            <!-- Status Pill Badge (Badge / Status: 123 × 32px, Radius: 9999px) -->
+            <div id="heroCountdownLabel" class="penpot-status-pill">
+              Ready to focus
+            </div>
+          </div>
+
+          <!-- Vertical Gap: 24px -->
+          <div style="height: 24px;"></div>
+
+          <!-- Time Inputs & Tier Controls Stack (472 × 279px) -->
+          <div class="w-[472px] mx-auto flex flex-col pb-12">
+
+            <!-- Intervention Tier Selector (Control / InterventionTierSection: 472 × 80px) -->
+            <div class="flex flex-col">
+              <div class="flex items-center justify-between mb-2">
+                <label class="penpot-section-label">INTERVENTION TIER</label>
+              </div>
+              <!-- Outer Segmented Container (472 × 57px, Radius: 8px) -->
+              <div id="tierContainer" class="penpot-tier-container" role="group" aria-label="Intervention tier">
+                <div id="tierGlider" class="penpot-tier-glider" style="transform: translateX(calc(100% + 4px));"></div>
+                <button data-tier="1" aria-pressed="false" class="tier-btn penpot-tier-item">
+                  <span>Ambient</span>
+                  <div class="tier-tooltip">
+                    <span class="tier-tooltip-desc">Gentle edge light glow with a soft sound. Never interrupts your
+                      work.</span>
+                  </div>
+                </button>
+                <button data-tier="2" aria-pressed="true" class="tier-btn penpot-tier-item active">
+                  <span>Popup</span>
+                  <div class="tier-tooltip">
+                    <span class="tier-tooltip-desc">A centered rest card that stays until you acknowledge and dismiss
+                      it.</span>
+                  </div>
+                </button>
+                <button data-tier="3" aria-pressed="false" class="tier-btn penpot-tier-item">
+                  <span>Timed</span>
+                  <div class="tier-tooltip">
+                    <span class="tier-tooltip-desc">A guided break countdown that automatically closes when
+                      finished.</span>
+                  </div>
+                </button>
+                <button data-tier="4" aria-pressed="false" class="tier-btn penpot-tier-item">
+                  <span>Strict</span>
+                  <div class="tier-tooltip">
+                    <span class="tier-tooltip-desc">Dims your screen to keep you away. Can be bypassed in
+                      emergencies.</span>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Vertical Gap: 24px -->
+            <div style="height: 24px;"></div>
+
+            <!-- Work Duration Row (Section / WorkDuration: 472 × 67px) -->
+            <div class="flex flex-col">
+              <div class="flex items-center justify-between mb-2">
+                <label class="penpot-section-label">WORK DURATION</label>
+              </div>
+              <div class="flex items-center justify-between h-[48px]">
+                <!-- Steppers: [ hrs ] : [ min ] (Total width: 214px) -->
+                <div class="flex items-center gap-4">
+                  <!-- hrs box (88 × 48px) -->
+                  <div class="flex items-center gap-1.5">
+                    <div class="penpot-digit-well">
+                      <input id="inputWorkH" type="number" min="0" max="12" value="0" aria-label="Work duration hours"
+                        class="w-full bg-transparent text-center font-mono text-[16px] font-medium text-white tabular-nums focus:outline-none"
+                        style="letter-spacing: -1.28px;" />
+                    </div>
+                    <span class="text-[11px] text-white/40 font-sans" style="letter-spacing: -0.88px;">hrs</span>
+                  </div>
+                  <span class="text-white/40 font-sans font-bold text-[12px]">:</span>
+                  <!-- min box (88 × 48px) -->
+                  <div class="flex items-center gap-1.5">
+                    <div class="penpot-digit-well">
+                      <input id="inputWorkM" type="number" min="0" max="59" value="45"
+                        aria-label="Work duration minutes"
+                        class="w-full bg-transparent text-center font-mono text-[16px] font-medium text-white tabular-nums focus:outline-none"
+                        style="letter-spacing: -1.28px;" />
+                    </div>
+                    <span class="text-[11px] text-white/40 font-sans" style="letter-spacing: -0.88px;">min</span>
+                  </div>
+                </div>
+
+                <!-- Shortcut Preset Chips (178 × 48px, Gap: 6px) -->
+                <div class="flex items-center gap-[6px]">
+                  <button type="button" aria-pressed="false" class="preset-work penpot-preset-chip" data-h="0"
+                    data-m="15">
+                    <span>15m</span>
+                  </button>
+                  <button type="button" aria-pressed="false" class="preset-work penpot-preset-chip" data-h="0"
+                    data-m="30">
+                    <span>30m</span>
+                  </button>
+                  <button type="button" aria-pressed="true" class="preset-work penpot-preset-chip active" data-h="0"
+                    data-m="45">
+                    <span>45m</span>
+                  </button>
+                  <button type="button" aria-pressed="false" class="preset-work penpot-preset-chip" data-h="1"
+                    data-m="0">
+                    <span>60m</span>
+                  </button>
+                </div>
+              </div>
+              <!-- Validation Alert -->
+              <div id="workValidationAlert" class="hidden text-[11px] text-[#fe7171] mt-1.5 font-sans">
+                Work duration must be at least 1 minute.
+              </div>
+            </div>
+
+            <!-- Break Duration Section (Hidden for Tier 1: Ambient & Tier 2: Popup per Combined.md) -->
+            <div id="breakLengthContainer" class="flex flex-col hidden">
+              <!-- Vertical Gap: 24px -->
+              <div class="h-6"></div>
+
+              <div class="flex items-center justify-between mb-2">
+                <label class="penpot-section-label">BREAK DURATION</label>
+              </div>
+              <div class="flex items-center justify-between h-[48px]">
+                <!-- Steppers: [ min ] : [ sec ] (Total width: 216px) -->
+                <div class="flex items-center gap-4">
+                  <!-- min box (90 × 48px) -->
+                  <div class="flex items-center gap-1.5">
+                    <div class="penpot-digit-well">
+                      <input id="inputBreakM" type="number" min="0" max="59" value="3"
+                        aria-label="Break duration minutes"
+                        class="w-full bg-transparent text-center font-mono text-[16px] font-medium text-white tabular-nums focus:outline-none"
+                        style="letter-spacing: -1.28px;" />
+                    </div>
+                    <span class="text-[11px] text-white/40 font-sans" style="letter-spacing: -0.88px;">min</span>
+                  </div>
+                  <span class="text-white/40 font-sans font-bold text-[12px]">:</span>
+                  <!-- sec box (90 × 48px) -->
+                  <div class="flex items-center gap-1.5">
+                    <div class="penpot-digit-well">
+                      <input id="inputBreakS" type="number" min="0" max="59" value="0"
+                        aria-label="Break duration seconds"
+                        class="w-full bg-transparent text-center font-mono text-[16px] font-medium text-white tabular-nums focus:outline-none"
+                        style="letter-spacing: -1.28px;" />
+                    </div>
+                    <span class="text-[11px] text-white/40 font-sans" style="letter-spacing: -0.88px;">sec</span>
+                  </div>
+                </div>
+
+                <!-- Shortcut Preset Chips (178 × 48px, Gap: 6px) -->
+                <div class="flex items-center gap-[6px]">
+                  <button type="button" aria-pressed="false" class="preset-break penpot-preset-chip" data-m="1"
+                    data-s="0">
+                    <span>1m</span>
+                  </button>
+                  <button type="button" aria-pressed="true" class="preset-break penpot-preset-chip active" data-m="3"
+                    data-s="0">
+                    <span>3m</span>
+                  </button>
+                  <button type="button" aria-pressed="false" class="preset-break penpot-preset-chip" data-m="5"
+                    data-s="0">
+                    <span>5m</span>
+                  </button>
+                  <button type="button" aria-pressed="false" class="preset-break penpot-preset-chip" data-m="10"
+                    data-s="0">
+                    <span>10m</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ==================== TAB 2: SOUNDS & ALERTS (Penpot Screen 2: 520 × 669px) ==================== -->
+        <div id="tabSounds" role="tabpanel" aria-labelledby="tabBtnSounds"
+          class="tab-panel hidden flex flex-col select-none pt-6 pb-12">
+
+          <!-- START Sound Row (Section / StartSound: 472 × 98px) -->
+          <div class="flex flex-col">
+            <div class="flex items-center justify-between mb-2.5">
+              <label class="penpot-section-label">START SOUND</label>
+            </div>
+
+            <div class="flex items-center justify-between h-[36px]">
+              <!-- Sound Selector (Custom Dropdown: 206 × 34px) -->
+              <div class="w-[206px]">
+                <!-- Hidden underlying select for accessibility and state synchronization -->
+                <select id="selectStartSound" class="sr-only" tabindex="-1" aria-hidden="true">
+                  <option value="zen" selected>Zen Chime</option>
+                  <option value="bell">Subtle Bell</option>
+                  <option value="gong">Gentle Gong</option>
+                  <option value="pip">Digital Pip</option>
+                  <option value="ping">Double Ping</option>
+                  <option value="resonance">Resonance</option>
+                </select>
+
+                <!-- Custom Dropdown Component -->
+                <div id="customSelectStartSound" class="bm-custom-select" data-select-id="selectStartSound">
+                  <button type="button" class="bm-select-trigger" aria-label="Start sound" aria-haspopup="listbox"
+                    aria-expanded="false">
+                    <span class="bm-select-label">Zen Chime</span>
+                    <i data-lucide="chevron-down" class="bm-select-chevron"></i>
+                  </button>
+                  <div class="bm-select-menu" role="listbox" aria-label="Start sound options">
+                    <button type="button" class="bm-select-option is-selected" role="option" aria-selected="true"
+                      data-value="zen">
+                      <span>Zen Chime</span>
+                    </button>
+                    <button type="button" class="bm-select-option" role="option" aria-selected="false"
+                      data-value="bell">
+                      <span>Subtle Bell</span>
+                    </button>
+                    <button type="button" class="bm-select-option" role="option" aria-selected="false"
+                      data-value="gong">
+                      <span>Gentle Gong</span>
+                    </button>
+                    <button type="button" class="bm-select-option" role="option" aria-selected="false" data-value="pip">
+                      <span>Digital Pip</span>
+                    </button>
+                    <button type="button" class="bm-select-option" role="option" aria-selected="false"
+                      data-value="ping">
+                      <span>Double Ping</span>
+                    </button>
+                    <button type="button" class="bm-select-option" role="option" aria-selected="false"
+                      data-value="resonance">
+                      <span>Resonance</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Volume & Play Test (ControlRow / VolumeAndTest: 234 × 36px) -->
+              <div class="w-[234px] flex items-center justify-end gap-2.5">
+                <i data-lucide="volume-1" class="w-4 h-4 text-[#808080] shrink-0"></i>
+                <input id="sliderStartVol" type="range" min="0" max="100" value="70" aria-label="Start sound volume"
+                  class="penpot-slider w-[115px]" />
+                <span id="startVolReadout"
+                  class="text-[11px] font-mono tabular-nums text-[#999999] w-7 text-right">70%</span>
+                <button id="btnTestStartSound" type="button" class="penpot-btn-icon-test ml-1" title="Play Test"
+                  aria-label="Play test start sound">
+                  <i data-lucide="play" class="w-3.5 h-3.5 fill-[#999999] text-[#999999]"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="penpot-settings-divider"></div>
+
+          <!-- END Sound Row (Section / EndSound: 472 × 98px) -->
+          <div id="endSoundPanel" class="flex flex-col transition-opacity">
+            <div class="flex items-center justify-between mb-2.5">
+              <label class="penpot-section-label">END SOUND</label>
+            </div>
+
+            <div class="flex items-center justify-between h-[36px]">
+              <!-- Sound Selector (Custom Dropdown: 206 × 34px) -->
+              <div class="w-[206px]">
+                <!-- Hidden underlying select for accessibility and state synchronization -->
+                <select id="selectEndSound" class="sr-only" tabindex="-1" aria-hidden="true">
+                  <option value="zen" selected>Zen Chime</option>
+                  <option value="bell">Subtle Bell</option>
+                  <option value="gong">Gentle Gong</option>
+                  <option value="pip">Digital Pip</option>
+                  <option value="ping">Double Ping</option>
+                  <option value="resonance">Resonance</option>
+                </select>
+
+                <!-- Custom Dropdown Component -->
+                <div id="customSelectEndSound" class="bm-custom-select" data-select-id="selectEndSound">
+                  <button type="button" class="bm-select-trigger" aria-label="End sound" aria-haspopup="listbox"
+                    aria-expanded="false">
+                    <span class="bm-select-label">Zen Chime</span>
+                    <i data-lucide="chevron-down" class="bm-select-chevron"></i>
+                  </button>
+                  <div class="bm-select-menu" role="listbox" aria-label="End sound options">
+                    <button type="button" class="bm-select-option is-selected" role="option" aria-selected="true"
+                      data-value="zen">
+                      <span>Zen Chime</span>
+                    </button>
+                    <button type="button" class="bm-select-option" role="option" aria-selected="false"
+                      data-value="bell">
+                      <span>Subtle Bell</span>
+                    </button>
+                    <button type="button" class="bm-select-option" role="option" aria-selected="false"
+                      data-value="gong">
+                      <span>Gentle Gong</span>
+                    </button>
+                    <button type="button" class="bm-select-option" role="option" aria-selected="false" data-value="pip">
+                      <span>Digital Pip</span>
+                    </button>
+                    <button type="button" class="bm-select-option" role="option" aria-selected="false"
+                      data-value="ping">
+                      <span>Double Ping</span>
+                    </button>
+                    <button type="button" class="bm-select-option" role="option" aria-selected="false"
+                      data-value="resonance">
+                      <span>Resonance</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Volume & Play Test (ControlRow / VolumeAndTest: 234 × 36px) -->
+              <div class="w-[234px] flex items-center justify-end gap-2.5">
+                <i data-lucide="volume-2" class="w-4 h-4 text-[#808080] shrink-0"></i>
+                <input id="sliderEndVol" type="range" min="0" max="100" value="70" aria-label="End sound volume"
+                  class="penpot-slider w-[115px]" />
+                <span id="endVolReadout"
+                  class="text-[11px] font-mono tabular-nums text-[#999999] w-7 text-right">70%</span>
+                <button id="btnTestEndSound" type="button" class="penpot-btn-icon-test ml-1" title="Play Test"
+                  aria-label="Play test end sound">
+                  <i data-lucide="play" class="w-3.5 h-3.5 fill-[#999999] text-[#999999]"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Mute Safeguard Alert (Design System Slide 2) -->
+            <div id="muteSafeguardAlert"
+              class="hidden flex items-center gap-2 text-[11px] text-[#feb635] bg-[#33250b]/60 border border-[#feb635]/40 px-3 py-1.5 rounded-[6px] mt-2.5">
+              <i data-lucide="volume-x" class="w-3.5 h-3.5 shrink-0 text-[#feb635]"></i>
+              <span>Sound muted: Watch the screen for break completion.</span>
+            </div>
+
+            <!-- End Sound Unavailable Notice (Tier 1 Ambient & Tier 2 Popup are untimed) -->
+            <div id="endSoundUnavailableNotice"
+              class="hidden flex items-center gap-2 text-[11px] text-[#a1a1aa] bg-[#1a1a1a]/90 border border-[#2a2a2a] px-3 py-1.5 rounded-[6px] mt-2.5">
+              <i data-lucide="info" class="w-3.5 h-3.5 shrink-0 text-[#feb635]"></i>
+              <span>End Sound is available for Timed (Tier 3) and Strict (Tier 4) modes. Ambient and Popup breaks are
+                instantaneous.</span>
+            </div>
+          </div>
+
+          <div class="penpot-settings-divider"></div>
+
+          <!-- Rest Prompts Section (Section / RestPrompts: 472 × 119px) -->
+          <div class="flex flex-col">
+            <div class="flex items-center justify-between mb-2.5">
+              <label class="penpot-section-label">REST PROMPTS</label>
+            </div>
+
+            <!-- SegmentedControl / PromptOptions (372 × 42px, radius: 10px, Penpot Component 13) -->
+            <div id="promptContainer" class="penpot-prompt-container" role="group" aria-label="Rest prompt source">
+              <div id="promptGlider" class="penpot-prompt-glider"></div>
+              <button type="button" id="promptBtnCurated" data-source="curated" aria-pressed="true"
+                class="prompt-source-btn penpot-prompt-btn active">
+                Curated Ergonomic Tips
+              </button>
+              <button type="button" id="promptBtnCustom" data-source="custom" aria-pressed="false"
+                class="prompt-source-btn penpot-prompt-btn">
+                Custom Messages
+              </button>
+            </div>
+
+            <!-- Custom Prompts Subpanel -->
+            <div id="customPromptsContainer" class="hidden bm-custom-phrases-container">
+              <!-- Header with count indicator -->
+              <div class="bm-custom-phrases-header">
+                <span>Custom phrases (rotates each break)</span>
+                <span id="customPhraseCount" class="bm-custom-phrases-count">0/8 phrases</span>
+              </div>
+
+              <!-- Gemini-Style Embedded Input Box (Hybrid Auto-Expand) -->
+              <div id="phraseInputCapsule" class="bm-phrase-input-capsule">
+                <textarea id="inputNewPhrase" maxlength="60" rows="1" aria-label="New custom reminder phrase"
+                  placeholder="e.g. Drink water, stretch wrists, roll shoulders..."
+                  class="bm-phrase-text-field bm-phrase-textarea-field"></textarea>
+
+                <div class="bm-phrase-trailing-group">
+                  <span id="phraseCharCounter" class="bm-phrase-counter">0/60</span>
+                  <button id="btnAddPhrase" type="button" title="Add phrase" aria-label="Add custom phrase"
+                    class="bm-phrase-add-btn">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Active Phrases Pill Cloud -->
+              <div id="customPhrasesList" class="bm-phrases-cloud">
+                <!-- Dynamically populated via sounds.js -->
+              </div>
+            </div>
+          </div>
+
+          <div class="penpot-settings-divider"></div>
+
+          <!-- Pre-Break Heads-up Row (ControlRow / PreBreakHeadsUpToggle: 472 × 60px) -->
+          <div class="flex items-center justify-between">
+            <div class="pr-3">
+              <div class="text-[16px] font-normal text-white" style="font-family: Roboto, sans-serif;">Pre-Break
+                Heads-up</div>
+              <div class="text-[12px] text-[#999999] font-sans mt-0.5">Show a gentle notification 1 minute before break
+                starts</div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+              <input id="togglePreBreak" type="checkbox" checked aria-label="Pre-break heads-up alert"
+                class="sr-only penpot-switch-input">
+              <div class="penpot-switch-track">
+                <div class="penpot-switch-knob"></div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- ==================== TAB 3: ADVANCED (Penpot Screen 3: 520 × 669px) ==================== -->
+        <div id="tabAdvanced" role="tabpanel" aria-labelledby="tabBtnAdvanced"
+          class="tab-panel hidden flex flex-col select-none grow shrink-0 pt-6 pb-0 relative">
+
+          <!-- Advanced Settings Cards Stack -->
+          <div class="flex flex-col pb-16">
+            <!-- Auto-Pause on Away (Section / AutoPauseOnAway: 472 × 110px) -->
+            <div class="flex flex-col">
+              <div class="flex items-center justify-between">
+                <div class="pr-3">
+                  <div class="text-[16px] font-normal text-white" style="font-family: Roboto, sans-serif;">Auto-Pause on
+                    Away</div>
+                  <div class="text-[12px] text-[#999999] font-sans mt-0.5">Pauses the timer during idle time and
+                    refreshes it if away for a full break</div>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                  <input id="toggleAfk" type="checkbox" checked aria-label="Auto-pause on away"
+                    class="sr-only penpot-switch-input">
+                  <div class="penpot-switch-track">
+                    <div class="penpot-switch-knob"></div>
+                  </div>
+                </label>
+              </div>
+
+              <!-- Inactivity Threshold Stepper Row (ControlRow / InactivityThreshold: 338 × 30px) -->
+              <div id="afkSettingsSubpanel"
+                class="flex items-center gap-2.5 pt-3.5 text-[12px] text-[#999999] font-sans">
+                <span>Pause timer after</span>
+                <div class="flex items-center gap-1.5">
+                  <button id="btnAfkDec" type="button" class="penpot-btn-stepper" title="Decrease threshold"
+                    aria-label="Decrease inactivity threshold">
+                    <i data-lucide="minus" class="w-3.5 h-3.5 text-white/80"></i>
+                  </button>
+                  <div class="penpot-stepper-well">
+                    <input id="inputAfkMins" type="number" min="1" max="15" value="3"
+                      aria-label="Inactivity threshold minutes"
+                      class="w-full bg-transparent text-center font-mono text-[12px] font-medium text-white tabular-nums focus:outline-none" />
+                  </div>
+                  <button id="btnAfkInc" type="button" class="penpot-btn-stepper" title="Increase threshold"
+                    aria-label="Increase inactivity threshold">
+                    <i data-lucide="plus" class="w-3.5 h-3.5 text-white/80"></i>
+                  </button>
+                </div>
+                <span>minutes of inactivity</span>
+              </div>
+            </div>
+
+            <div class="penpot-settings-divider"></div>
+
+            <!-- Auto-Pause Media on Strict Break (Option B: Strict Mode Only) -->
+            <div class="flex items-center justify-between">
+              <div class="pr-3">
+                <div class="text-[16px] font-normal text-white" style="font-family: Roboto, sans-serif;">Strict Mode: Auto-Pause Media</div>
+                <div class="text-[12px] text-[#999999] font-sans mt-0.5">Sends a Play/Pause signal to pause active players when Strict Mode locks screen</div>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                <input id="togglePauseMedia" type="checkbox" aria-label="Auto-pause media players during strict breaks"
+                  class="sr-only penpot-switch-input">
+                <div class="penpot-switch-track">
+                  <div class="penpot-switch-knob"></div>
+                </div>
+              </label>
+            </div>
+
+            <div class="penpot-settings-divider"></div>
+
+            <!-- Minimize to Tray on Close -->
+            <div class="flex items-center justify-between">
+              <div class="pr-3">
+                <div class="text-[16px] font-normal text-white" style="font-family: Roboto, sans-serif;">Minimize to
+                  Tray on Close</div>
+                <div class="text-[12px] text-[#999999] font-sans mt-0.5">Keep timer running in the background when
+                  closing the window</div>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                <input id="toggleCloseToTray" type="checkbox" checked aria-label="Minimize to tray on close"
+                  class="sr-only penpot-switch-input">
+                <div class="penpot-switch-track">
+                  <div class="penpot-switch-knob"></div>
+                </div>
+              </label>
+            </div>
+
+            <div class="penpot-settings-divider"></div>
+
+            <!-- Launch at Startup (Section / LaunchAtStartup: 472 × 65px) -->
+            <div class="flex items-center justify-between">
+              <div class="pr-3">
+                <div class="text-[16px] font-normal text-white" style="font-family: Roboto, sans-serif;">Launch at
+                  Startup</div>
+                <div class="text-[12px] text-[#999999] font-sans mt-0.5">Launch automatically when computer turns on
+                </div>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                <input id="toggleStartup" type="checkbox" checked aria-label="Launch at startup"
+                  class="sr-only penpot-switch-input">
+                <div class="penpot-switch-track">
+                  <div class="penpot-switch-knob"></div>
+                </div>
+              </label>
+            </div>
+
+            <div class="penpot-settings-divider"></div>
+
+            <!-- Standalone Reset Action -->
+            <div class="pt-4 flex items-center gap-3">
+              <button id="btnResetDefaults" type="button" class="penpot-btn-secondary" style="height: 38px; padding: 0 16px; width: fit-content;" title="Reset all settings to factory defaults">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-[#d4d4d8]"></i>
+                <span>Reset to Defaults</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Bottom Utility Row Dock: Sticky with Backdrop Scrim (Version + MIT License Left, Send Feedback Right) -->
+          <div
+            class="sticky bottom-0 -mx-6 px-6 pt-14 pb-4 flex items-center justify-between text-[12px] font-sans text-[var(--semantic-text-color-muted)] z-10 pointer-events-none"
+            style="background: var(--bm-dock-scrim);">
+            <div class="flex items-center gap-2 pointer-events-auto">
+              <button id="btnProjectSite" type="button" class="p-0 bg-transparent border-none text-inherit font-inherit cursor-pointer transition-colors duration-150 hover:text-[var(--semantic-text-color-primary)] active:scale-[0.98]" title="View BreakMark on GitHub">
+                <span>BreakMark v1.0</span>
+              </button>
+              <span aria-hidden="true">·</span>
+              <button id="btnAuthorPortfolio" type="button" class="p-0 bg-transparent border-none text-inherit font-inherit cursor-pointer transition-colors duration-150 hover:text-[var(--semantic-text-color-primary)] active:scale-[0.98]" title="Designed by Adwaith (opens portfolio)">
+                <span>By Adwaith</span>
+              </button>
+              <span aria-hidden="true">·</span>
+              <button id="btnOpenLicense" type="button"
+                class="p-0 bg-transparent border-none text-inherit font-inherit cursor-pointer transition-colors duration-150 hover:text-[var(--semantic-text-color-primary)] active:scale-[0.98]"
+                title="View MIT License">
+                <span>MIT License</span>
+              </button>
+            </div>
+            <button id="btnFeedback" type="button"
+              class="p-0 bg-transparent border-none text-inherit font-inherit cursor-pointer transition-colors duration-150 hover:text-[var(--semantic-text-color-primary)] active:scale-[0.98] pointer-events-auto"
+              title="Send Feedback">
+              <span>Send Feedback</span>
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- 2.3 Fixed Footer Actions Dock (Footer / ActionDock: 520 × 76px) -->
+      <div class="penpot-footer-separator shrink-0"></div>
+      <footer class="h-[76px] bg-[#0d0d0d] px-6 flex items-center justify-between shrink-0">
+        <!-- Left: Preview Break (144 × 44px) -->
+        <button id="btnPreviewBreak" type="button" class="penpot-btn-secondary" style="width: 144px;">
+          <i data-lucide="eye" class="w-4 h-4 text-[#d4d4d8]"></i>
+          <span>Preview Break</span>
+        </button>
+
+        <!-- Center: Pause / Resume (102 × 44px) -->
+        <button id="btnPauseResume" type="button" class="penpot-btn-secondary" style="width: 102px;">
+          <i id="pauseResumeIcon" data-lucide="pause" class="w-4 h-4 text-[#d4d4d8]"></i>
+          <span id="pauseResumeLabel" style="font-family: Inter, sans-serif; font-size: 11.5px;">Pause</span>
+        </button>
+
+        <!-- Right: Start Session / Stop Session CTA (138 × 44px) -->
+        <button id="btnStartStop" type="button" class="penpot-btn-cta">
+          <i id="startStopIcon" data-lucide="play" class="w-4 h-4"></i>
+          <span id="startStopLabel">Start Session</span>
+        </button>
+      </footer>
+    </main>
+
+  </div>
+
+  <!-- MODAL: RESET TO DEFAULTS CONFIRMATION -->
+  <div id="modalResetConfirm" role="dialog" aria-modal="true" aria-labelledby="modalResetConfirmTitle"
+    class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-md flex items-center justify-center p-6 select-none">
+    <div class="bm-edit-phrase-card flex flex-col items-center text-center" style="max-width: 460px; width: fit-content; border-radius: var(--primitive-radius-16, 16px); padding: 38px 32px 28px 32px;">
+      <!-- Subtle Glass Specular Border Overlay (16px Semi-Rounded) -->
+      <div class="bm-modal-stroke-overlay" style="border-radius: inherit; opacity: 0.35; background: linear-gradient(180deg, rgba(255, 255, 255, 0.15) 0%, rgba(254, 182, 53, 0.18) 100%);"></div>
+
+      <!-- Group 1: Directive & Body Text (Intra-Group Micro-Gap: 8px) -->
+      <div class="flex flex-col items-center text-center gap-2">
+        <!-- Title in Design System Modal Title Typography (Preserved User's Roboto 28px Light 300) -->
+        <h3 id="modalResetConfirmTitle" class="text-[28px] font-light text-white m-0 tracking-normal text-center" style="font-family: Roboto, sans-serif; line-height: 1.25;">
+          Are you sure?
+        </h3>
+
+        <!-- Description in Design System Body Typography (Inter 12px #999999 - Strictly Single Line) -->
+        <p class="text-[12px] text-[#999999] font-sans leading-relaxed m-0 text-center whitespace-nowrap">
+          This will restore all settings to their original factory defaults.
+        </p>
+      </div>
+
+      <!-- Group 2: Modal Actions Footer (Inter-Group Macro-Gap: 26px, Intra-Button Micro-Gap: 12px) -->
+      <div class="flex items-center justify-center gap-3 w-full" style="margin-top: 8px;">
+        <button id="btnCancelReset" type="button" class="bm-btn-secondary-cancel" style="height: 36px; padding: 0 18px; font-size: 12px;">
+          Cancel
+        </button>
+        <button id="btnConfirmReset" type="button" class="penpot-btn-cta-stop" style="width: auto; height: 36px; padding: 0 18px; font-size: 12px; gap: 6px;">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5" style="fill: none !important; stroke: #fe3b3b !important;"></i>
+          <span>Reset</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MIT LICENSE (Offline In-App License Viewer) -->
+  <div id="modalMitLicense" role="dialog" aria-modal="true" aria-labelledby="modalMitLicenseTitle"
+    class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-6 select-none">
+    <div class="bm-edit-phrase-card" style="max-width: 460px;">
+      <div class="bm-modal-stroke-overlay"></div>
+
+      <div class="bm-edit-phrase-header">
+        <h3 id="modalMitLicenseTitle" class="bm-edit-phrase-title">MIT License · BreakMark v1.0</h3>
+        <button id="btnDismissMitLicense" type="button" class="bm-edit-phrase-close" title="Close (Esc)"
+          aria-label="Close MIT License modal">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div
+        class="rounded-[8px] bg-[#141414] border border-white/[0.08] p-3.5 max-h-[260px] overflow-y-auto select-text">
+        <pre
+          class="whitespace-pre-wrap font-mono text-[10.5px] leading-relaxed text-[#a1a1aa]">MIT License
+
+Copyright (c) 2026 Adwaith B
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</pre>
+      </div>
+
+      <div class="bm-edit-phrase-actions">
+        <button id="btnCloseMitLicense" type="button" class="bm-btn-secondary-cancel">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT CUSTOM REMINDER (Full Desktop Window Overlay & Floating 24px Dialog Card) -->
+  <div id="modalEditPhrase" role="dialog" aria-modal="true" aria-labelledby="modalEditPhraseTitle"
+    class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-6 select-none">
+    <div class="bm-edit-phrase-card">
+      <div class="bm-modal-stroke-overlay"></div>
+
+      <!-- Header (No Edit Icon, Clean Desktop Alignment) -->
+      <div class="bm-edit-phrase-header">
+        <h3 id="modalEditPhraseTitle" class="bm-edit-phrase-title">Edit Custom Reminder</h3>
+        <button id="btnDismissEditPhrase" type="button" class="bm-edit-phrase-close" title="Close (Esc)"
+          aria-label="Close Edit Custom Reminder modal">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Textarea Box with bottom-anchored counter -->
+      <div class="bm-edit-textarea-capsule">
+        <textarea id="inputEditPhrase" maxlength="60" rows="2" aria-label="Edit custom reminder phrase"
+          placeholder="Enter custom reminder..." class="bm-edit-textarea-field"></textarea>
+        <div class="bm-edit-textarea-footer">
+          <span id="editPhraseCharCounter" class="bm-phrase-counter">0/60</span>
+        </div>
+      </div>
+
+      <!-- Action Buttons Footer -->
+      <div class="bm-edit-phrase-actions">
+        <button id="btnCancelEditPhrase" type="button" class="bm-btn-secondary-cancel">
+          Cancel
+        </button>
+        <button id="btnSaveEditPhrase" type="button" disabled class="bm-btn-save-phrase disabled">
+          Save Changes
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERVENTION SURFACE 2: TIER 2 POPUP MODAL (Clean Windows Overlay & Single Floating Card) -->
+  <div id="tier2PopupModal" role="dialog" aria-modal="true" aria-labelledby="tier2TipTitle"
+    class="fixed inset-0 z-50 bg-black/50 backdrop-blur-md hidden items-center justify-center p-6 select-none">
+
+    <!-- Floating Intervention Card (520px Universal Semantic Width, Radius: 24px) -->
+    <div class="bm-modal-card">
+
+      <!-- 1px Stroke Overlay -->
+      <div class="bm-modal-stroke-overlay"></div>
+
+      <!-- Coffee Badge (64 × 64px) -->
+      <div class="bm-modal-icon-badge">
+        <div class="bm-modal-icon-badge-inner">
+          <i data-lucide="coffee" class="w-7 h-7 text-[#fafafa]" stroke-width="1.75"></i>
+        </div>
+      </div>
+
+      <!-- Hero Directive Title (24px Semantic Token Title) -->
+      <h3 id="tier2TipTitle" class="bm-modal-title">
+        Take 3 deep belly breaths
+      </h3>
+
+      <!-- Action Button (Tier 2 Popup Got It CTA: 104 × 40px, Roboto 500 14px, #282828 Text & Icon) -->
+      <button id="btnTier2GotIt" disabled class="penpot-btn-cta opacity-50 cursor-not-allowed">
+        <i data-lucide="thumbs-up" class="w-4 h-4 text-[#282828]"></i>
+        <span>Got It</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- INTERVENTION SURFACE 3: TIER 3 TIMED BREAK MODAL (Clean Windows Overlay & Single Floating Card) -->
+  <div id="tier3TimedModal" role="dialog" aria-modal="true" aria-labelledby="tier3TipText"
+    class="fixed inset-0 z-50 bg-black/50 backdrop-blur-md hidden items-center justify-center p-6 select-none">
+
+    <!-- Floating Intervention Card (520px Universal Semantic Width, Radius: 24px) -->
+    <div id="tier3Card" class="bm-modal-card">
+
+      <!-- 1px Stroke Overlay -->
+      <div class="bm-modal-stroke-overlay"></div>
+
+      <!-- Hero Directive Title (24px Semantic Token Title) -->
+      <h3 id="tier3TipText" class="bm-modal-title">
+        Look at an object 20 feet away
+      </h3>
+
+      <!-- Clock Display & Progress Bar Track (340 × 6px) -->
+      <div class="flex flex-col items-center w-full">
+        <div id="tier3TimeLeft" class="bm-modal-timer">
+          00:35
+        </div>
+        <div class="bm-modal-progress-track">
+          <div id="tier3ProgressBar" class="h-full bg-white transition-all duration-300 ease-linear rounded-full"
+            style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Skip Action Bar -->
+      <div class="bm-modal-footer-skip">
+        <button id="btnTier3Skip" type="button"
+          class="text-[12px] text-zinc-400 hover:text-white transition-colors duration-150 font-sans cursor-pointer bg-transparent hover:bg-transparent active:scale-95 ml-auto focus:outline-none">
+          Skip Break (Esc)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERVENTION SURFACE 4: TIER 4 STRICT OVERLAY (Clean Windows Overlay & Single Floating Card) -->
+  <div id="tier4StrictOverlay" role="dialog" aria-modal="true" aria-labelledby="tier4Headline" tabindex="-1"
+    class="fixed inset-0 z-50 bg-[#0d0d0d]/72 backdrop-blur-xl hidden flex-col items-center justify-center p-6 select-none outline-none">
+
+    <!-- Floating Intervention Card (520px Universal Semantic Width, Radius: 24px) -->
+    <div id="tier4Card" class="penpot-tier4-card shadow-2xl shadow-black/90">
+      <div id="tier4BorderOverlay" class="penpot-tier4-border"></div>
+
+      <!-- 1. Hero Directive Title (24px Semantic Token Title) -->
+      <div class="penpot-tier4-body">
+        <h2 id="tier4Headline" class="penpot-tier4-headline">
+          Step Away From Display
+        </h2>
+      </div>
+
+      <!-- 2. Countdown Clock (64px JetBrains Mono) -->
+      <div id="tier4TimeLeft" class="penpot-tier4-clock">
+        00:35
+      </div>
+
+      <!-- 3. Footer / Emergency Exit Module (SVG Progress Ring + Key Icon + Instruction) -->
+      <div class="penpot-tier4-footer">
+        <div id="tier4KeyWrap" class="penpot-tier4-key-wrap">
+          <svg class="w-[68px] h-[68px] -rotate-90" viewBox="0 0 68 68">
+            <circle id="tier4TrackRing" cx="34" cy="34" r="30" stroke="currentColor" stroke-width="3.5" fill="none"
+              class="penpot-tier4-track-ring" />
+            <circle id="tier4EscRing" cx="34" cy="34" r="30" stroke="currentColor" stroke-width="3.5" fill="none"
+              stroke-dasharray="188.5" stroke-dashoffset="188.5" class="text-[#fe3b3b] transition-all duration-75" />
+          </svg>
+          <i id="tier4KeyIcon" data-lucide="key" class="penpot-tier4-key-icon"></i>
+        </div>
+        <div class="penpot-tier4-instruction">
+          <span>Hold</span>
+          <kbd class="penpot-tier4-kbd">ESC</kbd>
+          <span>for 10s to emergency exit</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECONDARY MONITOR SCRIM (Used exclusively on secondary displays during multi-monitor Tier 4 strict blackouts) -->
+  <div id="backdropScrimOverlay" aria-hidden="true"
+    class="fixed inset-0 z-50 bg-[#0d0d0d]/72 backdrop-blur-xl hidden select-none"></div>
+
+  <!-- DEDICATED PENPOT DESKTOP TOAST WINDOW (?window=toast) -->
+  <div id="desktopToastCard"
+    class="hidden w-[360px] h-[72px] bg-[#0d0d0d]/95 backdrop-blur-2xl border border-[#282828] rounded-[14px] shadow-2xl px-4 py-3 items-center gap-3.5 select-none font-sans pointer-events-none">
+    <div id="desktopToastIconWrap"
+      class="w-10 h-10 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
+      <i id="desktopToastIcon" data-lucide="sparkles" class="w-5 h-5 text-[#22c55e]"></i>
+    </div>
+    <div class="flex flex-col min-w-0 flex-1">
+      <span id="desktopToastTitle"
+        class="text-xs font-semibold text-white truncate font-['Space_Grotesk']">BreakMark</span>
+      <span id="desktopToastBody" class="text-[11px] text-[#a1a1aa] leading-tight line-clamp-2">Time for a
+        micro-break!</span>
+    </div>
+  </div>
+
+  <!-- SYSTEM TRAY CONTEXT MENU (Frame 174: 224 × 188px, Radius 12px) -->
+  <div id="trayContextMenu"
+    class="fixed bottom-14 right-6 z-50 w-[224px] bg-[#0d0d0d]/90 backdrop-blur-2xl border border-[#282828] rounded-[12px] shadow-2xl py-1 text-[12px] text-[#e5e5e5] hidden select-none animate-in fade-in zoom-in-95 duration-150 font-sans">
+
+    <!-- Top Status Readout -->
+    <div class="px-4 py-2.5 flex items-center border-b border-[#282828] text-[11px] font-mono">
+      <div id="trayMenuStatusPill" class="flex items-center gap-1.5 text-[#22c55e] font-medium">
+        <i data-lucide="clock" class="w-3.5 h-3.5 shrink-0"></i>
+        <span>Focusing: 45:00</span>
+      </div>
+    </div>
+
+    <!-- Take Break Now (212 × 36px) -->
+    <button id="menuItemBreakNow"
+      class="w-[212px] mx-auto px-3 py-2 rounded-[8px] text-left hover:bg-[#242424] flex items-center gap-2.5 transition-colors cursor-pointer text-[#fafafa]">
+      <i data-lucide="coffee" class="w-3.5 h-3.5 text-[#808080]"></i>
+      <span>Take Break Now</span>
+    </button>
+
+    <!-- Pause Timer with Submenu Trigger -->
+    <div class="relative group">
+      <div
+        class="w-[212px] mx-auto px-3 py-2 rounded-[8px] hover:bg-[#242424] flex items-center justify-between transition-colors cursor-pointer text-[#fafafa]">
+        <span class="flex items-center gap-2.5">
+          <i data-lucide="pause-circle" class="w-3.5 h-3.5 text-[#808080]"></i>
+          <span>Pause Timer</span>
+        </span>
+        <i data-lucide="chevron-right" class="w-3 h-3 text-[#666666]"></i>
+      </div>
+      <!-- Submenu Flyout (149 × 114px, Radius 12px with hover bridge) -->
+      <div
+        class="hidden group-hover:block absolute bottom-0 right-full mr-1.5 w-[149px] h-[114px] bg-[#0d0d0d]/90 backdrop-blur-2xl border border-[#282828] rounded-[12px] shadow-2xl p-1 text-[11px] before:absolute before:-right-3 before:inset-y-0 before:w-4 before:content-['']">
+        <button id="menuPause30m"
+          class="w-full h-[34px] px-3 rounded-[6px] text-left hover:bg-[#242424] text-[#d4d4d8] hover:text-white cursor-pointer flex items-center">30
+          Minutes</button>
+        <button id="menuPause1h"
+          class="w-full h-[34px] px-3 rounded-[6px] text-left hover:bg-[#242424] text-[#d4d4d8] hover:text-white cursor-pointer flex items-center">1
+          Hour</button>
+        <button id="menuPauseTomorrow"
+          class="w-full h-[34px] px-3 rounded-[6px] text-left hover:bg-[#242424] text-[#d4d4d8] hover:text-white cursor-pointer flex items-center">Until
+          Tomorrow</button>
+      </div>
+    </div>
+
+    <div class="h-[1px] bg-[#282828] my-1 mx-3"></div>
+
+    <!-- Open BreakMark -->
+    <button id="menuItemSettings"
+      class="w-[212px] mx-auto px-3 py-2 rounded-[8px] text-left hover:bg-[#242424] flex items-center gap-2.5 transition-colors cursor-pointer text-[#fafafa]">
+      <i data-lucide="settings" class="w-3.5 h-3.5 text-[#808080]"></i>
+      <span>Open BreakMark</span>
+    </button>
+
+    <!-- Quit BreakMark -->
+    <button id="menuItemQuit"
+      class="w-[212px] mx-auto px-3 py-2 rounded-[8px] text-left hover:bg-[#fe3b3b]/15 text-[#fe7171] hover:text-[#fe3b3b] flex items-center gap-2.5 transition-colors cursor-pointer">
+      <i data-lucide="power" class="w-3.5 h-3.5 text-[#fe7171]"></i>
+      <span>Quit BreakMark</span>
+    </button>
+  </div>
+
+  <!-- WINDOWS 11 TASKBAR ENVIRONMENT DOCK (Height: 48px, Penpot Taskbar Spec) -->
+  <footer id="desktopTaskbar"
+    class="fixed bottom-0 inset-x-0 h-12 bg-[#121214]/80 backdrop-blur-2xl border-t border-white/[0.08] flex items-center justify-between px-3 z-40 select-none">
+
+    <!-- Left Area: Windows 11 Widgets Area -->
+    <div class="flex items-center gap-2">
+      <button id="taskbarWeatherWidget" title="Widgets"
+        class="h-8 px-2 rounded-md hover:bg-white/5 active:scale-95 flex items-center gap-2 text-zinc-300 hover:text-white transition-colors cursor-pointer">
+        <i data-lucide="cloud-sun" class="w-4 h-4 text-amber-400"></i>
+        <div class="flex flex-col text-left">
+          <span class="text-[11px] font-medium leading-none">72°F</span>
+          <span class="text-[9px] text-zinc-400 leading-none">Partly Sunny</span>
+        </div>
+      </button>
+    </div>
+
+    <!-- Center Area: Windows 11 Centered App Icons -->
+    <div class="flex items-center gap-1 absolute left-1/2 -translate-x-1/2">
+
+      <!-- Start Button -->
+      <button id="taskbarStartBtn" title="Start"
+        class="w-10 h-10 rounded-md hover:bg-white/10 active:scale-95 flex items-center justify-center transition-all group cursor-pointer">
+        <svg class="w-4 h-4" viewBox="0 0 16 16" fill="none">
+          <rect x="1" y="1" width="6.2" height="6.2" rx="0.8"
+            class="fill-blue-500 group-hover:fill-blue-400 transition-colors" />
+          <rect x="8.8" y="1" width="6.2" height="6.2" rx="0.8"
+            class="fill-blue-500 group-hover:fill-blue-400 transition-colors" />
+          <rect x="1" y="8.8" width="6.2" height="6.2" rx="0.8"
+            class="fill-blue-500 group-hover:fill-blue-400 transition-colors" />
+          <rect x="8.8" y="8.8" width="6.2" height="6.2" rx="0.8"
+            class="fill-blue-500 group-hover:fill-blue-400 transition-colors" />
+        </svg>
+      </button>
+
+      <!-- BreakMark App Icon with Active Underline Pill -->
+      <div class="relative group">
+        <button id="taskbarAppPill" title="BreakMark"
+          class="w-10 h-10 rounded-md bg-white/[0.08] hover:bg-white/[0.12] active:scale-95 flex flex-col items-center justify-center transition-all relative cursor-pointer">
+          <div class="w-7 h-7 flex items-center justify-center">
+            <!-- Official BreakMark Taskbar Vector Logo -->
+            <svg width="26" height="26" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M36.667 0C38.5077 0.000177276 39.9998 1.49232 40 3.33301V11.3086C40 12.5526 39.3071 13.6931 38.2031 14.2666L27.167 20L38.2031 25.7334C39.3071 26.3069 40 27.4474 40 28.6914V36.667C39.9998 38.5077 38.5077 39.9998 36.667 40H0V0H36.667ZM20.667 6.66699C20.2989 6.66699 20.0002 6.96497 20 7.33301V32.667C20.0002 33.035 20.2989 33.333 20.667 33.333H22.667C23.0349 33.3328 23.3328 33.0349 23.333 32.667V7.33301C23.3328 6.96508 23.0349 6.66717 22.667 6.66699H20.667Z"
+                fill="url(#tb_app_icon_gold)" />
+              <defs>
+                <linearGradient id="tb_app_icon_gold" x1="20" y1="0" x2="20" y2="40" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#FFCF4B" />
+                  <stop offset="1" stop-color="#FF7B00" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <!-- Underline Indicator Pill (16 × 4px) -->
+          <span id="taskbarActiveLine" class="w-4 h-1 bg-[#feb635] rounded-full mx-auto mt-0.5 transition-all"></span>
+        </button>
+
+        <!-- Windows 11 Native Rounded Hover Preview Tile -->
+        <div
+          class="hidden group-hover:flex absolute bottom-full mb-3 left-1/2 -translate-x-1/2 w-52 bg-[#202023]/95 backdrop-blur-2xl border border-white/10 rounded-xl shadow-2xl p-2.5 flex-col gap-2 pointer-events-none z-50 animate-in fade-in zoom-in-95 duration-150">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-medium text-zinc-200">BreakMark</span>
+            </div>
+            <span class="text-[10px] text-zinc-400 font-mono">520×669</span>
+          </div>
+          <div
+            class="h-24 bg-zinc-950/90 rounded-lg border border-zinc-800 flex flex-col items-center justify-center text-center p-2 space-y-1">
+            <div id="previewTileTime" class="font-mono text-sm font-bold text-zinc-100 tabular-nums">45:00</div>
+            <div id="previewTileLabel" class="text-[9px] font-semibold text-zinc-400 tracking-wider uppercase">READY TO
+              FOCUS</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Right Area: Windows 11 System Tray & Notification Grouped Pills -->
+    <div class="flex items-center gap-1.5 z-10">
+      <button title="Show hidden icons"
+        class="w-7 h-8 rounded-md hover:bg-white/5 active:scale-95 flex items-center justify-center text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer">
+        <i data-lucide="chevron-up" class="w-4 h-4"></i>
+      </button>
+
+      <!-- BreakMark Resident System Tray Icon (Windows 16x16 / macOS 18x18 tray standard) -->
+      <div class="relative">
+        <button id="systemTrayIcon" title="BreakMark: Active (45m left)"
+          class="relative w-8 h-8 rounded-md hover:bg-white/5 active:scale-95 text-zinc-300 hover:text-zinc-100 transition-colors flex items-center justify-center group cursor-pointer">
+          <!-- Tray Icon & Subtracted Status Dot Composite Anchor (18 × 18px) -->
+          <div class="relative w-[18px] h-[18px] flex items-center justify-center">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M22 0C23.1046 0 24 0.89543 24 2V6.78516C24 7.53154 23.5842 8.21546 22.9219 8.55957L16.2998 12L22.9219 15.4404C23.5842 15.7845 24 16.4685 24 17.2148V22C24 23.1046 23.1046 24 22 24H0V0H22ZM12.4004 4C12.1795 4 12 4.17948 12 4.40039V19.5996C12 19.8205 12.1795 20 12.4004 20H13.5996C13.8205 20 14 19.8205 14 19.5996V4.40039C14 4.17948 13.8205 4 13.5996 4H12.4004Z"
+                fill="url(#tray_icon_gold)" />
+              <defs>
+                <linearGradient id="tray_icon_gold" x1="12" y1="0" x2="12" y2="24" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#FFCF4B" />
+                  <stop offset="1" stop-color="#FF7B00" />
+                </linearGradient>
+              </defs>
+            </svg>
+
+            <!-- Subtraction Offset Badge Dot (Anchored directly on icon corner with 1.5px background cutout ring) -->
+            <span id="trayStatusDot"
+              class="absolute -top-[2px] -left-[2px] w-[7px] h-[7px] rounded-full bg-[#22c55e] ring-[1.5px] ring-[#0c0c0e] shadow-sm"></span>
+          </div>
+
+          <!-- Windows 11 Acrylic Tray Tooltip -->
+          <div id="trayTooltip"
+            class="hidden group-hover:block absolute bottom-full mb-2 right-0 whitespace-nowrap bg-[#202023]/95 backdrop-blur-xl border border-white/10 text-zinc-200 text-[11px] px-2.5 py-1 rounded-md shadow-xl pointer-events-none z-50 font-sans">
+            BreakMark: Active (45m left)
+          </div>
+        </button>
+      </div>
+
+      <div
+        class="hover:bg-white/10 px-2 py-1.5 rounded-md cursor-pointer flex items-center gap-2 text-zinc-300 hover:text-white transition-colors"
+        title="Internet, Sound, Battery">
+        <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+        <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+        <i data-lucide="battery" class="w-3.5 h-3.5"></i>
+      </div>
+
+      <div id="osClockContainer"
+        class="hover:bg-white/10 px-2 py-0.5 rounded-md cursor-pointer flex flex-col items-end justify-center select-none transition-colors"
+        title="Date and Time">
+        <span id="osClockTime" class="text-xs font-medium text-zinc-200 tabular-nums leading-tight">04:14 PM</span>
+        <span id="osClockDate" class="text-[10px] text-zinc-400 tabular-nums leading-tight mt-0.5">10/04/2026</span>
+        <span id="osClock" class="hidden"></span>
+      </div>
+
+      <button title="Notifications"
+        class="relative w-8 h-8 rounded-md hover:bg-white/10 text-zinc-300 hover:text-white transition-colors flex items-center justify-center cursor-pointer">
+        <i data-lucide="bell" class="w-3.5 h-3.5"></i>
+        <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+      </button>
+
+      <div class="w-[2px] h-7 hover:bg-white/30 rounded-full transition-colors cursor-pointer ml-1"
+        title="Show Desktop"></div>
+    </div>
+  </footer>
+
+  <!-- MODULAR APPLICATION ENGINE SCRIPT -->
+  <script type="module" src="/src/main.js"></script>
+</body>
+
+</html>

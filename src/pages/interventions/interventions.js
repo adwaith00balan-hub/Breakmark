@@ -545,7 +545,6 @@ export function initInterventions({
     const targetLabel = activeOverlayLabel;
     activeOverlayLabel = null;
     if (targetLabel) {
-      readyOverlayLabels.delete(targetLabel);
       await emitToWindow(
         targetLabel,
         'breakmark://hide-overlay',

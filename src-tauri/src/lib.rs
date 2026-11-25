@@ -678,11 +678,31 @@ async fn focus_break_overlay(app: AppHandle) -> Result<(), String> {
 #[tauri::command]
 async fn close_break_overlay(app: AppHandle) -> Result<(), String> {
     let state = app.state::<AppRuntimeState>();
-    if let Ok(mut guard) = state.active_overlay_label.lock() {
-        *guard = None;
+    destroy_secondary_backdrops(&app);
+    let active_label = state
+        .active_overlay_label
+        .lock()
+        .ok()
+        .and_then(|guard| guard.clone());
+
+    if let Some(ref label) = active_label {
+        if let Some(win) = app.get_webview_window(label) {
+            let _ = win.set_ignore_cursor_events(true);
+            let _ = win.set_focusable(false);
+            let _ = win.hide();
+        }
     }
+
+    // Safety fallback for any lingering secondary or unmanaged overlay windows
     for (label, win) in app.webview_windows() {
-        if label == OVERLAY_PREFIX || label.starts_with("overlay-") {
+        if label.starts_with(BACKDROP_PREFIX) {
+            let _ = win.set_ignore_cursor_events(true);
+            let _ = win.set_focusable(false);
+            let _ = win.hide();
+            let _ = win.destroy();
+        } else if (label == OVERLAY_PREFIX || label.starts_with("overlay-"))
+            && Some(&label) != active_label.as_ref()
+        {
             let _ = win.set_ignore_cursor_events(true);
             let _ = win.set_focusable(false);
             let _ = win.hide();
@@ -797,6 +817,29 @@ pub fn run() {
             .focusable(true)
             .build();
 
+            // Pre-create warm break overlay window to guarantee 0ms latency and 0 DWM glitch
+            let monitors = collect_monitor_geoms(app.handle());
+            let primary_geom = find_primary_geom(app.handle(), &monitors);
+            let initial_overlay_label = format!("{OVERLAY_PREFIX}-1");
+            if build_fullscreen_window(
+                app.handle(),
+                &initial_overlay_label,
+                "index.html?window=overlay",
+                "BreakMark Break Overlay",
+                primary_geom,
+                true,
+                false,
+                false,
+            )
+            .is_ok()
+            {
+                let rt_state = app.state::<AppRuntimeState>();
+                rt_state.overlay_seq.store(1, Ordering::SeqCst);
+                if let Ok(mut guard) = rt_state.active_overlay_label.lock() {
+                    *guard = Some(initial_overlay_label);
+                }
+            }
+
             let initial_icon = Image::from_bytes(TRAY_ICON_STOPPED)?;
             let mut tray_builder = TrayIconBuilder::with_id(TRAY_ID)
                 .icon(initial_icon)
@@ -902,6 +945,7 @@ pub fn run() {
             } else if window.label().starts_with(OVERLAY_PREFIX) {
                 if let WindowEvent::CloseRequested { api, .. } = event {
                     api.prevent_close();
+                    let _ = window.hide();
                 }
             }
         })

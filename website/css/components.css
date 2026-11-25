@@ -970,9 +970,9 @@ body.nav-is-hidden {
 }
 
 .tier-win11-scrim--strict {
-  background: rgba(0, 0, 0, 0.60);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(13, 13, 13, 0.72);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
 }
 
 .live-app-window .btn-primary,
@@ -1203,7 +1203,7 @@ body.nav-is-hidden {
   color: #ffffff;
   font-variant-numeric: tabular-nums;
   line-height: 1;
-  margin-bottom: 16px;
+  margin-bottom: 32px;
 }
 
 .bm-app-modal-progress-track {
@@ -1214,7 +1214,7 @@ body.nav-is-hidden {
   background-color: #141414;
   border-radius: 9999px;
   overflow: hidden;
-  margin-bottom: 40px;
+  margin-bottom: 64px;
 }
 
 .bm-app-modal-progress-fill {
@@ -1231,14 +1231,6 @@ body.nav-is-hidden {
   align-items: center;
   justify-content: space-between;
   padding-top: 4px;
-}
-
-.bm-app-modal-cheating-notice {
-  font-family: var(--bm-font-body);
-  font-size: 11px;
-  font-weight: 500;
-  color: #feb635;
-  opacity: 0;
 }
 
 .bm-app-modal-skip-label {
@@ -1265,6 +1257,15 @@ body.nav-is-hidden {
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.90);
 }
 
+.bm-app-tier4-danger-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 1;
+}
+
 .bm-app-tier4-danger-bg {
   position: absolute;
   inset: 0;
@@ -1272,6 +1273,14 @@ body.nav-is-hidden {
   background: var(--bm-tier-card-danger-glow);
   pointer-events: none;
   z-index: 0;
+}
+
+.bm-app-tier4-border-danger-wrap {
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  pointer-events: none;
+  z-index: 4;
   opacity: 0;
 }
 
@@ -1294,8 +1303,6 @@ body.nav-is-hidden {
 
 .bm-app-tier4-border--danger {
   background: var(--bm-hero-danger-border);
-  z-index: 4;
-  opacity: 0;
 }
 
 .bm-app-tier4-content {
@@ -1308,14 +1315,15 @@ body.nav-is-hidden {
 }
 
 .bm-app-tier4-body {
+  width: 100%;
   max-width: 456px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-bottom: 40px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 64px;
 }
 
 .bm-app-tier4-headline {
+  grid-area: 1 / 1;
   font-family: var(--bm-font-ui);
   font-size: 28px;
   font-weight: 300;
@@ -1323,6 +1331,14 @@ body.nav-is-hidden {
   letter-spacing: 0px;
   color: #ffffff;
   margin: 0;
+}
+
+.bm-app-tier4-headline--rest {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  opacity: 0;
 }
 
 .bm-app-tier4-clock {
@@ -1333,7 +1349,7 @@ body.nav-is-hidden {
   color: #ffffff;
   font-variant-numeric: tabular-nums;
   letter-spacing: -2px;
-  margin-bottom: 40px;
+  margin-bottom: 64px;
 }
 
 .bm-app-tier4-footer {
@@ -1371,7 +1387,7 @@ body.nav-is-hidden {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  margin-top: 12px;
+  margin-top: 16px;
 }
 
 .bm-app-tier4-kbd {

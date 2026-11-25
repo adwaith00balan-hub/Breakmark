@@ -6,6 +6,27 @@ import { initTierShowcase } from './tier-showcase.js';
 document.addEventListener('DOMContentLoaded', () => {
   initTierShowcase();
 
+  // On-Appear Scroll Reveal (Idle Narrative & Closing Section)
+  document.documentElement.classList.add('bm-anim-ready');
+  const scrollReveals = Array.from(document.querySelectorAll('.bm-reveal'));
+  if (scrollReveals.length) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+      scrollReveals.forEach((el) => el.classList.add('is-visible'));
+    } else {
+      const revealObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        });
+      }, {
+        threshold: 0.14,
+        rootMargin: '0px 0px -6% 0px'
+      });
+      scrollReveals.forEach((el) => revealObserver.observe(el));
+    }
+  }
+
   // Hero U-Curve Single Continuous Path + Radial Screen 1 Brand Spotlight Sweep
   const heroStage = document.querySelector('.hero-u-stage');
   const heroSvg = document.getElementById('heroUSvg');
@@ -237,7 +258,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     window.addEventListener('resize', updateHeroCurveGeometry, { passive: true });
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(updateHeroCurveGeometry).catch(() => {});
+      document.fonts.ready.then(updateHeroCurveGeometry).catch(() => { });
     }
     ensureRadialSweep();
   }
@@ -313,8 +334,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnInc = document.getElementById('websiteBtnInc');
 
   if (toggleAfk && afkSubpanel) {
+    document.documentElement.classList.add('bm-anim-ready');
+    const reducedMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
     let userManuallyToggledIdle = false;
     let hasTriggeredForCurrentVisit = false;
+    let hasFlippedIn = false;
     let autoToggleTimer = null;
 
     const applyAfkState = (isEnabled) => {
@@ -327,9 +351,21 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     };
 
+    const getIdleFlipDurationMs = () => {
+      const raw = getComputedStyle(document.documentElement).getPropertyValue('--bm-idle-flip-duration').trim();
+      const num = parseFloat(raw);
+      if (!Number.isFinite(num) || num <= 0) return 720;
+      return raw.endsWith('ms') ? num : num * 1000;
+    };
+
     // Start in OFF state cleanly on initial load
     toggleAfk.checked = false;
     applyAfkState(false);
+
+    if (reducedMotionMq.matches && idleGlassCard) {
+      idleGlassCard.classList.add('is-flipped-in');
+      hasFlippedIn = true;
+    }
 
     toggleAfk.addEventListener('change', (e) => {
       if (e.isTrusted) {
@@ -344,7 +380,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const idleObserveTarget = idleGlassCard || idleSection;
     const syncIdleScrollAnimation = () => {
-      if (userManuallyToggledIdle || !idleObserveTarget) return;
+      if (!idleObserveTarget) return;
       const rect = idleObserveTarget.getBoundingClientRect();
       const vh = window.innerHeight || document.documentElement.clientHeight || 800;
 
@@ -356,30 +392,39 @@ document.addEventListener('DOMContentLoaded', () => {
           autoToggleTimer = null;
         }
         hasTriggeredForCurrentVisit = false;
-        if (toggleAfk.checked) {
+        if (!userManuallyToggledIdle && toggleAfk.checked) {
           toggleAfk.checked = false;
           applyAfkState(false);
         }
         return;
       }
 
-      // When comfortably inside viewing band, linger briefly in Off state then flip cleanly Off -> On
-      const isInViewBand = rect.top < vh * 0.72 && rect.bottom > vh * 0.24;
-      if (isInViewBand && !hasTriggeredForCurrentVisit) {
-        hasTriggeredForCurrentVisit = true;
-        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const delayMs = prefersReducedMotion ? 0 : 420;
-        if (autoToggleTimer) clearTimeout(autoToggleTimer);
-        autoToggleTimer = setTimeout(() => {
-          autoToggleTimer = null;
-          if (userManuallyToggledIdle) return;
-          const liveRect = idleObserveTarget.getBoundingClientRect();
-          const liveVh = window.innerHeight || document.documentElement.clientHeight || 800;
-          if (liveRect.bottom <= 0 || liveRect.top >= liveVh) return;
-          toggleAfk.checked = true;
-          applyAfkState(true);
-        }, delayMs);
+      // First flip the Auto-Pause card cleanly into place (~34deg -> 0deg), then turn the toggle On
+      const isInViewBand = rect.top < vh * 0.76 && rect.bottom > vh * 0.22;
+      if (!isInViewBand) return;
+
+      const justStartedFlip = Boolean(idleGlassCard && !hasFlippedIn);
+      if (justStartedFlip) {
+        hasFlippedIn = true;
+        idleGlassCard.classList.add('is-flipped-in');
       }
+
+      if (userManuallyToggledIdle || hasTriggeredForCurrentVisit) return;
+      hasTriggeredForCurrentVisit = true;
+      const delayMs = reducedMotionMq.matches
+        ? 0
+        : (justStartedFlip ? getIdleFlipDurationMs() + 140 : 420);
+
+      if (autoToggleTimer) clearTimeout(autoToggleTimer);
+      autoToggleTimer = setTimeout(() => {
+        autoToggleTimer = null;
+        if (userManuallyToggledIdle) return;
+        const liveRect = idleObserveTarget.getBoundingClientRect();
+        const liveVh = window.innerHeight || document.documentElement.clientHeight || 800;
+        if (liveRect.bottom <= 0 || liveRect.top >= liveVh) return;
+        toggleAfk.checked = true;
+        applyAfkState(true);
+      }, delayMs);
     };
 
     if (idleObserveTarget && 'IntersectionObserver' in window) {

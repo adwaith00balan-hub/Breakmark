@@ -1,15 +1,18 @@
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BreakMark — Desktop Focus & Eye Relief Utility</title>
-  <meta name="description" content="Simple timers to keep your eyes and posture in check. Built to help you take breaks without breaking your focus." />
+  <meta name="description"
+    content="Simple timers to keep your eyes and posture in check. Built to help you take breaks without breaking your focus." />
   <link rel="icon" type="image/svg+xml" href="assets/Desktop.svg" />
-  
+
   <!-- Tailwind CSS Engine -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
+    document.documentElement.classList.add('bm-anim-ready');
     tailwind.config = {
       theme: {
         extend: {
@@ -38,14 +41,17 @@
   <!-- Google Fonts: Space Grotesk, Roboto (300/400/500/700), Inter, JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Roboto:wght@300;400;500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-  
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Roboto:wght@300;400;500;700&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet">
+
   <!-- Modular Design System Styles -->
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/animations.css">
 </head>
+
 <body class="bg-canvas text-[#9B9B9B] font-body antialiased selection:bg-brand selection:text-black">
 
   <!-- =========================================================================
@@ -58,28 +64,36 @@
 
       <div class="nav-canopy-shell">
         <!-- Unaltered Combined Official Brand Asset (Title bar.svg) -->
-        <a href="#" class="md:justify-self-start flex items-center hover:opacity-90 transition-opacity shrink-0" aria-label="BreakMark Home">
+        <a href="#" class="md:justify-self-start flex items-center hover:opacity-90 transition-opacity shrink-0"
+          aria-label="BreakMark Home">
           <img src="assets/Title bar.svg" alt="BreakMark" class="h-[24px] w-auto select-none pointer-events-none" />
         </a>
 
         <!-- Center Inline Navigation Links -->
-        <nav class="hidden md:flex md:justify-self-center items-center gap-8 lg:gap-9 font-ui text-[16px] font-normal text-[#A1A1AA]">
+        <nav
+          class="hidden md:flex md:justify-self-center items-center gap-8 lg:gap-9 font-ui text-[16px] font-normal text-[#A1A1AA]">
           <a href="#tiers" class="hover:text-white transition-colors whitespace-nowrap">Break Modes</a>
           <a href="#idle" class="hover:text-white transition-colors whitespace-nowrap">Idle Detection</a>
-          <a href="https://docs.google.com/forms/d/e/1FAIpQLSePGFrPf4VnalLS0U31Q-cFkSMSUaFuYY1ei-5PxU-Qxbpxbw/viewform" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors whitespace-nowrap">Feedback</a>
+          <a href="https://docs.google.com/forms/d/e/1FAIpQLSePGFrPf4VnalLS0U31Q-cFkSMSUaFuYY1ei-5PxU-Qxbpxbw/viewform"
+            target="_blank" rel="noopener noreferrer"
+            class="hover:text-white transition-colors whitespace-nowrap">Feedback</a>
         </nav>
 
         <!-- Right Action Button (Strictly 6px App DNA Radius) -->
         <div class="md:justify-self-end flex items-center gap-2.5">
           <button type="button" data-open-release="windows" class="btn-primary btn-primary-compact">
             <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 88 88" fill="none" aria-hidden="true">
-              <path d="M0 12.402L37.337 7.218V41.76H0V12.402ZM41.76 6.51L88 0V41.76H41.76V6.51ZM0 46.24H37.337V80.782L0 75.598V46.24ZM41.76 46.24H88V88L41.76 81.49V46.24Z" fill="currentColor"/>
+              <path
+                d="M0 12.402L37.337 7.218V41.76H0V12.402ZM41.76 6.51L88 0V41.76H41.76V6.51ZM0 46.24H37.337V80.782L0 75.598V46.24ZM41.76 46.24H88V88L41.76 81.49V46.24Z"
+                fill="currentColor" />
             </svg>
             <span>Download</span>
           </button>
 
           <!-- Mobile Hamburger Button -->
-          <button id="mobileMenuBtn" class="md:hidden flex items-center justify-center w-9 h-9 rounded-[6px] bg-[#222222] text-white" aria-label="Toggle Menu">
+          <button id="mobileMenuBtn"
+            class="md:hidden flex items-center justify-center w-9 h-9 rounded-[6px] bg-[#222222] text-white"
+            aria-label="Toggle Menu">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
             </svg>
@@ -88,10 +102,12 @@
       </div>
 
       <!-- Mobile Dropdown Menu (Aligned to Canopy Shell Width) -->
-      <div id="mobileNavMenu" class="hidden md:hidden absolute top-[80px] left-0 right-0 bg-[#121212]/95 backdrop-blur-xl border border-white/10 rounded-[16px] p-5 flex flex-col gap-3 font-ui text-[14px] shadow-2xl">
+      <div id="mobileNavMenu"
+        class="hidden md:hidden absolute top-[80px] left-0 right-0 bg-[#121212]/95 backdrop-blur-xl border border-white/10 rounded-[16px] p-5 flex flex-col gap-3 font-ui text-[14px] shadow-2xl">
         <a href="#tiers" class="text-white hover:text-brand py-1">Break Modes</a>
         <a href="#idle" class="text-white hover:text-brand py-1">Idle Detection</a>
-        <a href="https://docs.google.com/forms/d/e/1FAIpQLSePGFrPf4VnalLS0U31Q-cFkSMSUaFuYY1ei-5PxU-Qxbpxbw/viewform" target="_blank" rel="noopener noreferrer" class="text-white hover:text-brand py-1">Feedback</a>
+        <a href="https://docs.google.com/forms/d/e/1FAIpQLSePGFrPf4VnalLS0U31Q-cFkSMSUaFuYY1ei-5PxU-Qxbpxbw/viewform"
+          target="_blank" rel="noopener noreferrer" class="text-white hover:text-brand py-1">Feedback</a>
       </div>
     </div>
   </header>
@@ -157,89 +173,57 @@
           </radialGradient>
 
           <!-- Concentric Feathered Bloom Filters (User-Space Rect Synced Live for Any Monitor Width) -->
-          <filter id="uCurveGlow" class="hero-u-filter" filterUnits="userSpaceOnUse" x="-320" y="-320" width="2080" height="1140">
+          <filter id="uCurveGlow" class="hero-u-filter" filterUnits="userSpaceOnUse" x="-320" y="-320" width="2080"
+            height="1140">
             <feGaussianBlur stdDeviation="8" result="blur" />
           </filter>
-          <filter id="uCurveWaveBloomOuter" class="hero-u-filter" filterUnits="userSpaceOnUse" x="-320" y="-320" width="2080" height="1140">
+          <filter id="uCurveWaveBloomOuter" class="hero-u-filter" filterUnits="userSpaceOnUse" x="-320" y="-320"
+            width="2080" height="1140">
             <feGaussianBlur stdDeviation="22" result="blur" />
           </filter>
-          <filter id="uCurveWaveBloomMid" class="hero-u-filter" filterUnits="userSpaceOnUse" x="-320" y="-320" width="2080" height="1140">
+          <filter id="uCurveWaveBloomMid" class="hero-u-filter" filterUnits="userSpaceOnUse" x="-320" y="-320"
+            width="2080" height="1140">
             <feGaussianBlur stdDeviation="9" result="blur" />
           </filter>
-          <filter id="uCurveWaveCoreBlur" class="hero-u-filter" filterUnits="userSpaceOnUse" x="-320" y="-320" width="2080" height="1140">
+          <filter id="uCurveWaveCoreBlur" class="hero-u-filter" filterUnits="userSpaceOnUse" x="-320" y="-320"
+            width="2080" height="1140">
             <feGaussianBlur stdDeviation="0.9" result="blur" />
           </filter>
         </defs>
 
         <!-- Interior Subtle Recessed Trough Fill (Anchored Strictly to Center Stage U) -->
-        <path
-          id="heroUCavityPath"
+        <path id="heroUCavityPath"
           d="M 140.00 24.00 L 163.20 24.00 C 163.20 330.00, 236.67 426.00, 391.33 426.00 L 1048.67 426.00 C 1203.33 426.00, 1276.80 330.00, 1276.80 24.00 L 1300.00 24.00 Z"
-          fill="url(#uCurveFillGrad)"
-        />
+          fill="url(#uCurveFillGrad)" />
 
         <!-- Moving Soft Atmospheric Radial Screen 1 Halo around Curve Rim -->
-        <circle
-          id="heroRadialHalo"
-          class="hero-u-radial-halo"
-          cx="-400"
-          cy="24"
-          r="260"
-          fill="url(#heroRadialHaloGrad)"
-          filter="url(#uCurveWaveBloomOuter)"
-          opacity="0"
-        />
+        <circle id="heroRadialHalo" class="hero-u-radial-halo" cx="-400" cy="24" r="260" fill="url(#heroRadialHaloGrad)"
+          filter="url(#uCurveWaveBloomOuter)" opacity="0" />
 
         <!-- Soft Static Under-Glow along the Single Unbroken Edge-to-Edge Curve -->
-        <path
-          class="hero-u-continuous-path"
+        <path class="hero-u-continuous-path"
           d="M 0 24.00 L 163.20 24.00 C 163.20 330.00, 236.67 426.00, 391.33 426.00 L 1048.67 426.00 C 1203.33 426.00, 1276.80 330.00, 1276.80 24.00 L 1440.00 24.00"
-          fill="none"
-          stroke="url(#uCurveStrokeGrad)"
-          stroke-width="10"
-          opacity="0.34"
-          filter="url(#uCurveGlow)"
-        />
+          fill="none" stroke="url(#uCurveStrokeGrad)" stroke-width="10" opacity="0.34" filter="url(#uCurveGlow)" />
 
         <!-- Crisp Base U-Curve & Horizontal Wing Edge (Single Continuous Path & Arc Geometry Reference) -->
-        <path
-          id="heroUMeasurePath"
-          class="hero-u-continuous-path"
+        <path id="heroUMeasurePath" class="hero-u-continuous-path"
           d="M 0 24.00 L 163.20 24.00 C 163.20 330.00, 236.67 426.00, 391.33 426.00 L 1048.67 426.00 C 1203.33 426.00, 1276.80 330.00, 1276.80 24.00 L 1440.00 24.00"
-          fill="none"
-          stroke="url(#uCurveStrokeGrad)"
-          stroke-width="1.75"
-        />
+          fill="none" stroke="url(#uCurveStrokeGrad)" stroke-width="1.75" />
 
         <!-- Radial-Lit Edge Bloom Overlays (Sweeping Left-to-Right Across Wings & Lower U-Curve) -->
         <g id="heroRadialBloomGroup" class="hero-u-bloom-group" opacity="0">
-          <path
-            class="hero-u-continuous-path"
+          <path class="hero-u-continuous-path"
             d="M 0 24.00 L 163.20 24.00 C 163.20 330.00, 236.67 426.00, 391.33 426.00 L 1048.67 426.00 C 1203.33 426.00, 1276.80 330.00, 1276.80 24.00 L 1440.00 24.00"
-            fill="none"
-            stroke="url(#heroRadialMidGrad)"
-            stroke-width="26"
-            opacity="0.62"
-            filter="url(#uCurveWaveBloomOuter)"
-          />
-          <path
-            class="hero-u-continuous-path"
+            fill="none" stroke="url(#heroRadialMidGrad)" stroke-width="26" opacity="0.62"
+            filter="url(#uCurveWaveBloomOuter)" />
+          <path class="hero-u-continuous-path"
             d="M 0 24.00 L 163.20 24.00 C 163.20 330.00, 236.67 426.00, 391.33 426.00 L 1048.67 426.00 C 1203.33 426.00, 1276.80 330.00, 1276.80 24.00 L 1440.00 24.00"
-            fill="none"
-            stroke="url(#heroRadialRimGrad)"
-            stroke-width="10"
-            opacity="0.88"
-            filter="url(#uCurveWaveBloomMid)"
-          />
-          <path
-            class="hero-u-continuous-path"
+            fill="none" stroke="url(#heroRadialRimGrad)" stroke-width="10" opacity="0.88"
+            filter="url(#uCurveWaveBloomMid)" />
+          <path class="hero-u-continuous-path"
             d="M 0 24.00 L 163.20 24.00 C 163.20 330.00, 236.67 426.00, 391.33 426.00 L 1048.67 426.00 C 1203.33 426.00, 1276.80 330.00, 1276.80 24.00 L 1440.00 24.00"
-            fill="none"
-            stroke="url(#heroRadialRimGrad)"
-            stroke-width="3.2"
-            opacity="0.96"
-            filter="url(#uCurveWaveCoreBlur)"
-          />
+            fill="none" stroke="url(#heroRadialRimGrad)" stroke-width="3.2" opacity="0.96"
+            filter="url(#uCurveWaveCoreBlur)" />
         </g>
       </svg>
 
@@ -247,20 +231,26 @@
       <div class="relative z-10 px-6 md:px-24 pt-12 flex flex-col items-center text-center">
 
         <!-- Headline (Set in Roboto Regular for crisp dark contrast balance) -->
-        <h1 class="font-ui font-normal text-white text-[clamp(36px,5vw,64px)] leading-[1.08] tracking-[-0.03em] max-w-[780px] mb-6">
+        <h1
+          class="bm-reveal font-ui font-normal text-white text-[clamp(36px,5vw,64px)] leading-[1.08] tracking-[-0.03em] max-w-[780px] mb-6"
+          style="--bm-reveal-index: 0;">
           Stop losing track of time at your desk.
         </h1>
 
         <!-- Subhead (Clamped to 2 lines on desktop) -->
-        <p class="text-[#CCCCCC] text-[16px] leading-relaxed max-w-[380px] md:max-w-[520px] mb-10">
-          Simple timers to keep your eyes and posture in check. Built to help you take breaks without breaking your focus.
+        <p class="bm-reveal text-[#CCCCCC] text-[16px] leading-relaxed max-w-[380px] md:max-w-[520px] mb-10"
+          style="--bm-reveal-index: 1;">
+          Simple timers to keep your eyes and posture in check. Built to help you take breaks without breaking your
+          focus.
         </p>
 
         <!-- Primary Windows Download CTA (Strictly 6px App DNA Radius) -->
-        <div class="flex flex-col sm:flex-row items-center gap-4">
+        <div class="bm-reveal flex flex-col sm:flex-row items-center gap-4" style="--bm-reveal-index: 2;">
           <button type="button" data-open-release="windows" class="btn-primary btn-primary-lg">
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 88 88" fill="none" aria-hidden="true">
-              <path d="M0 12.402L37.337 7.218V41.76H0V12.402ZM41.76 6.51L88 0V41.76H41.76V6.51ZM0 46.24H37.337V80.782L0 75.598V46.24ZM41.76 46.24H88V88L41.76 81.49V46.24Z" fill="currentColor"/>
+              <path
+                d="M0 12.402L37.337 7.218V41.76H0V12.402ZM41.76 6.51L88 0V41.76H41.76V6.51ZM0 46.24H37.337V80.782L0 75.598V46.24ZM41.76 46.24H88V88L41.76 81.49V46.24Z"
+                fill="currentColor" />
             </svg>
             <span>Download for Windows (.exe)</span>
           </button>
@@ -276,14 +266,15 @@
        ========================================================================= -->
   <section id="transitionTheater" class="transition-theater-track">
     <div class="transition-sticky-stage">
-      
+
       <!-- Subtle Backlit Radial Silhouette Glow -->
       <div class="transition-backdrop-glow" aria-hidden="true"></div>
 
       <!-- Kinetic Split Title: "4 Ways" centers first, then glides left as "to Take a Break" unfolds right -->
       <h2 id="transitionIsolatedTitle" class="transition-isolated-title px-6">
         <span id="transitionTitleRow" class="transition-title-row">
-          <span id="transitionTitleLead" class="transition-title-lead">4 Ways</span><span id="transitionTitleTail" class="transition-title-tail"> to Take a Break</span>
+          <span id="transitionTitleLead" class="transition-title-lead">4 Ways</span><span id="transitionTitleTail"
+            class="transition-title-tail"> to Take a Break</span>
         </span>
       </h2>
 
@@ -291,129 +282,162 @@
       <div id="transitionWindowAnchor" class="transition-window-anchor">
         <div id="transitionFlipCard" class="transition-flip-card">
           <div id="liveAppWindow" class="live-app-window flip-face-front">
-          
-          <!-- 1. Native Window TitleBar (40px) -->
-          <div class="h-10 px-6 flex items-center justify-between shrink-0 dim-on-extract">
-            <img src="assets/Title bar.svg" alt="BreakMark" class="h-4 w-auto select-none pointer-events-none" />
-            <div class="flex items-center gap-3 text-white/60">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
-              <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
-            </div>
-          </div>
 
-          <!-- 2. 3-Tab Switcher Navigation (50px) -->
-          <div class="app-tab-nav shrink-0 dim-on-extract">
-            <div class="app-tab-btn active">
-              <svg class="w-[17px] h-[17px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              <span>Timer</span>
-            </div>
-            <div class="app-tab-btn">
-              <svg class="w-[17px] h-[17px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-              <span>Sounds &amp; Alerts</span>
-            </div>
-            <div class="app-tab-btn">
-              <svg class="w-[17px] h-[17px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
-              <span>Advanced</span>
-            </div>
-            <div class="app-tab-glider"></div>
-          </div>
-
-          <!-- 3. Timer Tab Body (472px Inner Column) -->
-          <div class="flex-1 px-4 sm:px-6 pt-6 pb-4 flex flex-col justify-start">
-            
-            <!-- Hero Amber Countdown Card (472 × 132px) -->
-            <div class="app-hero-card dim-on-extract mb-6">
-              <div class="app-hero-clock">45 : 00</div>
-              <div class="app-status-pill">Ready to focus</div>
-            </div>
-
-            <!-- INTERVENTION TIER SECTION (Child Selector rises with Parent Card as Parent dissolves) -->
-            <div class="transition-tier-focus mb-6">
-              <div class="app-section-label dim-on-extract">INTERVENTION TIER</div>
-              <div id="cardInnerSelectorBar" class="penpot-tier-container">
-                <div class="penpot-tier-glider" style="transform: translateX(0);"></div>
-                <div class="penpot-tier-item active">Ambient</div>
-                <div class="penpot-tier-item">Popup</div>
-                <div class="penpot-tier-item">Timed</div>
-                <div class="penpot-tier-item">Strict</div>
+            <!-- 1. Native Window TitleBar (40px) -->
+            <div class="h-10 px-6 flex items-center justify-between shrink-0 dim-on-extract">
+              <img src="assets/Title bar.svg" alt="BreakMark" class="h-4 w-auto select-none pointer-events-none" />
+              <div class="flex items-center gap-3 text-white/60">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M5 12h14" />
+                </svg>
+                <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                </svg>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M18 6L6 18M6 6l12 12" />
+                </svg>
               </div>
             </div>
 
-            <!-- WORK DURATION ROW -->
-            <div class="mb-6 dim-on-extract">
-              <div class="app-section-label">WORK DURATION</div>
-              <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2 sm:gap-3">
-                  <div class="flex items-center gap-1.5">
-                    <div class="app-digit-well">00</div>
-                    <span class="text-[11px] text-white/40">hrs</span>
-                  </div>
-                  <span class="text-white/40 font-bold text-[12px]">:</span>
-                  <div class="flex items-center gap-1.5">
-                    <div class="app-digit-well">45</div>
-                    <span class="text-[11px] text-white/40">min</span>
-                  </div>
-                </div>
-                <div class="flex items-center gap-[5px] sm:gap-[6px]">
-                  <div class="app-preset-chip">15m</div>
-                  <div class="app-preset-chip">30m</div>
-                  <div class="app-preset-chip active">45m</div>
-                  <div class="app-preset-chip">60m</div>
+            <!-- 2. 3-Tab Switcher Navigation (50px) -->
+            <div class="app-tab-nav shrink-0 dim-on-extract">
+              <div class="app-tab-btn active">
+                <svg class="w-[17px] h-[17px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+                <span>Timer</span>
+              </div>
+              <div class="app-tab-btn">
+                <svg class="w-[17px] h-[17px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                </svg>
+                <span>Sounds &amp; Alerts</span>
+              </div>
+              <div class="app-tab-btn">
+                <svg class="w-[17px] h-[17px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <line x1="4" y1="21" x2="4" y2="14" />
+                  <line x1="4" y1="10" x2="4" y2="3" />
+                  <line x1="12" y1="21" x2="12" y2="12" />
+                  <line x1="12" y1="8" x2="12" y2="3" />
+                  <line x1="20" y1="21" x2="20" y2="16" />
+                  <line x1="20" y1="12" x2="20" y2="3" />
+                </svg>
+                <span>Advanced</span>
+              </div>
+              <div class="app-tab-glider"></div>
+            </div>
+
+            <!-- 3. Timer Tab Body (472px Inner Column) -->
+            <div class="flex-1 px-4 sm:px-6 pt-6 pb-4 flex flex-col justify-start">
+
+              <!-- Hero Amber Countdown Card (472 × 132px) -->
+              <div class="app-hero-card dim-on-extract mb-6">
+                <div class="app-hero-clock">45 : 00</div>
+                <div class="app-status-pill">Ready to focus</div>
+              </div>
+
+              <!-- INTERVENTION TIER SECTION (Child Selector rises with Parent Card as Parent dissolves) -->
+              <div class="transition-tier-focus mb-6">
+                <div class="app-section-label dim-on-extract">INTERVENTION TIER</div>
+                <div id="cardInnerSelectorBar" class="penpot-tier-container">
+                  <div class="penpot-tier-glider" style="transform: translateX(0);"></div>
+                  <div class="penpot-tier-item active">Ambient</div>
+                  <div class="penpot-tier-item">Popup</div>
+                  <div class="penpot-tier-item">Timed</div>
+                  <div class="penpot-tier-item">Strict</div>
                 </div>
               </div>
-            </div>
 
-            <!-- BREAK DURATION ROW -->
-            <div class="dim-on-extract">
-              <div class="app-section-label">BREAK DURATION</div>
-              <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2 sm:gap-3">
-                  <div class="flex items-center gap-1.5">
-                    <div class="app-digit-well">03</div>
-                    <span class="text-[11px] text-white/40">min</span>
+              <!-- WORK DURATION ROW -->
+              <div class="mb-6 dim-on-extract">
+                <div class="app-section-label">WORK DURATION</div>
+                <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 sm:gap-3">
+                    <div class="flex items-center gap-1.5">
+                      <div class="app-digit-well">00</div>
+                      <span class="text-[11px] text-white/40">hrs</span>
+                    </div>
+                    <span class="text-white/40 font-bold text-[12px]">:</span>
+                    <div class="flex items-center gap-1.5">
+                      <div class="app-digit-well">45</div>
+                      <span class="text-[11px] text-white/40">min</span>
+                    </div>
                   </div>
-                  <span class="text-white/40 font-bold text-[12px]">:</span>
-                  <div class="flex items-center gap-1.5">
-                    <div class="app-digit-well">00</div>
-                    <span class="text-[11px] text-white/40">sec</span>
+                  <div class="flex items-center gap-[5px] sm:gap-[6px]">
+                    <div class="app-preset-chip">15m</div>
+                    <div class="app-preset-chip">30m</div>
+                    <div class="app-preset-chip active">45m</div>
+                    <div class="app-preset-chip">60m</div>
                   </div>
                 </div>
-                <div class="flex items-center gap-[5px] sm:gap-[6px]">
-                  <div class="app-preset-chip">30s</div>
-                  <div class="app-preset-chip active">3m</div>
-                  <div class="app-preset-chip">5m</div>
-                  <div class="app-preset-chip">10m</div>
+              </div>
+
+              <!-- BREAK DURATION ROW -->
+              <div class="dim-on-extract">
+                <div class="app-section-label">BREAK DURATION</div>
+                <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 sm:gap-3">
+                    <div class="flex items-center gap-1.5">
+                      <div class="app-digit-well">03</div>
+                      <span class="text-[11px] text-white/40">min</span>
+                    </div>
+                    <span class="text-white/40 font-bold text-[12px]">:</span>
+                    <div class="flex items-center gap-1.5">
+                      <div class="app-digit-well">00</div>
+                      <span class="text-[11px] text-white/40">sec</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-[5px] sm:gap-[6px]">
+                    <div class="app-preset-chip">30s</div>
+                    <div class="app-preset-chip active">3m</div>
+                    <div class="app-preset-chip">5m</div>
+                    <div class="app-preset-chip">10m</div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- 4. Fixed Footer Action Dock (76px) -->
+            <div class="dim-on-extract shrink-0">
+              <div class="app-footer-separator"></div>
+              <div class="h-[76px] px-4 sm:px-6 flex items-center justify-between gap-2 bg-[#0d0d0d]">
+                <div
+                  class="btn-secondary h-[44px] flex-1 sm:flex-none sm:w-[144px] px-2 sm:px-0 text-[11px] sm:text-[12px] pointer-events-none">
+                  <svg class="w-4 h-4 text-[#d4d4d8] shrink-0" fill="none" stroke="currentColor" stroke-width="2"
+                    viewBox="0 0 24 24">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                  <span class="truncate">Preview Break</span>
+                </div>
+                <div
+                  class="btn-secondary h-[44px] flex-1 sm:flex-none sm:w-[102px] px-2 sm:px-0 text-[11px] sm:text-[11.5px] pointer-events-none">
+                  <svg class="w-4 h-4 text-[#d4d4d8] shrink-0" fill="none" stroke="currentColor" stroke-width="2"
+                    viewBox="0 0 24 24">
+                    <rect x="6" y="4" width="4" height="16" />
+                    <rect x="14" y="4" width="4" height="16" />
+                  </svg>
+                  <span>Pause</span>
+                </div>
+                <div
+                  class="btn-primary h-[44px] flex-1 sm:flex-none sm:w-[138px] px-2 sm:px-0 text-[11px] sm:text-[12px] pointer-events-none">
+                  <svg class="w-3.5 h-3.5 fill-current shrink-0" viewBox="0 0 24 24">
+                    <polygon points="5 3 19 12 5 21 5 3" />
+                  </svg>
+                  <span class="truncate">Start Session</span>
                 </div>
               </div>
             </div>
-
-          </div>
-
-          <!-- 4. Fixed Footer Action Dock (76px) -->
-          <div class="dim-on-extract shrink-0">
-            <div class="app-footer-separator"></div>
-            <div class="h-[76px] px-4 sm:px-6 flex items-center justify-between gap-2 bg-[#0d0d0d]">
-              <div class="btn-secondary h-[44px] flex-1 sm:flex-none sm:w-[144px] px-2 sm:px-0 text-[11px] sm:text-[12px] pointer-events-none">
-                <svg class="w-4 h-4 text-[#d4d4d8] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                <span class="truncate">Preview Break</span>
-              </div>
-              <div class="btn-secondary h-[44px] flex-1 sm:flex-none sm:w-[102px] px-2 sm:px-0 text-[11px] sm:text-[11.5px] pointer-events-none">
-                <svg class="w-4 h-4 text-[#d4d4d8] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
-                <span>Pause</span>
-              </div>
-              <div class="btn-primary h-[44px] flex-1 sm:flex-none sm:w-[138px] px-2 sm:px-0 text-[11px] sm:text-[12px] pointer-events-none">
-                <svg class="w-3.5 h-3.5 fill-current shrink-0" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                <span class="truncate">Start Session</span>
-              </div>
-            </div>
-          </div>
 
           </div>
 
           <!-- Back Face (Sibling of #liveAppWindow inside #transitionFlipCard for 180deg spin) -->
           <div class="flip-face-back" aria-hidden="true">
-            <img src="assets/Desktop.svg" alt="" class="w-20 h-20 opacity-90 drop-shadow-2xl select-none pointer-events-none" />
+            <img src="assets/Desktop.svg" alt=""
+              class="w-20 h-20 opacity-90 drop-shadow-2xl select-none pointer-events-none" />
           </div>
         </div>
       </div>
@@ -426,12 +450,12 @@
        4. TIERS STAGE (STICKY TOP SELECTOR + FRAMELESS 30% LEFT + 70% STACKING GIFs)
        ========================================================================= -->
   <section id="tiers" class="page-fluid tiers-section-overlap pt-4 pb-[144px] relative z-20">
-    
+
     <!-- Sticky Top Tier Selector Bar (Directly Handed Off from Timer Tab) -->
     <div class="tiers-sticky-bar">
       <div id="websiteTierContainer" class="penpot-tier-container" role="tablist" aria-label="Break Modes">
         <div id="websiteTierGlider" class="penpot-tier-glider" aria-hidden="true"></div>
-        
+
         <button class="penpot-tier-item active" data-tier-index="0" role="tab" aria-selected="true">Ambient</button>
         <button class="penpot-tier-item" data-tier-index="1" role="tab" aria-selected="false">Popup</button>
         <button class="penpot-tier-item" data-tier-index="2" role="tab" aria-selected="false">Timed</button>
@@ -441,14 +465,15 @@
 
     <!-- DESKTOP: Frameless 30% Top-Aligned Narrative + 70% Stacking Glass GIF Cards -->
     <div id="tierDesktopDeck" class="site-container hidden lg:flex items-start gap-12 pt-6">
-      
+
       <!-- Left 30% Sticky Top-Aligned Column (No container box, subtle 10px optical drop) -->
       <div class="w-[32%] tier-narrative-sticky">
         <div class="relative min-h-[260px]">
-          
+
           <!-- Narrative Panel 1: Edge pulse -->
           <div class="tier-narrative-panel is-active" data-tier-panel="0">
-            <h3 class="font-ui font-normal text-[38px] xl:text-[42px] leading-[1.12] text-white tracking-[-0.025em] mb-4">
+            <h3
+              class="font-ui font-normal text-[38px] xl:text-[42px] leading-[1.12] text-white tracking-[-0.025em] mb-4">
               Edge pulse
             </h3>
             <p class="text-[15.5px] leading-relaxed mb-7 text-[#9B9B9B]">
@@ -462,11 +487,13 @@
 
           <!-- Narrative Panel 2: Gentle reminder -->
           <div class="tier-narrative-panel is-hidden" data-tier-panel="1">
-            <h3 class="font-ui font-normal text-[38px] xl:text-[42px] leading-[1.12] text-white tracking-[-0.025em] mb-4">
+            <h3
+              class="font-ui font-normal text-[38px] xl:text-[42px] leading-[1.12] text-white tracking-[-0.025em] mb-4">
               Gentle reminder
             </h3>
             <p class="text-[15.5px] leading-relaxed mb-7 text-[#9B9B9B]">
-              A centered card overlay when it is time to stretch. Read the gentle micro-prompt and dismiss it instantly with a single keypress.
+              A centered card overlay when it is time to stretch. Read the gentle micro-prompt and dismiss it instantly
+              with a single keypress.
             </p>
             <div class="flex flex-wrap gap-2">
               <div class="bm-caption-chip">Centered modal overlay</div>
@@ -476,7 +503,8 @@
 
           <!-- Narrative Panel 3: Structured countdown -->
           <div class="tier-narrative-panel is-hidden" data-tier-panel="2">
-            <h3 class="font-ui font-normal text-[38px] xl:text-[42px] leading-[1.12] text-white tracking-[-0.025em] mb-4">
+            <h3
+              class="font-ui font-normal text-[38px] xl:text-[42px] leading-[1.12] text-white tracking-[-0.025em] mb-4">
               Structured countdown
             </h3>
             <p class="text-[15.5px] leading-relaxed mb-7 text-[#9B9B9B]">
@@ -490,7 +518,8 @@
 
           <!-- Narrative Panel 4: Strict interval -->
           <div class="tier-narrative-panel is-hidden" data-tier-panel="3">
-            <h3 class="font-ui font-normal text-[38px] xl:text-[42px] leading-[1.12] text-white tracking-[-0.025em] mb-4">
+            <h3
+              class="font-ui font-normal text-[38px] xl:text-[42px] leading-[1.12] text-white tracking-[-0.025em] mb-4">
               Strict interval
             </h3>
             <p class="text-[15.5px] leading-relaxed mb-7 text-[#9B9B9B]">
@@ -507,7 +536,7 @@
 
       <!-- Right 70% Stacking Frosted Glass GIF Deck (Real Windows 11 Desktop Screenshot Backdrop) -->
       <div id="tierGifDeck" class="w-[68%] flex flex-col">
-        
+
         <!-- GIF Card 1: Edge pulse -->
         <span class="tier-scroll-trigger block h-px w-full pointer-events-none" data-tier-index="0"></span>
         <div class="tier-stack-slot tier-stack-slot--0">
@@ -537,8 +566,13 @@
                 <div class="bm-app-modal-stroke-overlay"></div>
                 <div class="bm-app-modal-icon-badge">
                   <div class="bm-app-modal-icon-badge-inner">
-                    <svg class="w-7 h-7 text-[#fafafa]" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                      <path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/>
+                    <svg class="w-7 h-7 text-[#fafafa]" fill="none" stroke="currentColor" stroke-width="1.75"
+                      stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                      <path d="M10 2v2" />
+                      <path d="M14 2v2" />
+                      <path
+                        d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" />
+                      <path d="M6 2v2" />
                     </svg>
                   </div>
                 </div>
@@ -546,8 +580,11 @@
                   Take 3 deep belly breaths
                 </h4>
                 <div class="bm-app-btn-got-it" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/>
+                  <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7 10v12" />
+                    <path
+                      d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z" />
                   </svg>
                   <span>Got It</span>
                 </div>
@@ -565,7 +602,7 @@
             <div class="tier-win11-scrim" aria-hidden="true"></div>
 
             <div class="bm-app-modal-scale">
-              <div class="bm-app-modal-card">
+              <div class="bm-app-modal-card bm-app-modal-card--tier3">
                 <div class="bm-app-modal-stroke-overlay"></div>
                 <h4 class="bm-app-modal-title">
                   Look at an object 20 feet away
@@ -577,7 +614,6 @@
                   <div class="bm-app-modal-progress-fill timed-progress-fill"></div>
                 </div>
                 <div class="bm-app-modal-footer-skip">
-                  <span class="bm-app-modal-cheating-notice">Rest your eyes</span>
                   <span class="bm-app-modal-skip-label">Skip Break (Esc)</span>
                 </div>
               </div>
@@ -595,22 +631,41 @@
 
             <div class="bm-app-modal-scale">
               <div class="bm-app-tier4-card">
-                <div class="bm-app-tier4-danger-bg" aria-hidden="true"></div>
+                <div class="bm-app-tier4-hearth" aria-hidden="true"></div>
+                <div class="bm-app-tier4-danger-layer" aria-hidden="true">
+                  <div class="bm-app-tier4-danger-bg"></div>
+                  <div class="bm-app-tier4-hearth bm-app-tier4-hearth--danger"></div>
+                </div>
                 <div class="bm-app-tier4-border" aria-hidden="true"></div>
-                <div class="bm-app-tier4-border--danger" aria-hidden="true"></div>
+                <div class="bm-app-tier4-border-danger-wrap" aria-hidden="true">
+                  <div class="bm-app-tier4-border--danger"></div>
+                </div>
                 <div class="bm-app-tier4-content">
                   <div class="bm-app-tier4-body">
-                    <h4 class="bm-app-tier4-headline">Step Away From Display</h4>
+                    <h4 class="bm-app-tier4-headline bm-app-tier4-headline--idle">Step Away From Display</h4>
+                    <div class="bm-app-tier4-headline bm-app-tier4-headline--rest" aria-hidden="true">
+                      <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
+                      <span>Rest your eyes</span>
+                    </div>
                   </div>
                   <div class="bm-app-tier4-clock">00:35</div>
                   <div class="bm-app-tier4-footer">
                     <div class="bm-app-tier4-key-wrap">
                       <svg class="w-[68px] h-[68px]" style="transform: rotate(-90deg);" viewBox="0 0 68 68">
-                        <circle cx="34" cy="34" r="30" stroke="currentColor" stroke-width="3.5" fill="none" class="bm-app-tier4-track-ring" />
-                        <circle cx="34" cy="34" r="30" stroke="#fe3b3b" stroke-width="3.5" fill="none" stroke-dasharray="188.5" stroke-dashoffset="188.5" class="esc-ring-demo" />
+                        <circle cx="34" cy="34" r="30" stroke="currentColor" stroke-width="3.5" fill="none"
+                          class="bm-app-tier4-track-ring" />
+                        <circle cx="34" cy="34" r="30" stroke="#fe3b3b" stroke-width="3.5" fill="none"
+                          stroke-dasharray="188.5" stroke-dashoffset="188.5" class="esc-ring-demo" />
                       </svg>
-                      <svg class="bm-app-tier4-key-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                        <path d="m2 21 9.6-9.6"/><path d="m7.5 15.5 2.3 2.3a1 1 0 0 1 0 1.4l-2.1 2.1a1 1 0 0 1-1.4 0L4 19"/><circle cx="15.5" cy="7.5" r="5.5"/>
+                      <svg class="bm-app-tier4-key-icon" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                        <path d="m2 21 9.6-9.6" />
+                        <path d="m7.5 15.5 2.3 2.3a1 1 0 0 1 0 1.4l-2.1 2.1a1 1 0 0 1-1.4 0L4 19" />
+                        <circle cx="15.5" cy="7.5" r="5.5" />
                       </svg>
                     </div>
                     <div class="bm-app-tier4-instruction">
@@ -633,12 +688,13 @@
 
     <!-- MOBILE / TABLET: Clean Frameless Vertical Flow (Real Windows 11 Desktop Screenshot Backdrop) -->
     <div id="tierMobileList" class="site-container flex flex-col gap-16 pt-4 lg:hidden">
-      
+
       <!-- Mobile Tier 1 -->
       <div>
         <span class="tier-mobile-trigger block h-px w-full pointer-events-none" data-tier-index="0"></span>
         <h3 class="font-ui font-normal text-[32px] text-white tracking-[-0.02em] mb-3">Edge pulse</h3>
-        <p class="text-[15.5px] leading-relaxed mb-5 text-[#9B9B9B]">A quiet amber glow along your screen’s edge. Never blocks your clicks, never interrupts your work.</p>
+        <p class="text-[15.5px] leading-relaxed mb-5 text-[#9B9B9B]">A quiet amber glow along your screen’s edge. Never
+          blocks your clicks, never interrupts your work.</p>
         <div class="flex flex-wrap gap-2 mb-6">
           <div class="bm-caption-chip">Zero click interference</div>
           <div class="bm-caption-chip">Continuous workflow</div>
@@ -660,7 +716,8 @@
       <div>
         <span class="tier-mobile-trigger block h-px w-full pointer-events-none" data-tier-index="1"></span>
         <h3 class="font-ui font-normal text-[32px] text-white tracking-[-0.02em] mb-3">Gentle reminder</h3>
-        <p class="text-[15.5px] leading-relaxed mb-5 text-[#9B9B9B]">A centered card overlay when it is time to stretch. Read the gentle micro-prompt and dismiss it instantly with a single keypress.</p>
+        <p class="text-[15.5px] leading-relaxed mb-5 text-[#9B9B9B]">A centered card overlay when it is time to stretch.
+          Read the gentle micro-prompt and dismiss it instantly with a single keypress.</p>
         <div class="flex flex-wrap gap-2 mb-6">
           <div class="bm-caption-chip">Centered modal overlay</div>
           <div class="bm-caption-chip">One-tap dismiss</div>
@@ -674,8 +731,12 @@
               <div class="bm-app-modal-stroke-overlay"></div>
               <div class="bm-app-modal-icon-badge">
                 <div class="bm-app-modal-icon-badge-inner">
-                  <svg class="w-7 h-7 text-[#fafafa]" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                    <path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/>
+                  <svg class="w-7 h-7 text-[#fafafa]" fill="none" stroke="currentColor" stroke-width="1.75"
+                    stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                    <path d="M10 2v2" />
+                    <path d="M14 2v2" />
+                    <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" />
+                    <path d="M6 2v2" />
                   </svg>
                 </div>
               </div>
@@ -683,8 +744,11 @@
                 Take 3 deep belly breaths
               </h4>
               <div class="bm-app-btn-got-it" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/>
+                <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M7 10v12" />
+                  <path
+                    d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z" />
                 </svg>
                 <span>Got It</span>
               </div>
@@ -697,7 +761,8 @@
       <div>
         <span class="tier-mobile-trigger block h-px w-full pointer-events-none" data-tier-index="2"></span>
         <h3 class="font-ui font-normal text-[32px] text-white tracking-[-0.02em] mb-3">Structured countdown</h3>
-        <p class="text-[15.5px] leading-relaxed mb-5 text-[#9B9B9B]">A fixed rest interval with start and finish chimes. Easy to skip if you are in deep thought.</p>
+        <p class="text-[15.5px] leading-relaxed mb-5 text-[#9B9B9B]">A fixed rest interval with start and finish chimes.
+          Easy to skip if you are in deep thought.</p>
         <div class="flex flex-wrap gap-2 mb-6">
           <div class="bm-caption-chip">Dual-tone cues</div>
           <div class="bm-caption-chip">Skippable timer</div>
@@ -707,15 +772,8 @@
           <div class="tier-win11-scrim" aria-hidden="true"></div>
 
           <div class="bm-app-modal-scale">
-            <div class="bm-app-modal-card">
+            <div class="bm-app-modal-card bm-app-modal-card--tier3">
               <div class="bm-app-modal-stroke-overlay"></div>
-              <div class="bm-app-modal-icon-badge bm-app-modal-icon-badge--tier3">
-                <div class="bm-app-modal-icon-badge-inner">
-                  <svg class="w-7 h-7 text-[#fafafa]" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                    <path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/>
-                  </svg>
-                </div>
-              </div>
               <h4 class="bm-app-modal-title">
                 Look at an object 20 feet away
               </h4>
@@ -726,7 +784,6 @@
                 <div class="bm-app-modal-progress-fill timed-progress-fill"></div>
               </div>
               <div class="bm-app-modal-footer-skip">
-                <span class="bm-app-modal-cheating-notice">Rest your eyes</span>
                 <span class="bm-app-modal-skip-label">Skip Break (Esc)</span>
               </div>
             </div>
@@ -738,7 +795,8 @@
       <div>
         <span class="tier-mobile-trigger block h-px w-full pointer-events-none" data-tier-index="3"></span>
         <h3 class="font-ui font-normal text-[32px] text-white tracking-[-0.02em] mb-3">Strict interval</h3>
-        <p class="text-[15.5px] leading-relaxed mb-5 text-[#9B9B9B]">A strict screen takeover with an intentional 10-second hold on the Escape button to cancel.</p>
+        <p class="text-[15.5px] leading-relaxed mb-5 text-[#9B9B9B]">A strict screen takeover with an intentional
+          10-second hold on the Escape button to cancel.</p>
         <div class="flex flex-wrap gap-2 mb-6">
           <div class="bm-caption-chip">Modal overlay</div>
           <div class="bm-caption-chip">10-second hold to cancel</div>
@@ -749,22 +807,41 @@
 
           <div class="bm-app-modal-scale">
             <div class="bm-app-tier4-card">
-              <div class="bm-app-tier4-danger-bg" aria-hidden="true"></div>
+              <div class="bm-app-tier4-hearth" aria-hidden="true"></div>
+              <div class="bm-app-tier4-danger-layer" aria-hidden="true">
+                <div class="bm-app-tier4-danger-bg"></div>
+                <div class="bm-app-tier4-hearth bm-app-tier4-hearth--danger"></div>
+              </div>
               <div class="bm-app-tier4-border" aria-hidden="true"></div>
-              <div class="bm-app-tier4-border--danger" aria-hidden="true"></div>
+              <div class="bm-app-tier4-border-danger-wrap" aria-hidden="true">
+                <div class="bm-app-tier4-border--danger"></div>
+              </div>
               <div class="bm-app-tier4-content">
                 <div class="bm-app-tier4-body">
-                  <h4 class="bm-app-tier4-headline">Step Away From Display</h4>
+                  <h4 class="bm-app-tier4-headline bm-app-tier4-headline--idle">Step Away From Display</h4>
+                  <div class="bm-app-tier4-headline bm-app-tier4-headline--rest" aria-hidden="true">
+                    <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2"
+                      stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                    <span>Rest your eyes</span>
+                  </div>
                 </div>
                 <div class="bm-app-tier4-clock">00:35</div>
                 <div class="bm-app-tier4-footer">
                   <div class="bm-app-tier4-key-wrap">
                     <svg class="w-[68px] h-[68px]" style="transform: rotate(-90deg);" viewBox="0 0 68 68">
-                      <circle cx="34" cy="34" r="30" stroke="currentColor" stroke-width="3.5" fill="none" class="bm-app-tier4-track-ring" />
-                      <circle cx="34" cy="34" r="30" stroke="#fe3b3b" stroke-width="3.5" fill="none" stroke-dasharray="188.5" stroke-dashoffset="188.5" class="esc-ring-demo" />
+                      <circle cx="34" cy="34" r="30" stroke="currentColor" stroke-width="3.5" fill="none"
+                        class="bm-app-tier4-track-ring" />
+                      <circle cx="34" cy="34" r="30" stroke="#fe3b3b" stroke-width="3.5" fill="none"
+                        stroke-dasharray="188.5" stroke-dashoffset="188.5" class="esc-ring-demo" />
                     </svg>
-                    <svg class="bm-app-tier4-key-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                      <path d="m2 21 9.6-9.6"/><path d="m7.5 15.5 2.3 2.3a1 1 0 0 1 0 1.4l-2.1 2.1a1 1 0 0 1-1.4 0L4 19"/><circle cx="15.5" cy="7.5" r="5.5"/>
+                    <svg class="bm-app-tier4-key-icon" fill="none" stroke="currentColor" stroke-width="2"
+                      stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                      <path d="m2 21 9.6-9.6" />
+                      <path d="m7.5 15.5 2.3 2.3a1 1 0 0 1 0 1.4l-2.1 2.1a1 1 0 0 1-1.4 0L4 19" />
+                      <circle cx="15.5" cy="7.5" r="5.5" />
                     </svg>
                   </div>
                   <div class="bm-app-tier4-instruction">
@@ -788,29 +865,33 @@
        ========================================================================= -->
   <section id="idle" class="page-fluid py-[128px] relative border-t border-white/5">
     <div class="site-container flex flex-col lg:flex-row items-center justify-between gap-12 lg:gap-16">
-      
+
       <!-- Left Narrative (Finalized Copy, Roboto Regular) -->
       <div class="flex-1 lg:max-w-[480px]">
-        <h2 class="font-ui font-normal text-white text-[34px] lg:text-[38px] leading-tight mb-5 tracking-[-0.02em]">
+        <h2
+          class="bm-reveal font-ui font-normal text-white text-[34px] lg:text-[38px] leading-tight mb-5 tracking-[-0.02em]"
+          style="--bm-reveal-index: 0;">
           Pauses when the system is idle.
         </h2>
-        <p class="text-[16px] leading-relaxed text-[#9B9B9B]">
-          If you step away from your computer, it recognizes the idle time and pauses. When you return, it starts again so you're not interrupted after a natural break.
+        <p class="bm-reveal text-[16px] leading-relaxed text-[#9B9B9B]" style="--bm-reveal-index: 1;">
+          If you step away from your computer, it recognizes the idle time and pauses. When you return, it starts again
+          so you're not interrupted after a natural break.
         </p>
       </div>
 
       <!-- Right Interface Crop inside Semi-Rounded Frosted Glass Container -->
-      <div class="flex-1 w-full lg:max-w-[540px] relative">
+      <div class="flex-1 w-full lg:max-w-[540px] relative idle-card-stage">
         <!-- Ambient Warm Glow Behind Glass Shell -->
         <div class="idle-ambient-glow" aria-hidden="true"></div>
-        
+
         <div class="idle-glass-container">
           <!-- Exact App Auto-Pause on Away Row -->
           <div class="flex flex-col">
             <div class="flex items-center justify-between gap-4">
               <div>
                 <div class="text-[16px] font-normal text-white font-ui">Auto-Pause on Away</div>
-                <div class="text-[12px] text-[#999999] mt-0.5">Pauses the timer during idle time and refreshes it if away for a full break</div>
+                <div class="text-[12px] text-[#999999] mt-0.5">Pauses the timer during idle time and refreshes it if
+                  away for a full break</div>
               </div>
               <label class="relative inline-flex items-center cursor-pointer shrink-0">
                 <input id="websiteToggleAfk" type="checkbox" class="sr-only penpot-switch-input">
@@ -821,17 +902,25 @@
             </div>
 
             <!-- Exact App Inactivity Threshold Stepper Subpanel -->
-            <div id="websiteAfkSubpanel" class="flex flex-wrap items-center gap-2.5 pt-4 text-[12px] text-[#999999] transition-opacity duration-300" style="opacity: 0.35; pointer-events: none;">
+            <div id="websiteAfkSubpanel"
+              class="flex flex-wrap items-center gap-2.5 pt-4 text-[12px] text-[#999999] transition-opacity duration-300"
+              style="opacity: 0.35; pointer-events: none;">
               <span>Pause timer after</span>
               <div class="flex items-center gap-1.5">
                 <button id="websiteBtnDec" type="button" class="penpot-btn-stepper" aria-label="Decrease threshold">
-                  <svg class="w-3.5 h-3.5 text-white/80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
+                  <svg class="w-3.5 h-3.5 text-white/80" fill="none" stroke="currentColor" stroke-width="2"
+                    viewBox="0 0 24 24">
+                    <path d="M5 12h14" />
+                  </svg>
                 </button>
                 <div class="penpot-stepper-well">
                   <span id="websiteIdleMins">03</span>
                 </div>
                 <button id="websiteBtnInc" type="button" class="penpot-btn-stepper" aria-label="Increase threshold">
-                  <svg class="w-3.5 h-3.5 text-white/80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                  <svg class="w-3.5 h-3.5 text-white/80" fill="none" stroke="currentColor" stroke-width="2"
+                    viewBox="0 0 24 24">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
                 </button>
               </div>
               <span>minutes of inactivity</span>
@@ -841,7 +930,8 @@
           <div class="penpot-settings-divider"></div>
 
           <!-- Presentation Shield Subtle Peek (Authenticates real app crop) -->
-          <div class="flex items-center justify-between gap-4 opacity-25 pointer-events-none select-none mask-linear-bottom">
+          <div
+            class="flex items-center justify-between gap-4 opacity-25 pointer-events-none select-none mask-linear-bottom">
             <div>
               <div class="text-[16px] font-normal text-white font-ui">Presentation Shield</div>
               <div class="text-[12px] text-[#999999] mt-0.5">Do not disturb during full-screen apps or meetings</div>
@@ -862,21 +952,26 @@
        ========================================================================= -->
   <section id="closing" class="page-fluid py-[140px] relative z-20 border-t border-white/5">
     <div class="closing-ambient-glow" aria-hidden="true"></div>
-    
+
     <div class="site-container flex flex-col items-center text-center">
-      <h2 class="font-ui font-normal text-white text-[clamp(32px,4vw,48px)] tracking-[-0.025em] mb-10">
+      <h2 class="bm-reveal font-ui font-normal text-white text-[clamp(32px,4vw,48px)] tracking-[-0.025em] mb-10"
+        style="--bm-reveal-index: 0;">
         Ready to take better breaks?
       </h2>
 
       <!-- Dual Action Cluster (Strictly 6px Radius) -->
-      <div class="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
+      <div class="bm-reveal flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto"
+        style="--bm-reveal-index: 1;">
         <button type="button" data-open-release="windows" class="btn-primary btn-primary-lg w-full sm:w-auto">
           <svg class="w-4 h-4 shrink-0" viewBox="0 0 88 88" fill="none" aria-hidden="true">
-            <path d="M0 12.402L37.337 7.218V41.76H0V12.402ZM41.76 6.51L88 0V41.76H41.76V6.51ZM0 46.24H37.337V80.782L0 75.598V46.24ZM41.76 46.24H88V88L41.76 81.49V46.24Z" fill="currentColor"/>
+            <path
+              d="M0 12.402L37.337 7.218V41.76H0V12.402ZM41.76 6.51L88 0V41.76H41.76V6.51ZM0 46.24H37.337V80.782L0 75.598V46.24ZM41.76 46.24H88V88L41.76 81.49V46.24Z"
+              fill="currentColor" />
           </svg>
           <span>Download for Windows (.exe)</span>
         </button>
-        <a href="https://docs.google.com/forms/d/e/1FAIpQLSePGFrPf4VnalLS0U31Q-cFkSMSUaFuYY1ei-5PxU-Qxbpxbw/viewform" target="_blank" rel="noopener noreferrer" class="btn-secondary h-[52px] px-8 text-[15.5px] w-full sm:w-auto">
+        <a href="https://docs.google.com/forms/d/e/1FAIpQLSePGFrPf4VnalLS0U31Q-cFkSMSUaFuYY1ei-5PxU-Qxbpxbw/viewform"
+          target="_blank" rel="noopener noreferrer" class="btn-secondary h-[52px] px-8 text-[15.5px] w-full sm:w-auto">
           <span>Give Feedback</span>
         </a>
       </div>
@@ -893,27 +988,25 @@
       <div class="footer-canopy-glow" aria-hidden="true"></div>
 
       <div class="footer-canopy-shell">
-        
+
         <!-- Oversized Full-Width Exact NavBar Brand Asset (Title bar.svg) + Centered Tagline -->
         <div class="footer-watermark-block relative w-full mb-8 lg:mb-10">
-          <img 
-            src="assets/Title bar.svg" 
-            alt="" 
-            class="w-full h-auto footer-titlebar-watermark"
-          />
+          <img src="assets/Title bar.svg" alt="" class="w-full h-auto footer-titlebar-watermark" />
           <p class="footer-watermark-tagline">
-            BreakMark is a free desktop break reminder utility app designed to eliminate screen time blindness and ensure you take healthy breaks without breaking your focus.
+            BreakMark is a free desktop break reminder utility app designed to eliminate screen time blindness and
+            ensure you take healthy breaks without breaking your focus.
           </p>
         </div>
 
         <!-- Utility Row -->
         <div class="relative z-10 flex flex-col md:flex-row justify-between items-center gap-6 pt-2">
-          
+
           <!-- Left: Signature (Portfolio Link w/ Avatar) + Social Channels + Direct Email -->
           <div class="flex flex-wrap items-center justify-center md:justify-start gap-4 text-[13px] text-[#777]">
             <div class="inline-flex items-center gap-2">
               <span>Designed by</span>
-              <a href="https://adwaith-ux.framer.website/" target="_blank" rel="noopener noreferrer" class="footer-credit-link" aria-label="Adwaith Portfolio">
+              <a href="https://adwaith-ux.framer.website/" target="_blank" rel="noopener noreferrer"
+                class="footer-credit-link" aria-label="Adwaith Portfolio">
                 <img src="assets/adwaith-avatar.png" alt="Adwaith" class="footer-credit-avatar" />
                 <span>Adwaith</span>
               </a>
@@ -921,38 +1014,47 @@
             <span class="text-white/20">·</span>
 
             <div class="inline-flex items-center gap-4">
-              <a href="https://www.linkedin.com/in/adwaithb243/" target="_blank" rel="noopener noreferrer" class="footer-social-link" aria-label="LinkedIn">
-                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9v8.37H9.2V10.9H6.46M7.83 6.45a1.6 1.6 0 0 0-1.6 1.6 1.6 1.6 0 0 0 1.6 1.6 1.6 1.6 0 0 0 1.6-1.6 1.6 1.6 0 0 0-1.6-1.6Z"/></svg>
+              <a href="https://www.linkedin.com/in/adwaithb243/" target="_blank" rel="noopener noreferrer"
+                class="footer-social-link" aria-label="LinkedIn">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                  <path
+                    d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9v8.37H9.2V10.9H6.46M7.83 6.45a1.6 1.6 0 0 0-1.6 1.6 1.6 1.6 0 0 0 1.6 1.6 1.6 1.6 0 0 0 1.6-1.6 1.6 1.6 0 0 0-1.6-1.6Z" />
+                </svg>
               </a>
 
-              <a href="https://www.instagram.com/transpirio_art/" target="_blank" rel="noopener noreferrer" class="footer-social-link" aria-label="Instagram">
-                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+              <a href="https://www.instagram.com/transpirio_art/" target="_blank" rel="noopener noreferrer"
+                class="footer-social-link" aria-label="Instagram">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                  <path
+                    d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+                </svg>
               </a>
 
-              <a href="https://github.com/adwaith00balan-hub" target="_blank" rel="noopener noreferrer" class="footer-social-link" aria-label="GitHub">
-                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+              <a href="https://github.com/adwaith00balan-hub" target="_blank" rel="noopener noreferrer"
+                class="footer-social-link" aria-label="GitHub">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                  <path fill-rule="evenodd" clip-rule="evenodd"
+                    d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+                </svg>
               </a>
             </div>
 
             <span class="hidden sm:inline text-white/20">·</span>
 
             <div class="inline-flex items-center gap-1.5">
-              <a href="mailto:adwaithb243@gmail.com" class="text-[#777] hover:text-white active:text-white transition-colors font-mono text-[12.5px]">
+              <a href="mailto:adwaithb243@gmail.com"
+                class="text-[#777] hover:text-white active:text-white transition-colors font-mono text-[12.5px]">
                 adwaithb243@gmail.com
               </a>
-              <button
-                id="footerEmailCopyBtn"
-                type="button"
-                data-copy-email="adwaithb243@gmail.com"
-                class="footer-email-copy-btn"
-                aria-label="Copy email address adwaithb243@gmail.com"
-                title="Copy email"
-              >
-                <svg class="copy-icon-default w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+              <button id="footerEmailCopyBtn" type="button" data-copy-email="adwaithb243@gmail.com"
+                class="footer-email-copy-btn" aria-label="Copy email address adwaithb243@gmail.com" title="Copy email">
+                <svg class="copy-icon-default w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8"
+                  viewBox="0 0 24 24" aria-hidden="true">
                   <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                   <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                 </svg>
-                <svg class="copy-icon-done w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                <svg class="copy-icon-done w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2"
+                  viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
                 </svg>
                 <span class="sr-only">Copy email</span>
@@ -963,11 +1065,17 @@
 
           <!-- Right: Utility Links (MIT License + Privacy Policy + Feedback) -->
           <div class="flex flex-wrap items-center justify-center md:justify-end gap-3.5 text-[13px] text-[#777]">
-            <button type="button" data-open-release="license" class="hover:text-white active:text-white transition-colors cursor-pointer bg-transparent border-none p-0 text-inherit font-inherit">MIT License</button>
+            <button type="button" data-open-release="license"
+              class="hover:text-white active:text-white transition-colors cursor-pointer bg-transparent border-none p-0 text-inherit font-inherit">MIT
+              License</button>
             <span class="text-white/20">·</span>
-            <button type="button" data-open-release="privacy" class="hover:text-white active:text-white transition-colors cursor-pointer bg-transparent border-none p-0 text-inherit font-inherit">Privacy Policy</button>
+            <button type="button" data-open-release="privacy"
+              class="hover:text-white active:text-white transition-colors cursor-pointer bg-transparent border-none p-0 text-inherit font-inherit">Privacy
+              Policy</button>
             <span class="text-white/20">·</span>
-            <a href="https://docs.google.com/forms/d/e/1FAIpQLSePGFrPf4VnalLS0U31Q-cFkSMSUaFuYY1ei-5PxU-Qxbpxbw/viewform" target="_blank" rel="noopener noreferrer" class="hover:text-white active:text-white transition-colors">Feedback</a>
+            <a href="https://docs.google.com/forms/d/e/1FAIpQLSePGFrPf4VnalLS0U31Q-cFkSMSUaFuYY1ei-5PxU-Qxbpxbw/viewform"
+              target="_blank" rel="noopener noreferrer"
+              class="hover:text-white active:text-white transition-colors">Feedback</a>
           </div>
 
         </div>
@@ -978,7 +1086,8 @@
   <!-- =========================================================================
        8. RELEASE NOTES, DISCLAIMER & MIT LICENSE MODAL
        ========================================================================= -->
-  <div id="bmReleaseModal" role="dialog" aria-modal="true" aria-labelledby="bmReleaseModalTitle" class="bm-release-modal hidden">
+  <div id="bmReleaseModal" role="dialog" aria-modal="true" aria-labelledby="bmReleaseModalTitle"
+    class="bm-release-modal hidden">
     <div class="bm-release-backdrop" data-close-release></div>
     <div class="bm-release-card">
       <div class="bm-modal-stroke-overlay"></div>
@@ -986,36 +1095,49 @@
       <!-- Modal Header -->
       <div class="flex items-start justify-between gap-4 mb-5">
         <div>
-          <div id="bmModalVersionEyebrow" class="font-mono text-[11px] uppercase tracking-wider text-brand mb-1">BreakMark v1.0.0 · Tauri Desktop Utility</div>
+          <div id="bmModalVersionEyebrow" class="font-mono text-[11px] uppercase tracking-wider text-brand mb-1">
+            BreakMark v1.0.0 · Tauri Desktop Utility</div>
           <h3 id="bmReleaseModalTitle" class="font-ui font-normal text-white text-[22px] tracking-[-0.02em]">
             Download &amp; Release Terms
           </h3>
         </div>
-        <button type="button" data-close-release class="w-8 h-8 rounded-[6px] bg-white/[0.05] hover:bg-white/[0.1] text-[#A1A1AA] hover:text-white flex items-center justify-center transition-colors cursor-pointer" aria-label="Close modal">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 6L6 18M6 6l12 12"/></svg>
+        <button type="button" data-close-release
+          class="w-8 h-8 rounded-[6px] bg-white/[0.05] hover:bg-white/[0.1] text-[#A1A1AA] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+          aria-label="Close modal">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M18 6L6 18M6 6l12 12" />
+          </svg>
         </button>
       </div>
 
       <!-- OS Platform Switcher Pills (Hidden while Windows installer is exclusively promoted) -->
-      <div id="bmModalOsSwitcher" hidden aria-hidden="true" class="hidden grid grid-cols-2 gap-2 p-1 rounded-[8px] bg-[#0D0D0D] border border-white/[0.08] mb-5">
+      <div id="bmModalOsSwitcher" hidden aria-hidden="true"
+        class="hidden grid grid-cols-2 gap-2 p-1 rounded-[8px] bg-[#0D0D0D] border border-white/[0.08] mb-5">
         <button type="button" data-modal-os="windows" class="bm-modal-os-tab is-active">
           <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 88 88" fill="none" aria-hidden="true">
-            <path d="M0 12.402L37.337 7.218V41.76H0V12.402ZM41.76 6.51L88 0V41.76H41.76V6.51ZM0 46.24H37.337V80.782L0 75.598V46.24ZM41.76 46.24H88V88L41.76 81.49V46.24Z" fill="currentColor"/>
+            <path
+              d="M0 12.402L37.337 7.218V41.76H0V12.402ZM41.76 6.51L88 0V41.76H41.76V6.51ZM0 46.24H37.337V80.782L0 75.598V46.24ZM41.76 46.24H88V88L41.76 81.49V46.24Z"
+              fill="currentColor" />
           </svg>
           <span>Windows (.exe)</span>
         </button>
         <button type="button" data-modal-os="macos" class="bm-modal-os-tab">
           <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-            <path fill="currentColor" d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"/>
+            <path fill="currentColor"
+              d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z" />
           </svg>
           <span>macOS (.dmg)</span>
         </button>
       </div>
 
       <!-- Legal Mode Segmented Tabs (Privacy Policy | MIT License) -->
-      <div id="bmModalLegalTabs" class="grid grid-cols-2 gap-2 p-1 rounded-[8px] bg-[#0D0D0D] border border-white/[0.08] mb-5" role="tablist" aria-label="Legal & Privacy Documents">
-        <button type="button" data-legal-tab="privacy" role="tab" aria-selected="true" class="bm-modal-os-tab font-body is-active">Privacy Policy</button>
-        <button type="button" data-legal-tab="license" role="tab" aria-selected="false" class="bm-modal-os-tab font-body">MIT License</button>
+      <div id="bmModalLegalTabs"
+        class="grid grid-cols-2 gap-2 p-1 rounded-[8px] bg-[#0D0D0D] border border-white/[0.08] mb-5" role="tablist"
+        aria-label="Legal & Privacy Documents">
+        <button type="button" data-legal-tab="privacy" role="tab" aria-selected="true"
+          class="bm-modal-os-tab font-body is-active">Privacy Policy</button>
+        <button type="button" data-legal-tab="license" role="tab" aria-selected="false"
+          class="bm-modal-os-tab font-body">MIT License</button>
       </div>
 
       <!-- Scrollable Terms & Architecture Body -->
@@ -1023,41 +1145,58 @@
         <!-- Download Mode Body -->
         <div id="bmModalDownloadBody">
           <!-- Platform Architecture & Tray Note -->
-          <div id="bmModalPlatformInfo" class="rounded-[8px] bg-white/[0.03] border border-white/[0.07] p-3.5 mb-3.5 text-[12.5px] leading-relaxed text-[#CCCCCC]">
+          <div id="bmModalPlatformInfo"
+            class="rounded-[8px] bg-white/[0.03] border border-white/[0.07] p-3.5 mb-3.5 text-[12.5px] leading-relaxed text-[#CCCCCC]">
             <div class="flex items-center justify-between font-mono text-[11px] text-[#9B9B9B] mb-1.5">
               <span id="bmModalBuildTarget">Windows 10 / 11 (x64) · NSIS Installer (.exe)</span>
               <span class="text-brand">100% Offline</span>
             </div>
             <p id="bmModalTrayNote" class="m-0">
-              Lives quietly in your <strong class="text-white font-medium">Windows System Tray</strong> (bottom-right) with zero background network requests, zero telemetry, and zero account setup.
+              Lives quietly in your <strong class="text-white font-medium">Windows System Tray</strong> (bottom-right)
+              with zero background network requests, zero telemetry, and zero account setup.
             </p>
           </div>
 
           <!-- Privacy Note Box -->
-          <div id="bmModalPrivacyBox" class="bm-privacy-box rounded-[8px] bg-[#141414] border border-white/[0.08] p-3.5 mb-3.5 text-[12px] leading-relaxed text-[#A1A1AA]">
-            <div class="font-mono text-[10.5px] uppercase tracking-wider text-white/80 mb-1.5">Privacy Note · Zero User Tracking</div>
+          <div id="bmModalPrivacyBox"
+            class="bm-privacy-box rounded-[8px] bg-[#141414] border border-white/[0.08] p-3.5 mb-3.5 text-[12px] leading-relaxed text-[#A1A1AA]">
+            <div class="font-mono text-[10.5px] uppercase tracking-wider text-white/80 mb-1.5">Privacy Note · Zero User
+              Tracking</div>
             <p class="m-0">
-              <strong class="text-white font-medium">No Data Collection:</strong> BreakMark (both the desktop utility and this showcase website) runs 100% locally with no user accounts, analytics, cookies, or tracking. Choosing to leave a voluntary review or suggestion via our <strong class="text-white font-medium">Feedback</strong> button sends your response directly to Google Forms under Google’s privacy terms.
+              <strong class="text-white font-medium">No Data Collection:</strong> BreakMark (both the desktop utility
+              and this showcase website) runs 100% locally with no user accounts, analytics, cookies, or tracking.
+              Choosing to leave a voluntary review or suggestion via our <strong
+                class="text-white font-medium">Feedback</strong> button sends your response directly to Google Forms
+              under Google’s privacy terms.
             </p>
           </div>
 
           <!-- Medical & Liability Disclaimer Box -->
-          <div id="bmModalDisclaimerBox" class="rounded-[8px] bg-[#141414] border border-white/[0.08] p-3.5 mb-3.5 text-[12px] leading-relaxed text-[#A1A1AA]">
-            <div class="font-mono text-[10.5px] uppercase tracking-wider text-white/80 mb-1.5">Disclaimer &amp; Terms of Use (MIT License)</div>
+          <div id="bmModalDisclaimerBox"
+            class="rounded-[8px] bg-[#141414] border border-white/[0.08] p-3.5 mb-3.5 text-[12px] leading-relaxed text-[#A1A1AA]">
+            <div class="font-mono text-[10.5px] uppercase tracking-wider text-white/80 mb-1.5">Disclaimer &amp; Terms of
+              Use (MIT License)</div>
             <p class="mb-2">
-              <strong class="text-white font-medium">Not Medical Advice:</strong> BreakMark is a general-purpose timer utility, not a medical device. Its break intervals and ergonomic prompts are general suggestions only—consult a healthcare professional for eye strain or repetitive strain injuries.
+              <strong class="text-white font-medium">Not Medical Advice:</strong> BreakMark is a general-purpose timer
+              utility, not a medical device. Its break intervals and ergonomic prompts are general suggestions
+              only—consult a healthcare professional for eye strain or repetitive strain injuries.
             </p>
             <p class="m-0">
-              <strong class="text-white font-medium">No Warranty &amp; Strict Mode:</strong> Provided “as is” without warranty of any kind. By using BreakMark (including the Tier 4 Strict screen overlay, which requires holding <kbd class="penpot-tier4-kbd">ESC</kbd> for 10s to exit), you assume full responsibility for saving your work and any resulting interruption.
+              <strong class="text-white font-medium">No Warranty &amp; Strict Mode:</strong> Provided “as is” without
+              warranty of any kind. By using BreakMark (including the Tier 4 Strict screen overlay, which requires
+              holding <kbd class="penpot-tier4-kbd">ESC</kbd> for 10s to exit), you assume full responsibility for
+              saving your work and any resulting interruption.
             </p>
           </div>
 
           <!-- Collapsible Full MIT License -->
-          <details id="bmModalLicenseDetails" class="rounded-[8px] bg-[#0D0D0D] border border-white/[0.06] px-3.5 py-2.5 text-[11.5px] text-[#8E8E98]">
+          <details id="bmModalLicenseDetails"
+            class="rounded-[8px] bg-[#0D0D0D] border border-white/[0.06] px-3.5 py-2.5 text-[11.5px] text-[#8E8E98]">
             <summary class="cursor-pointer font-mono text-[11px] text-[#CCCCCC] hover:text-white select-none">
               View Full MIT License Text
             </summary>
-            <pre class="mt-2.5 whitespace-pre-wrap font-mono text-[10.5px] leading-relaxed text-[#8E8E98] max-h-[140px] overflow-y-auto">MIT License
+            <pre
+              class="mt-2.5 whitespace-pre-wrap font-mono text-[10.5px] leading-relaxed text-[#8E8E98] max-h-[140px] overflow-y-auto">MIT License
 
 Copyright (c) 2026 Adwaith B
 
@@ -1071,26 +1210,39 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
         <!-- Legal Mode Body (Pure Inter Copy Switched via Segmented Tabs inside Equal-Height Grid Cell) -->
         <div id="bmModalLegalBody" class="font-body text-[13.5px] leading-[1.68] text-[#B4B4BC]">
-          <div id="bmLegalPanelPrivacy" data-legal-panel="privacy" role="tabpanel" aria-hidden="false" class="rounded-[10px] bg-[#141414] border border-white/[0.08] p-4 space-y-3.5">
+          <div id="bmLegalPanelPrivacy" data-legal-panel="privacy" role="tabpanel" aria-hidden="false"
+            class="rounded-[10px] bg-[#141414] border border-white/[0.08] p-4 space-y-3.5">
             <p class="m-0">
-              <strong class="text-white font-medium">No Data Collection:</strong> BreakMark (both the desktop utility and this showcase website) runs 100% locally with no user accounts, analytics, cookies, or tracking.
+              <strong class="text-white font-medium">No Data Collection:</strong> BreakMark (both the desktop utility
+              and this showcase website) runs 100% locally with no user accounts, analytics, cookies, or tracking.
             </p>
             <p class="m-0">
-              Choosing to leave a voluntary review or suggestion via our Feedback button sends your response directly to Google Forms under Google’s privacy terms.
+              Choosing to leave a voluntary review or suggestion via our Feedback button sends your response directly to
+              Google Forms under Google’s privacy terms.
             </p>
           </div>
 
-          <div id="bmLegalPanelLicense" data-legal-panel="license" role="tabpanel" aria-hidden="true" class="bm-legal-panel-inactive rounded-[10px] bg-[#141414] border border-white/[0.08] p-4 space-y-3.5">
+          <div id="bmLegalPanelLicense" data-legal-panel="license" role="tabpanel" aria-hidden="true"
+            class="bm-legal-panel-inactive rounded-[10px] bg-[#141414] border border-white/[0.08] p-4 space-y-3.5">
             <p class="m-0 text-white font-medium">MIT License</p>
             <p class="m-0 text-[#D4D4D8]">Copyright (c) 2026 Adwaith B</p>
             <p class="m-0">
-              Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+              Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+              associated documentation files (the "Software"), to deal in the Software without restriction, including
+              without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+              copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the
+              following conditions:
             </p>
             <p class="m-0">
-              The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+              The above copyright notice and this permission notice shall be included in all copies or substantial
+              portions of the Software.
             </p>
             <p class="m-0 text-[12.5px] leading-[1.65] text-[#9E9EA9]">
-              THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+              THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+              LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+              EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+              IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR
+              THE USE OR OTHER DEALINGS IN THE SOFTWARE.
             </p>
           </div>
         </div>
@@ -1099,13 +1251,15 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
       <!-- Release Status & Actions -->
       <div class="bm-modal-footer-row flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
         <span id="bmModalSmartScreenTip" class="text-[11px] text-[#8E8E98] text-center sm:text-left">
-          Tip: On Windows SmartScreen, click <em class="text-[#CCCCCC] not-italic">More info → Run anyway</em> for new indie builds.
+          Tip: On Windows SmartScreen, click <em class="text-[#CCCCCC] not-italic">More info → Run anyway</em> for new
+          indie builds.
         </span>
         <div class="flex items-center gap-2.5 w-full sm:w-auto shrink-0">
           <button type="button" data-close-release class="btn-secondary h-[40px] px-4 text-[13px] flex-1 sm:flex-none">
             Close
           </button>
-          <a id="bmModalDownloadLink" href="https://github.com/adwaith00balan-hub/Break-Reminder-App/releases/latest" target="_blank" rel="noopener noreferrer" class="btn-primary h-[40px] px-5 text-[13px] flex-1 sm:flex-none">
+          <a id="bmModalDownloadLink" href="https://github.com/adwaith00balan-hub/Break-Reminder-App/releases/latest"
+            target="_blank" rel="noopener noreferrer" class="btn-primary h-[40px] px-5 text-[13px] flex-1 sm:flex-none">
             <span id="bmModalDownloadBtnText">Download Windows (.exe)</span>
           </a>
         </div>
@@ -1116,4 +1270,5 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   <!-- Modular Orchestrator Script -->
   <script type="module" src="js/main.js"></script>
 </body>
+
 </html>
