@@ -538,7 +538,7 @@ export function initInterventions({
       modalEl.classList.remove('flex', 'modal-exit');
       releaseFocusFromModal();
       if (onClosed) onClosed();
-    }, 240);
+    }, 320);
   }
 
   async function closeDesktopOverlay(runId = null) {
@@ -1319,7 +1319,7 @@ export async function initOverlayMode() {
       modalEl.classList.add('hidden');
       modalEl.classList.remove('flex', 'modal-exit');
       if (onClosed) onClosed();
-    }, 240);
+    }, 320);
   }
 
   function hideAllSurfaces(onDone) {

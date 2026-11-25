@@ -99,7 +99,7 @@
 }
 
 .modal-enter {
-  animation: bmModalBackdropIn 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: bmModalBackdropIn 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .modal-enter > div:first-child,
@@ -107,11 +107,11 @@
 .modal-enter > .penpot-tier2-card,
 .modal-enter > .penpot-tier3-card,
 .modal-enter > .penpot-tier4-card {
-  animation: bmModalCardIn 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: bmModalCardIn 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .modal-exit {
-  animation: bmModalBackdropOut 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: bmModalBackdropOut 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .modal-exit > div:first-child,
@@ -119,18 +119,16 @@
 .modal-exit > .penpot-tier2-card,
 .modal-exit > .penpot-tier3-card,
 .modal-exit > .penpot-tier4-card {
-  animation: bmModalCardOut 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: bmModalCardOut 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 /* Main Hub Card fluid entrance and exit transitions */
 @keyframes bmHubEntrance {
   0% {
     opacity: 0;
-    transform: scale(0.94) translateY(14px);
   }
   100% {
     opacity: 1;
-    transform: scale(1) translateY(0);
   }
 }
 
