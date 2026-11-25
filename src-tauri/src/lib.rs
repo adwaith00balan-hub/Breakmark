@@ -409,7 +409,7 @@ fn build_fullscreen_window(
     geom: (PhysicalPosition<i32>, PhysicalSize<u32>, f64),
     ignore_cursor: bool,
     focusable: bool,
-    focus_on_show: bool,
+    _focus_on_show: bool,
 ) -> Result<(), String> {
     let (phys_pos, phys_size, scale) = geom;
     let safe_scale = if scale > 0.0 { scale } else { 1.0 };
@@ -418,7 +418,7 @@ fn build_fullscreen_window(
     let lw = (phys_size.width as f64) / safe_scale;
     let lh = (phys_size.height as f64) / safe_scale;
 
-    let mut builder = WebviewWindowBuilder::new(app, label, WebviewUrl::App(url.into()))
+    let builder = WebviewWindowBuilder::new(app, label, WebviewUrl::App(url.into()))
         .title(title)
         .position(lx, ly)
         .inner_size(lw, lh)
@@ -833,15 +833,15 @@ pub fn run() {
             )
             .is_ok()
             {
-                let rt_state = app.state::<AppRuntimeState>();
+                let rt_state: tauri::State<'_, AppRuntimeState> = app.state();
                 rt_state.overlay_seq.store(1, Ordering::SeqCst);
                 if let Ok(mut guard) = rt_state.active_overlay_label.lock() {
                     *guard = Some(initial_overlay_label);
-                }
+                };
             }
 
             let initial_icon = Image::from_bytes(TRAY_ICON_STOPPED)?;
-            let mut tray_builder = TrayIconBuilder::with_id(TRAY_ID)
+            let tray_builder = TrayIconBuilder::with_id(TRAY_ID)
                 .icon(initial_icon)
                 .tooltip("BreakMark")
                 .show_menu_on_left_click(false)
