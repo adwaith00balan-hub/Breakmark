@@ -142,6 +142,7 @@ export function initAdvancedTab({ onAfkToggleChange, onResetDefaults } = {}) {
       state.closeToTray = e.target.checked;
       saveSettings();
       if (desktopTauri) syncCloseToTray(state.closeToTray);
+      window.dispatchEvent(new CustomEvent('breakmark://close-to-tray-changed'));
     });
   }
 
@@ -327,6 +328,7 @@ export function initAdvancedTab({ onAfkToggleChange, onResetDefaults } = {}) {
         syncCloseToTray(state.closeToTray);
         syncAutostart(Boolean(state.startupLaunch));
       }
+      window.dispatchEvent(new CustomEvent('breakmark://close-to-tray-changed'));
 
       // Notify main orchestrator to re-hydrate Timer, Sounds, and live clock displays
       if (typeof onResetDefaults === 'function') {

@@ -957,24 +957,11 @@ async function bootstrapApp() {
   updateStatusDisplay();
 
   const mainHub = document.getElementById('mainControlHub');
-  if (mainHub) {
+  if (mainHub && !desktopTauri) {
     mainHub.classList.add('hub-animate-in');
   }
 
   if (desktopTauri) {
-    let initialRevealHandled = false;
-    listenBridgeEvent('breakmark://window-revealed', () => {
-      if (!mainHub) return;
-      if (!initialRevealHandled) {
-        initialRevealHandled = true;
-        return;
-      }
-      mainHub.classList.remove('hub-animate-out');
-      mainHub.classList.remove('hub-animate-in');
-      void mainHub.offsetWidth;
-      mainHub.classList.add('hub-animate-in');
-    });
-
     requestAnimationFrame(() => {
       revealMainWindow();
     });

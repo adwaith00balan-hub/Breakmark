@@ -8,6 +8,7 @@ import {
   isTauri,
   startDraggingHub,
   hideHubToTray,
+  minimizeHub,
   exitDesktopApp,
 } from '../../core/tauri-bridge.js';
 
@@ -122,24 +123,24 @@ export function initHeader(callbacks = {}) {
   }
 
   if (btnWinMinimize) {
-    btnWinMinimize.addEventListener('click', () => {
+    btnWinMinimize.addEventListener('click', async () => {
       if (desktopTauri) {
-        mainHub.classList.remove('hub-animate-in');
-        mainHub.classList.add('hub-animate-out');
-        setTimeout(async () => {
-          await hideHubToTray();
-          mainHub.classList.remove('hub-animate-out');
-          mainHub.classList.add('hub-animate-in');
-        }, 240);
+        await minimizeHub();
         return;
       }
       toggleHubWindow(false);
-      showToast("BreakMark minimized to system tray", "minimize-2");
+      showToast("BreakMark minimized to taskbar", "minimize-2");
     });
   }
 
-
   if (btnWinClose) {
+    const syncCloseTooltip = () => {
+      btnWinClose.title = state.closeToTray ? 'Close to Tray' : 'Close';
+      btnWinClose.setAttribute('aria-label', state.closeToTray ? 'Close BreakMark to tray' : 'Close BreakMark');
+    };
+    syncCloseTooltip();
+    window.addEventListener('breakmark://close-to-tray-changed', syncCloseTooltip);
+
     btnWinClose.addEventListener('click', async () => {
       if (desktopTauri) {
         mainHub.classList.remove('hub-animate-in');

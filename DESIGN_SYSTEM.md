@@ -938,3 +938,12 @@ If the user drags the sound volume to `0%`, audio feedback is disabled. The syst
 * Full support for `@media (prefers-reduced-motion: reduce)`.
 * Automatically collapses transition and animation durations (`0.01ms`) for users with vestibular or motion sensitivities.
 
+
+
+---
+
+## Recent Design & Motion Updates
+* **Timer Hero Card Edge Inner Glow (`src/styles/tokens.css`):** Added `--semantic-timer-edge-glow-color`, `--semantic-timer-edge-glow-spread`, `--semantic-timer-edge-glow-specular`, and `--semantic-timer-edge-warning-color` (`< 60s` crimson state).
+* **Synchronized 3.6s Breathing (`src/styles/penpot-screens.css`):** Locked `flameBreathing`, `borderThermalPulse` (`0.30` resting/trough to `1.0` peak), and `edgeGlowPulse` to a unified `3.6s ease-in-out infinite` cycle with `500ms` cooldown transitions on stop.
+* **Tier 2 / 3 / 4 Modal Timings (`src/styles/base.css`, `src/pages/interventions/interventions.js`):** Calm entrance (`480ms`) and exit (`320ms`) with `cubic-bezier(0.16, 1, 0.3, 1)` synced to JS hide timeouts; Tier 3 Skip hover leave suppresses pointer-move re-triggering for `1200ms`.
+* **App Launch & Reset Modal (`index.html`, `src/styles/base.css`):** `bmHubEntrance` uses a pure opacity fade (`0 → 1`) for clean Windows DWM reveal; `#modalResetConfirm` uses `#0d0d0d` dark canvas background, `16px` radius, `0.35` specular stroke, and no in-app black backdrop overlay.
