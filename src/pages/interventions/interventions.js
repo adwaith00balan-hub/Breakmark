@@ -545,13 +545,14 @@ export function initInterventions({
     const targetLabel = activeOverlayLabel;
     activeOverlayLabel = null;
     if (targetLabel) {
+      readyOverlayLabels.delete(targetLabel);
       await emitToWindow(
         targetLabel,
         'breakmark://hide-overlay',
         runId !== null ? { runId } : {}
       );
-      // Wait for exit animation to play out smoothly
-      await new Promise((r) => setTimeout(r, 240));
+      // Wait for exit animation to play out smoothly (320ms matches .modal-exit)
+      await new Promise((r) => setTimeout(r, 320));
     }
     await closeBreakOverlay();
   }

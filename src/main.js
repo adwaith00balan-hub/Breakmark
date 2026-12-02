@@ -454,7 +454,7 @@ async function initTrayPopupMode() {
   const trayMenu = document.getElementById('trayContextMenu');
   if (!trayMenu) return;
 
-  initLocalIcons();
+  renderIcons(trayMenu);
 
   const statusPill = document.getElementById('trayMenuStatusPill');
   const itemBreakNow = document.getElementById('menuItemBreakNow');
@@ -530,7 +530,7 @@ async function initTrayPopupMode() {
   });
 
   await listenBridgeEvent('breakmark://tray-popup-opened', async () => {
-    initLocalIcons();
+    renderIcons(trayMenu);
     await emitToWindow('main', 'breakmark://request-tray-status');
   });
 }
@@ -608,8 +608,6 @@ async function initToastWindowMode() {
 // Bootstrap all sub-components
 let interventions;
 async function bootstrapApp() {
-  initLocalIcons();
-
   // Dedicated Custom Penpot Desktop Toast Window entrypoint (?window=toast)
   if (isToastWindow()) {
     document.documentElement.classList.add('is-toast-root');
@@ -652,6 +650,7 @@ async function bootstrapApp() {
   }
 
   const desktopTauri = isTauri();
+  initLocalIcons();
   if (desktopTauri) {
     document.documentElement.classList.add('is-tauri-root');
     document.documentElement.style.background = 'transparent';
@@ -940,15 +939,15 @@ async function bootstrapApp() {
     }
   }
 
-  // Check every second for timed-pause expiry and idle threshold
-  setInterval(checkBackgroundSecond, 1000);
-
   if (desktopTauri) {
     listenBridgeEvent('breakmark://bg-tick', () => {
       tickWorkClock();
       interventions.tickActiveBreak?.();
       checkBackgroundSecond();
     });
+  } else {
+    // Check every second for timed-pause expiry and idle threshold in browser mode
+    setInterval(checkBackgroundSecond, 1000);
   }
 
   // Initial State: Start in Ready/Stopped state so timer never auto-starts without user intent

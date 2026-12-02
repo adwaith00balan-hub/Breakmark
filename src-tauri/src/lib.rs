@@ -1,6 +1,6 @@
 use std::sync::{
-    atomic::{AtomicBool, AtomicU64, AtomicU8, Ordering},
-    Mutex,
+    atomic::{AtomicBool, AtomicU64, Ordering},
+    Condvar, Mutex,
 };
 use serde::Serialize;
 use tauri::{
@@ -40,7 +40,8 @@ const TRAY_ICON_STOPPED: &[u8] = include_bytes!("../icons/tray-stopped.png");
 struct AppRuntimeState {
     close_to_tray: AtomicBool,
     initial_show_done: AtomicBool,
-    timer_mode: AtomicU8,
+    timer_mode: Mutex<u8>,
+    timer_cvar: Condvar,
     last_icon_variant: Mutex<Option<String>>,
     overlay_seq: AtomicU64,
     active_overlay_label: Mutex<Option<String>>,
@@ -349,7 +350,12 @@ fn set_close_to_tray(state: State<'_, AppRuntimeState>, enabled: bool) {
 #[tauri::command]
 fn set_timer_mode(state: State<'_, AppRuntimeState>, mode: u8) {
     let clamped = if mode > 2 { 1 } else { mode };
-    state.timer_mode.store(clamped, Ordering::Relaxed);
+    if let Ok(mut guard) = state.timer_mode.lock() {
+        *guard = clamped;
+        if clamped != 0 {
+            state.timer_cvar.notify_all();
+        }
+    }
 }
 
 #[tauri::command]
@@ -684,26 +690,20 @@ async fn close_break_overlay(app: AppHandle) -> Result<(), String> {
         .active_overlay_label
         .lock()
         .ok()
-        .and_then(|guard| guard.clone());
+        .and_then(|mut guard| guard.take());
 
     if let Some(ref label) = active_label {
         if let Some(win) = app.get_webview_window(label) {
             let _ = win.set_ignore_cursor_events(true);
             let _ = win.set_focusable(false);
             let _ = win.hide();
+            let _ = win.destroy();
         }
     }
 
     // Safety fallback for any lingering secondary or unmanaged overlay windows
     for (label, win) in app.webview_windows() {
-        if label.starts_with(BACKDROP_PREFIX) {
-            let _ = win.set_ignore_cursor_events(true);
-            let _ = win.set_focusable(false);
-            let _ = win.hide();
-            let _ = win.destroy();
-        } else if (label == OVERLAY_PREFIX || label.starts_with("overlay-"))
-            && Some(&label) != active_label.as_ref()
-        {
+        if label.starts_with(BACKDROP_PREFIX) || label == OVERLAY_PREFIX || label.starts_with("overlay-") {
             let _ = win.set_ignore_cursor_events(true);
             let _ = win.set_focusable(false);
             let _ = win.hide();
@@ -764,7 +764,8 @@ pub fn run() {
         .manage(AppRuntimeState {
             close_to_tray: AtomicBool::new(true),
             initial_show_done: AtomicBool::new(false),
-            timer_mode: AtomicU8::new(1),
+            timer_mode: Mutex::new(0),
+            timer_cvar: Condvar::new(),
             last_icon_variant: Mutex::new(None),
             overlay_seq: AtomicU64::new(0),
             active_overlay_label: Mutex::new(None),
@@ -798,48 +799,6 @@ pub fn run() {
             .visible(false)
             .focusable(true)
             .build();
-
-            // Pre-create dedicated custom Penpot desktop toast notification window
-            let _ = WebviewWindowBuilder::new(
-                app,
-                TOAST_LABEL,
-                WebviewUrl::App("index.html?window=toast".into()),
-            )
-            .title("BreakMark Notification")
-            .inner_size(360.0, 72.0)
-            .decorations(false)
-            .transparent(true)
-            .always_on_top(true)
-            .skip_taskbar(true)
-            .shadow(false)
-            .resizable(false)
-            .closable(false)
-            .visible(false)
-            .focusable(true)
-            .build();
-
-            // Pre-create warm break overlay window to guarantee 0ms latency and 0 DWM glitch
-            let monitors = collect_monitor_geoms(app.handle());
-            let primary_geom = find_primary_geom(app.handle(), &monitors);
-            let initial_overlay_label = format!("{OVERLAY_PREFIX}-1");
-            if build_fullscreen_window(
-                app.handle(),
-                &initial_overlay_label,
-                "index.html?window=overlay",
-                "BreakMark Break Overlay",
-                primary_geom,
-                true,
-                false,
-                false,
-            )
-            .is_ok()
-            {
-                let rt_state: tauri::State<'_, AppRuntimeState> = app.state();
-                rt_state.overlay_seq.store(1, Ordering::SeqCst);
-                if let Ok(mut guard) = rt_state.active_overlay_label.lock() {
-                    *guard = Some(initial_overlay_label);
-                };
-            }
 
             let initial_icon = Image::from_bytes(TRAY_ICON_STOPPED)?;
             #[allow(unused_mut)]
@@ -889,15 +848,28 @@ pub fn run() {
             });
 
             // Native background ticker keeps focus/break clocks and AFK polling accurate
-            // even when Windows WebView2 throttles hidden-window DOM timers.
+            // when running, and parks cleanly at 0% CPU when stopped.
             let tick_app = app.handle().clone();
             std::thread::spawn(move || {
                 let mut last_work_emit = std::time::Instant::now();
                 loop {
-                    let mode = tick_app
-                        .state::<AppRuntimeState>()
-                        .timer_mode
-                        .load(Ordering::Relaxed);
+                    let mode = {
+                        let rt = tick_app.state::<AppRuntimeState>();
+                        let guard = match rt.timer_mode.lock() {
+                            Ok(g) => g,
+                            Err(poisoned) => poisoned.into_inner(),
+                        };
+                        if *guard == 0 {
+                            let waited = match rt.timer_cvar.wait_while(guard, |m| *m == 0) {
+                                Ok(g) => g,
+                                Err(poisoned) => poisoned.into_inner(),
+                            };
+                            last_work_emit = std::time::Instant::now();
+                            *waited
+                        } else {
+                            *guard
+                        }
+                    };
                     match mode {
                         2 => {
                             std::thread::sleep(std::time::Duration::from_millis(200));
@@ -910,10 +882,7 @@ pub fn run() {
                                 let _ = tick_app.emit_to(MAIN_LABEL, "breakmark://bg-tick", 1u8);
                             }
                         }
-                        _ => {
-                            std::thread::sleep(std::time::Duration::from_millis(500));
-                            last_work_emit = std::time::Instant::now();
-                        }
+                        _ => {}
                     }
                 }
             });
