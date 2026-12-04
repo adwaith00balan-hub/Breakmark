@@ -234,6 +234,8 @@ export async function startDraggingHub() {
 export async function hideHubToTray() {
   if (!isTauri()) return;
   try {
+    document.body.classList.add('is-window-hidden');
+    window.dispatchEvent(new CustomEvent('breakmark://hub-hidden-local'));
     await getCurrentWindow().hide();
   } catch (err) {
     console.warn('[tauri-bridge] hide failed:', err);
@@ -243,6 +245,8 @@ export async function hideHubToTray() {
 export async function minimizeHub() {
   if (!isTauri()) return;
   try {
+    document.body.classList.add('is-window-hidden');
+    window.dispatchEvent(new CustomEvent('breakmark://hub-hidden-local'));
     await getCurrentWindow().minimize();
   } catch (err) {
     console.warn('[tauri-bridge] minimize failed:', err);

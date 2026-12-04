@@ -143,20 +143,15 @@ export function initHeader(callbacks = {}) {
 
     btnWinClose.addEventListener('click', async () => {
       if (desktopTauri) {
-        mainHub.classList.remove('hub-animate-in');
-        mainHub.classList.add('hub-animate-out');
-        setTimeout(async () => {
-          if (state.closeToTray) {
-            await hideHubToTray();
-          } else {
-            if (typeof onStopSession === 'function') {
-              await onStopSession();
-            }
-            await exitDesktopApp();
+        if (state.closeToTray) {
+          document.body.classList.add('is-window-hidden');
+          await hideHubToTray();
+        } else {
+          if (typeof onStopSession === 'function') {
+            await onStopSession();
           }
-          mainHub.classList.remove('hub-animate-out');
-          mainHub.classList.add('hub-animate-in');
-        }, 240);
+          await exitDesktopApp();
+        }
         return;
       }
 

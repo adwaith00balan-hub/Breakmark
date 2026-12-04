@@ -39,6 +39,55 @@ function updateStatusDisplay() {
   const remaining = state.currentWorkRemaining;
   const timeText = formatStatusDisplay(remaining);
   const desktopTauri = isTauri();
+  const isWindowHidden = desktopTauri && document.body.classList.contains('is-window-hidden');
+
+  if (isWindowHidden) {
+    const tierNames = { 1: 'Ambient', 2: 'Popup', 3: 'Timed', 4: 'Strict' };
+    const isImminent = state.status === 'running' && state.preBreakHeadsUp && remaining <= 60 && remaining > 0;
+    let nativeTooltip = 'BreakMark';
+    let nativeMenuStatus = 'Ready to focus';
+    let nativeIconVariant = 'stopped';
+
+    if (state.status === 'running') {
+      nativeTooltip = isImminent
+        ? `Break soon in ${timeText} (Tier ${state.tier}: ${tierNames[state.tier]})`
+        : `Break in ${timeText} (Tier ${state.tier}: ${tierNames[state.tier]})`;
+      nativeMenuStatus = isImminent ? `About to End: ${timeText}` : `Focusing: ${timeText}`;
+      nativeIconVariant = isImminent ? 'warning' : 'running';
+    } else if (state.status === 'paused') {
+      nativeTooltip = 'BreakMark: Timer Paused';
+      nativeMenuStatus = `Timer Paused (${timeText})`;
+      nativeIconVariant = 'paused';
+    } else if (state.status === 'stopped') {
+      nativeTooltip = 'BreakMark: Ready to Focus';
+      nativeMenuStatus = `Ready (${formatStatusDisplay(state.workDurationSec)})`;
+      nativeIconVariant = 'stopped';
+    } else if (state.status === 'afk') {
+      nativeTooltip = 'BreakMark: Away from Keyboard';
+      nativeMenuStatus = 'Away from keyboard (Paused)';
+      nativeIconVariant = 'paused';
+    } else if (state.status === 'break') {
+      nativeTooltip = 'BreakMark: Break in Progress';
+      nativeMenuStatus = 'Break in progress';
+      nativeIconVariant = 'running';
+    }
+
+    const timerMode =
+      state.status === 'break'
+        ? 2
+        : state.status === 'running' ||
+          state.status === 'afk' ||
+          (state.status === 'paused' && Boolean(state.pauseEndTimestamp))
+          ? 1
+          : 0;
+    syncTimerMode(timerMode);
+    syncTrayState({
+      tooltip: nativeTooltip,
+      menuStatus: nativeMenuStatus,
+      iconVariant: nativeIconVariant,
+    });
+    return;
+  }
 
   const heroCountdownCard = document.getElementById('heroCountdownCard');
   const heroCountdown = document.getElementById('heroCountdown');
@@ -408,7 +457,9 @@ function startWorkClock({ resetRemaining = false } = {}) {
   updateStatusDisplay();
 
   const tickMs = 250;
-  state.workTimerId = setInterval(tickWorkClock, tickMs);
+  if (!isTauri() || !document.body.classList.contains('is-window-hidden')) {
+    state.workTimerId = setInterval(tickWorkClock, tickMs);
+  }
 }
 
 function onPreviewComplete(snap) {
@@ -966,11 +1017,27 @@ async function bootstrapApp() {
   const syncWindowVisibilityClass = (hiddenOverride = null) => {
     const isHidden = typeof hiddenOverride === 'boolean' ? hiddenOverride : document.hidden;
     document.body.classList.toggle('is-window-hidden', isHidden);
+    if (desktopTauri) {
+      if (isHidden) {
+        if (state.workTimerId) {
+          clearInterval(state.workTimerId);
+          state.workTimerId = null;
+        }
+      } else {
+        if (state.status === 'running' && !state.workTimerId) {
+          state.workTimerId = setInterval(tickWorkClock, 250);
+        }
+        updateStatusDisplay();
+      }
+    }
   };
   document.addEventListener('visibilitychange', () => syncWindowVisibilityClass());
   syncWindowVisibilityClass();
 
   if (desktopTauri) {
+    window.addEventListener('breakmark://hub-hidden-local', () => {
+      syncWindowVisibilityClass(true);
+    });
     listenBridgeEvent('breakmark://hub-visibility', (visible) => {
       syncWindowVisibilityClass(!visible);
     });
