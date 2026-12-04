@@ -466,32 +466,32 @@ async function initTrayPopupMode() {
 
   if (itemBreakNow) {
     itemBreakNow.addEventListener('click', async () => {
-      await hideTrayPopup();
       await emitToWindow('main', 'breakmark://tray-action', 'break-now');
+      await hideTrayPopup();
     });
   }
   if (itemPause30m) {
     itemPause30m.addEventListener('click', async () => {
-      await hideTrayPopup();
       await emitToWindow('main', 'breakmark://tray-action', 'pause-30m');
+      await hideTrayPopup();
     });
   }
   if (itemPause1h) {
     itemPause1h.addEventListener('click', async () => {
-      await hideTrayPopup();
       await emitToWindow('main', 'breakmark://tray-action', 'pause-1h');
+      await hideTrayPopup();
     });
   }
   if (itemPauseTomorrow) {
     itemPauseTomorrow.addEventListener('click', async () => {
-      await hideTrayPopup();
       await emitToWindow('main', 'breakmark://tray-action', 'pause-tomorrow');
+      await hideTrayPopup();
     });
   }
   if (itemSettings) {
     itemSettings.addEventListener('click', async () => {
-      await hideTrayPopup();
       await revealMainWindow();
+      await hideTrayPopup();
     });
   }
   if (itemQuit) {
@@ -533,6 +533,9 @@ async function initTrayPopupMode() {
     renderIcons(trayMenu);
     await emitToWindow('main', 'breakmark://request-tray-status');
   });
+
+  // Request current status immediately on lazy creation so status pill populates on first open
+  await emitToWindow('main', 'breakmark://request-tray-status');
 }
 
 // Dedicated Custom Penpot Desktop Toast Notification Window Controller (?window=toast)
@@ -960,7 +963,17 @@ async function bootstrapApp() {
     mainHub.classList.add('hub-animate-in');
   }
 
+  const syncWindowVisibilityClass = (hiddenOverride = null) => {
+    const isHidden = typeof hiddenOverride === 'boolean' ? hiddenOverride : document.hidden;
+    document.body.classList.toggle('is-window-hidden', isHidden);
+  };
+  document.addEventListener('visibilitychange', () => syncWindowVisibilityClass());
+  syncWindowVisibilityClass();
+
   if (desktopTauri) {
+    listenBridgeEvent('breakmark://hub-visibility', (visible) => {
+      syncWindowVisibilityClass(!visible);
+    });
     requestAnimationFrame(() => {
       revealMainWindow();
     });

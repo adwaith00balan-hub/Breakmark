@@ -1030,6 +1030,13 @@ body.keyboard-nav .penpot-select:focus {
   animation: flameBreathing 3.6s ease-in-out infinite;
 }
 
+/* Pause infinite GPU glow/shadow animations while main window is hidden/minimized to tray */
+body.is-window-hidden .penpot-hero-card.is-running,
+body.is-window-hidden .penpot-hero-card.is-running::before,
+body.is-window-hidden .penpot-hero-card.is-running::after {
+  animation: none !important;
+}
+
 /* Layer 1: Flame Hearth Breathing (Synchronized 50% incandescent peak) */
 @keyframes flameBreathing {
   0% {

@@ -118,6 +118,7 @@ fn show_main_window(app: &AppHandle) {
         let _ = window.unminimize();
         let _ = window.show();
         let _ = window.set_focus();
+        let _ = window.emit("breakmark://hub-visibility", true);
         let _ = window.emit("breakmark://window-revealed", ());
     }
 }
@@ -130,11 +131,13 @@ fn toggle_main_window(app: &AppHandle) {
         let is_visible = window.is_visible().unwrap_or(false);
         let is_minimized = window.is_minimized().unwrap_or(false);
         if is_visible && !is_minimized {
+            let _ = window.emit("breakmark://hub-visibility", false);
             let _ = window.hide();
         } else {
             let _ = window.unminimize();
             let _ = window.show();
             let _ = window.set_focus();
+            let _ = window.emit("breakmark://hub-visibility", true);
             let _ = window.emit("breakmark://window-revealed", ());
         }
     }
@@ -147,6 +150,7 @@ fn reveal_main_window(app: AppHandle, state: State<'_, AppRuntimeState>) {
         let _ = window.unminimize();
         let _ = window.show();
         let _ = window.set_focus();
+        let _ = window.emit("breakmark://hub-visibility", true);
         let _ = window.emit("breakmark://window-revealed", ());
     }
 }
@@ -200,6 +204,7 @@ fn update_tray_state(
 fn hide_tray_popup(app: AppHandle) {
     if let Some(win) = app.get_webview_window(TRAY_POPUP_LABEL) {
         let _ = win.hide();
+        let _ = win.destroy();
     }
 }
 
@@ -291,47 +296,67 @@ fn hide_desktop_toast(app: AppHandle) {
 
 fn toggle_tray_popup(app: &AppHandle, click_pos: PhysicalPosition<f64>) {
     if let Some(win) = app.get_webview_window(TRAY_POPUP_LABEL) {
-        let is_vis = win.is_visible().unwrap_or(false);
-        if is_vis {
-            let _ = win.hide();
-            return;
-        }
+        let _ = win.hide();
+        let _ = win.destroy();
+        return;
+    }
 
-        let monitor = win
-            .current_monitor()
-            .ok()
-            .flatten()
-            .or_else(|| app.primary_monitor().ok().flatten());
-        let (mon_pos, mon_size, scale) = if let Some(m) = monitor {
-            (*m.position(), *m.size(), m.scale_factor())
-        } else {
-            (PhysicalPosition::new(0, 0), PhysicalSize::new(1920, 1080), 1.0)
-        };
+    let monitors = collect_monitor_geoms(app);
+    let matched = monitors
+        .iter()
+        .find(|(pos, size, _)| {
+            click_pos.x >= pos.x as f64
+                && click_pos.x < (pos.x + size.width as i32) as f64
+                && click_pos.y >= pos.y as f64
+                && click_pos.y < (pos.y + size.height as i32) as f64
+        })
+        .copied()
+        .unwrap_or_else(|| find_primary_geom(app, &monitors));
 
-        let safe_scale = if scale > 0.0 { scale } else { 1.0 };
-        let popup_w = 384.0 * safe_scale;
-        let popup_h = 260.0 * safe_scale;
+    let (mon_pos, mon_size, scale) = matched;
+    let safe_scale = if scale > 0.0 { scale } else { 1.0 };
+    let popup_w = 384.0 * safe_scale;
+    let popup_h = 260.0 * safe_scale;
 
-        // In the 384px wide window, the 224px menu card is right-aligned.
-        // Align the center of the menu card with the click X coordinate.
-        let target_x = click_pos.x - (popup_w - (112.0 * safe_scale));
-        let clamped_x = target_x.clamp(
-            mon_pos.x as f64 + (8.0 * safe_scale),
-            (mon_pos.x + mon_size.width as i32) as f64 - popup_w - (8.0 * safe_scale),
-        );
+    // In the 384px wide window, the 224px menu card is right-aligned.
+    // Align the center of the menu card with the click X coordinate.
+    let target_x = click_pos.x - (popup_w - (112.0 * safe_scale));
+    let clamped_x = target_x.clamp(
+        mon_pos.x as f64 + (8.0 * safe_scale),
+        (mon_pos.x + mon_size.width as i32) as f64 - popup_w - (8.0 * safe_scale),
+    );
 
-        let target_y = if click_pos.y > (mon_pos.y as f64 + (mon_size.height as f64 / 2.0)) {
-            // Taskbar is at the bottom: place popup above taskbar
-            click_pos.y - popup_h - (6.0 * safe_scale)
-        } else {
-            // Taskbar is at the top: place popup below taskbar
-            click_pos.y + (6.0 * safe_scale)
-        };
-        let clamped_y = target_y.clamp(
-            mon_pos.y as f64 + (8.0 * safe_scale),
-            (mon_pos.y + mon_size.height as i32) as f64 - popup_h - (8.0 * safe_scale),
-        );
+    let target_y = if click_pos.y > (mon_pos.y as f64 + (mon_size.height as f64 / 2.0)) {
+        // Taskbar is at the bottom: place popup above taskbar
+        click_pos.y - popup_h - (6.0 * safe_scale)
+    } else {
+        // Taskbar is at the top: place popup below taskbar
+        click_pos.y + (6.0 * safe_scale)
+    };
+    let clamped_y = target_y.clamp(
+        mon_pos.y as f64 + (8.0 * safe_scale),
+        (mon_pos.y + mon_size.height as i32) as f64 - popup_h - (8.0 * safe_scale),
+    );
 
+    if let Ok(win) = WebviewWindowBuilder::new(
+        app,
+        TRAY_POPUP_LABEL,
+        WebviewUrl::App("index.html?window=tray".into()),
+    )
+    .title("BreakMark Tray")
+    .position(clamped_x / safe_scale, clamped_y / safe_scale)
+    .inner_size(384.0, 260.0)
+    .decorations(false)
+    .transparent(true)
+    .always_on_top(true)
+    .skip_taskbar(true)
+    .shadow(false)
+    .resizable(false)
+    .closable(false)
+    .visible(false)
+    .focusable(true)
+    .build()
+    {
         let _ = win.set_position(Position::Physical(PhysicalPosition::new(
             clamped_x as i32,
             clamped_y as i32,
@@ -781,25 +806,6 @@ pub fn run() {
                 }
             }
 
-            // Pre-create dedicated custom Penpot tray popup window (transparent & frameless)
-            let _ = WebviewWindowBuilder::new(
-                app,
-                TRAY_POPUP_LABEL,
-                WebviewUrl::App("index.html?window=tray".into()),
-            )
-            .title("BreakMark Tray")
-            .inner_size(384.0, 260.0)
-            .decorations(false)
-            .transparent(true)
-            .always_on_top(true)
-            .skip_taskbar(true)
-            .shadow(false)
-            .resizable(false)
-            .closable(false)
-            .visible(false)
-            .focusable(true)
-            .build();
-
             let initial_icon = Image::from_bytes(TRAY_ICON_STOPPED)?;
             #[allow(unused_mut)]
             let mut tray_builder = TrayIconBuilder::with_id(TRAY_ID)
@@ -815,6 +821,7 @@ pub fn run() {
                         } => {
                             if let Some(popup) = tray.app_handle().get_webview_window(TRAY_POPUP_LABEL) {
                                 let _ = popup.hide();
+                                let _ = popup.destroy();
                             }
                             toggle_main_window(tray.app_handle());
                         }
@@ -899,6 +906,7 @@ pub fn run() {
                         .load(Ordering::Relaxed);
                     if close_to_tray {
                         api.prevent_close();
+                        let _ = window.emit("breakmark://hub-visibility", false);
                         let _ = window.hide();
                     } else {
                         window.app_handle().exit(0);
@@ -907,6 +915,7 @@ pub fn run() {
             } else if window.label() == TRAY_POPUP_LABEL {
                 if let WindowEvent::Focused(false) = event {
                     let _ = window.hide();
+                    let _ = window.destroy();
                 }
             } else if window.label() == TOAST_LABEL {
                 if let WindowEvent::CloseRequested { api, .. } = event {
