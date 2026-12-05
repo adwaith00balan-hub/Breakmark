@@ -86,7 +86,7 @@ function updateStatusDisplay() {
       state.status === 'afk' ||
       (state.status === 'paused' && Boolean(state.pauseEndTimestamp))
     ) {
-      timerMode = state.status === 'running' && remaining > 65 ? 3 : 1;
+      timerMode = 1;
     }
     syncTimerMode(timerMode);
     syncTrayState({
