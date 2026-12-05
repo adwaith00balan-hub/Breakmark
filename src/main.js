@@ -40,7 +40,10 @@ function updateStatusDisplay() {
   const remaining = state.currentWorkRemaining;
   const timeText = formatStatusDisplay(remaining);
   const desktopTauri = isTauri();
-  const isWindowHidden = desktopTauri && document.body.classList.contains('is-window-hidden');
+  const isWindowHidden =
+    desktopTauri &&
+    document.body.classList.contains('is-window-hidden') &&
+    (document.hidden || !document.hasFocus());
 
   if (isWindowHidden) {
     const tierNames = { 1: 'Ambient', 2: 'Popup', 3: 'Timed', 4: 'Strict' };
@@ -52,8 +55,8 @@ function updateStatusDisplay() {
 
     if (state.status === 'running') {
       nativeTooltip = isImminent
-        ? `Break soon in ${trayTimeText} (Tier ${state.tier}: ${tierNames[state.tier]})`
-        : `Break in ${trayTimeText} (Tier ${state.tier}: ${tierNames[state.tier]})`;
+        ? `Break soon in ${trayTimeText}`
+        : `Break in ${trayTimeText}`;
       nativeMenuStatus = isImminent ? `About to End: ${trayTimeText}` : `Focusing: ${trayTimeText}`;
       nativeIconVariant = isImminent ? 'warning' : 'running';
     } else if (state.status === 'paused') {
@@ -142,8 +145,8 @@ function updateStatusDisplay() {
 
     const tierNames = { 1: 'Ambient', 2: 'Popup', 3: 'Timed', 4: 'Strict' };
     const trayDynamicTooltip = isImminent
-      ? `Break soon in ${timeText} (Tier ${state.tier}: ${tierNames[state.tier]})`
-      : `Break in ${timeText} (Tier ${state.tier}: ${tierNames[state.tier]})`;
+      ? `Break soon in ${timeText}`
+      : `Break in ${timeText}`;
     nativeTooltip = trayDynamicTooltip;
     nativeMenuStatus = isImminent ? `About to End: ${timeText}` : `Focusing: ${timeText}`;
     nativeIconVariant = isImminent ? 'warning' : 'running';
@@ -1053,6 +1056,7 @@ async function bootstrapApp() {
     }
   };
   document.addEventListener('visibilitychange', () => syncWindowVisibilityClass());
+  window.addEventListener('focus', () => syncWindowVisibilityClass(false));
   syncWindowVisibilityClass();
 
   if (desktopTauri) {

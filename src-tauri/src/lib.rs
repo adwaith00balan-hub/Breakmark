@@ -1008,20 +1008,26 @@ pub fn run() {
         })
         .on_window_event(|window, event| {
             if window.label() == MAIN_LABEL {
-                if let WindowEvent::CloseRequested { api, .. } = event {
-                    let close_to_tray = window
-                        .app_handle()
-                        .state::<AppRuntimeState>()
-                        .close_to_tray
-                        .load(Ordering::Relaxed);
-                    if close_to_tray {
-                        api.prevent_close();
-                        let _ = window.emit("breakmark://hub-visibility", false);
-                        let _ = window.hide();
-                        schedule_memory_trim(window.app_handle().clone());
-                    } else {
-                        window.app_handle().exit(0);
+                match event {
+                    WindowEvent::Focused(true) => {
+                        let _ = window.emit("breakmark://hub-visibility", true);
                     }
+                    WindowEvent::CloseRequested { api, .. } => {
+                        let close_to_tray = window
+                            .app_handle()
+                            .state::<AppRuntimeState>()
+                            .close_to_tray
+                            .load(Ordering::Relaxed);
+                        if close_to_tray {
+                            api.prevent_close();
+                            let _ = window.emit("breakmark://hub-visibility", false);
+                            let _ = window.hide();
+                            schedule_memory_trim(window.app_handle().clone());
+                        } else {
+                            window.app_handle().exit(0);
+                        }
+                    }
+                    _ => {}
                 }
             } else if window.label() == TRAY_POPUP_LABEL {
                 if let WindowEvent::Focused(false) = event {
