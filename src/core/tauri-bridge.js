@@ -135,7 +135,7 @@ let lastTimerMode = null;
 
 export async function syncTimerMode(mode) {
   if (!isTauri()) return;
-  const normalized = mode === 2 ? 2 : mode === 1 ? 1 : 0;
+  const normalized = [0, 1, 2, 3].includes(mode) ? mode : 0;
   if (normalized === lastTimerMode) return;
   lastTimerMode = normalized;
   try {
@@ -237,6 +237,7 @@ export async function hideHubToTray() {
     document.body.classList.add('is-window-hidden');
     window.dispatchEvent(new CustomEvent('breakmark://hub-hidden-local'));
     await getCurrentWindow().hide();
+    invoke('trim_idle_memory').catch(() => {});
   } catch (err) {
     console.warn('[tauri-bridge] hide failed:', err);
   }
@@ -248,6 +249,7 @@ export async function minimizeHub() {
     document.body.classList.add('is-window-hidden');
     window.dispatchEvent(new CustomEvent('breakmark://hub-hidden-local'));
     await getCurrentWindow().minimize();
+    invoke('trim_idle_memory').catch(() => {});
   } catch (err) {
     console.warn('[tauri-bridge] minimize failed:', err);
   }

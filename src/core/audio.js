@@ -7,6 +7,31 @@ let audioCtx = null;
 let unlockListenersAttached = false;
 let activeCustomAudio = null;
 let activeCustomAudioTimer = null;
+let idleSuspendTimer = null;
+
+function clearIdleSuspendTimer() {
+  if (idleSuspendTimer) {
+    clearTimeout(idleSuspendTimer);
+    idleSuspendTimer = null;
+  }
+}
+
+export function suspendAudioContext() {
+  clearIdleSuspendTimer();
+  if (audioCtx && audioCtx.state === 'running') {
+    audioCtx.suspend().catch(() => {});
+  }
+}
+
+function scheduleIdleSuspend(delayMs = 3600) {
+  clearIdleSuspendTimer();
+  idleSuspendTimer = setTimeout(() => {
+    idleSuspendTimer = null;
+    if (audioCtx && audioCtx.state === 'running') {
+      audioCtx.suspend().catch(() => {});
+    }
+  }, delayMs);
+}
 
 function stopActiveCustomAudio() {
   if (activeCustomAudioTimer) {
@@ -40,7 +65,11 @@ export function attachAudioUnlockers() {
     const ctx = getAudioContext();
     if (!ctx) return;
     if (ctx.state === 'suspended') {
-      ctx.resume().catch(() => {});
+      ctx.resume().then(() => {
+        scheduleIdleSuspend(1500);
+      }).catch(() => {});
+    } else if (ctx.state === 'running') {
+      scheduleIdleSuspend(1500);
     }
     if (ctx.state === 'running') {
       cleanup();
@@ -64,6 +93,7 @@ async function playSynthTone(type, volume) {
   const ctx = getAudioContext();
   if (!ctx) return;
 
+  clearIdleSuspendTimer();
   if (ctx.state === 'suspended') {
     try {
       await ctx.resume();
@@ -82,6 +112,7 @@ async function playSynthTone(type, volume) {
       masterGain.disconnect();
     } catch (_) {}
   }, 3400);
+  scheduleIdleSuspend(3600);
 
   if (type === 'bell') {
     // Subtle Bell: Warm dual-harmonic sine bell

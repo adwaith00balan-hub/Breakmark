@@ -1030,11 +1030,30 @@ body.keyboard-nav .penpot-select:focus {
   animation: flameBreathing 3.6s ease-in-out infinite;
 }
 
-/* Pause infinite GPU glow/shadow animations while main window is hidden/minimized to tray */
+/* Pause infinite animations and release GPU blend/filter/shadow textures while hidden/minimized */
+body.is-window-hidden .penpot-hero-card,
 body.is-window-hidden .penpot-hero-card.is-running,
-body.is-window-hidden .penpot-hero-card.is-running::before,
-body.is-window-hidden .penpot-hero-card.is-running::after {
+body.is-window-hidden .penpot-hero-card.about-to-end {
+  box-shadow: none !important;
   animation: none !important;
+}
+
+body.is-window-hidden .penpot-hero-card::before,
+body.is-window-hidden .penpot-hero-card::after {
+  display: none !important;
+  animation: none !important;
+}
+
+body.is-window-hidden .penpot-glass-shell {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body.is-window-hidden .penpot-tab-glider,
+body.is-window-hidden .penpot-tier-glider,
+body.is-window-hidden .penpot-prompt-glider {
+  will-change: auto !important;
+  transition: none !important;
 }
 
 /* Layer 1: Flame Hearth Breathing (Synchronized 50% incandescent peak) */

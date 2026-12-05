@@ -57,9 +57,35 @@ struct OverlayOpenResult {
 
 #[cfg(target_os = "windows")]
 mod platform {
+    use std::ffi::c_void;
     use std::mem::zeroed;
     use windows_sys::Win32::System::SystemInformation::GetTickCount64;
     use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetLastInputInfo, LASTINPUTINFO};
+
+    #[repr(C)]
+    struct ProcessEntry32W {
+        dw_size: u32,
+        cnt_usage: u32,
+        th32_process_id: u32,
+        th32_default_heap_id: usize,
+        th32_module_id: u32,
+        cnt_threads: u32,
+        th32_parent_process_id: u32,
+        pc_pri_class_base: i32,
+        dw_flags: u32,
+        sz_exe_file: [u16; 260],
+    }
+
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GetCurrentProcessId() -> u32;
+        fn OpenProcess(dw_desired_access: u32, b_inherit_handle: i32, dw_process_id: u32) -> *mut c_void;
+        fn SetProcessWorkingSetSize(h_process: *mut c_void, dw_min: usize, dw_max: usize) -> i32;
+        fn CloseHandle(h_object: *mut c_void) -> i32;
+        fn CreateToolhelp32Snapshot(dw_flags: u32, th32_process_id: u32) -> *mut c_void;
+        fn Process32FirstW(h_snapshot: *mut c_void, lppe: *mut ProcessEntry32W) -> i32;
+        fn Process32NextW(h_snapshot: *mut c_void, lppe: *mut ProcessEntry32W) -> i32;
+    }
 
     pub fn system_idle_seconds() -> u64 {
         unsafe {
@@ -74,6 +100,56 @@ mod platform {
                 0
             } else {
                 (diff as u64) / 1000
+            }
+        }
+    }
+
+    pub fn trim_process_tree_memory() {
+        const TH32CS_SNAPPROCESS: u32 = 0x0000_0002;
+        const PROCESS_SET_QUOTA: u32 = 0x0100;
+        const PROCESS_QUERY_INFORMATION: u32 = 0x0400;
+
+        unsafe {
+            let root_pid = GetCurrentProcessId();
+            let mut target_pids = vec![root_pid];
+
+            let snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+            let invalid = -1isize as *mut c_void;
+            if !snap.is_null() && snap != invalid {
+                let mut pairs: Vec<(u32, u32)> = Vec::new();
+                let mut entry: ProcessEntry32W = zeroed();
+                entry.dw_size = std::mem::size_of::<ProcessEntry32W>() as u32;
+                if Process32FirstW(snap, &mut entry) != 0 {
+                    loop {
+                        pairs.push((entry.th32_process_id, entry.th32_parent_process_id));
+                        if Process32NextW(snap, &mut entry) == 0 {
+                            break;
+                        }
+                    }
+                }
+                CloseHandle(snap);
+
+                // Walk 2 levels deep: breakmark.exe -> WebView2 Manager -> GPU / Renderer / Utility
+                for _ in 0..2 {
+                    let mut added = false;
+                    for &(pid, ppid) in &pairs {
+                        if target_pids.contains(&ppid) && !target_pids.contains(&pid) {
+                            target_pids.push(pid);
+                            added = true;
+                        }
+                    }
+                    if !added {
+                        break;
+                    }
+                }
+            }
+
+            for pid in target_pids {
+                let h = OpenProcess(PROCESS_SET_QUOTA | PROCESS_QUERY_INFORMATION, 0, pid);
+                if !h.is_null() {
+                    SetProcessWorkingSetSize(h, usize::MAX, usize::MAX);
+                    CloseHandle(h);
+                }
             }
         }
     }
@@ -101,6 +177,8 @@ mod platform {
             0
         }
     }
+
+    pub fn trim_process_tree_memory() {}
 }
 
 #[cfg(not(any(target_os = "windows", target_os = "macos")))]
@@ -108,6 +186,8 @@ mod platform {
     pub fn system_idle_seconds() -> u64 {
         0
     }
+
+    pub fn trim_process_tree_memory() {}
 }
 
 fn show_main_window(app: &AppHandle) {
@@ -133,6 +213,7 @@ fn toggle_main_window(app: &AppHandle) {
         if is_visible && !is_minimized {
             let _ = window.emit("breakmark://hub-visibility", false);
             let _ = window.hide();
+            schedule_memory_trim(app.clone());
         } else {
             let _ = window.unminimize();
             let _ = window.show();
@@ -374,10 +455,10 @@ fn set_close_to_tray(state: State<'_, AppRuntimeState>, enabled: bool) {
 
 #[tauri::command]
 fn set_timer_mode(state: State<'_, AppRuntimeState>, mode: u8) {
-    let clamped = if mode > 2 { 1 } else { mode };
+    let clamped = if mode > 3 { 1 } else { mode };
     if let Ok(mut guard) = state.timer_mode.lock() {
-        *guard = clamped;
-        if clamped != 0 {
+        if *guard != clamped {
+            *guard = clamped;
             state.timer_cvar.notify_all();
         }
     }
@@ -769,6 +850,26 @@ async fn toggle_media_playback() -> Result<(), String> {
     Ok(())
 }
 
+fn schedule_memory_trim(app: AppHandle) {
+    std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_millis(180));
+        platform::trim_process_tree_memory();
+        std::thread::sleep(std::time::Duration::from_millis(2320));
+        if let Some(win) = app.get_webview_window(MAIN_LABEL) {
+            let is_visible = win.is_visible().unwrap_or(false);
+            let is_minimized = win.is_minimized().unwrap_or(false);
+            if !is_visible || is_minimized {
+                platform::trim_process_tree_memory();
+            }
+        }
+    });
+}
+
+#[tauri::command]
+fn trim_idle_memory(app: AppHandle) {
+    schedule_memory_trim(app);
+}
+
 #[tauri::command]
 fn exit_app(app: AppHandle) {
     app.exit(0);
@@ -855,42 +956,46 @@ pub fn run() {
             });
 
             // Native background ticker keeps focus/break clocks and AFK polling accurate
-            // when running, and parks cleanly at 0% CPU when stopped.
+            // when running, coarsens to 5s when hidden far from break, and parks at 0% CPU when stopped.
             let tick_app = app.handle().clone();
             std::thread::spawn(move || {
-                let mut last_work_emit = std::time::Instant::now();
                 loop {
                     let mode = {
                         let rt = tick_app.state::<AppRuntimeState>();
-                        let guard = match rt.timer_mode.lock() {
+                        let mut guard = match rt.timer_mode.lock() {
                             Ok(g) => g,
                             Err(poisoned) => poisoned.into_inner(),
                         };
-                        if *guard == 0 {
-                            let waited = match rt.timer_cvar.wait_while(guard, |m| *m == 0) {
+                        while *guard == 0 {
+                            guard = match rt.timer_cvar.wait(guard) {
                                 Ok(g) => g,
                                 Err(poisoned) => poisoned.into_inner(),
                             };
-                            last_work_emit = std::time::Instant::now();
-                            *waited
-                        } else {
-                            *guard
                         }
-                    };
-                    match mode {
-                        2 => {
-                            std::thread::sleep(std::time::Duration::from_millis(200));
-                            let _ = tick_app.emit_to(MAIN_LABEL, "breakmark://bg-tick", 2u8);
-                        }
-                        1 => {
-                            std::thread::sleep(std::time::Duration::from_millis(250));
-                            if last_work_emit.elapsed() >= std::time::Duration::from_millis(1000) {
-                                last_work_emit = std::time::Instant::now();
-                                let _ = tick_app.emit_to(MAIN_LABEL, "breakmark://bg-tick", 1u8);
+                        let current_mode = *guard;
+                        let wait_dur = match current_mode {
+                            2 => std::time::Duration::from_millis(200),
+                            3 => std::time::Duration::from_millis(5000),
+                            _ => std::time::Duration::from_millis(1000),
+                        };
+                        let deadline = std::time::Instant::now() + wait_dur;
+                        loop {
+                            let now = std::time::Instant::now();
+                            if now >= deadline || *guard != current_mode {
+                                break;
                             }
+                            let (next_guard, _) = match rt.timer_cvar.wait_timeout(guard, deadline - now) {
+                                Ok(res) => res,
+                                Err(poisoned) => poisoned.into_inner(),
+                            };
+                            guard = next_guard;
                         }
-                        _ => {}
-                    }
+                        if *guard != current_mode {
+                            continue;
+                        }
+                        current_mode
+                    };
+                    let _ = tick_app.emit_to(MAIN_LABEL, "breakmark://bg-tick", mode);
                 }
             });
 
@@ -908,6 +1013,7 @@ pub fn run() {
                         api.prevent_close();
                         let _ = window.emit("breakmark://hub-visibility", false);
                         let _ = window.hide();
+                        schedule_memory_trim(window.app_handle().clone());
                     } else {
                         window.app_handle().exit(0);
                     }
@@ -945,6 +1051,7 @@ pub fn run() {
             sync_overlay_monitors,
             focus_break_overlay,
             close_break_overlay,
+            trim_idle_memory,
             exit_app,
         ])
         .run(tauri::generate_context!())

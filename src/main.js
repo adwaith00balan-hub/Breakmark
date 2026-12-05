@@ -4,6 +4,7 @@
 import './styles/base.css';
 import { state, formatHeroCountdown, formatStatusDisplay } from './core/state.js';
 import { initLocalIcons, setLucideIcon, renderIcons } from './core/icons.js';
+import { suspendAudioContext } from './core/audio.js';
 import { showToast } from './core/toast.js';
 import {
   isTauri,
@@ -44,27 +45,31 @@ function updateStatusDisplay() {
   if (isWindowHidden) {
     const tierNames = { 1: 'Ambient', 2: 'Popup', 3: 'Timed', 4: 'Strict' };
     const isImminent = state.status === 'running' && state.preBreakHeadsUp && remaining <= 60 && remaining > 0;
+    const trayTimeText = remaining > 60
+      ? formatStatusDisplay(Math.ceil(remaining / 60) * 60)
+      : timeText;
     let nativeTooltip = 'BreakMark';
     let nativeMenuStatus = 'Ready to focus';
     let nativeIconVariant = 'stopped';
 
     if (state.status === 'running') {
       nativeTooltip = isImminent
-        ? `Break soon in ${timeText} (Tier ${state.tier}: ${tierNames[state.tier]})`
-        : `Break in ${timeText} (Tier ${state.tier}: ${tierNames[state.tier]})`;
-      nativeMenuStatus = isImminent ? `About to End: ${timeText}` : `Focusing: ${timeText}`;
+        ? `Break soon in ${trayTimeText} (Tier ${state.tier}: ${tierNames[state.tier]})`
+        : `Break in ${trayTimeText} (Tier ${state.tier}: ${tierNames[state.tier]})`;
+      nativeMenuStatus = isImminent ? `About to End: ${trayTimeText}` : `Focusing: ${trayTimeText}`;
       nativeIconVariant = isImminent ? 'warning' : 'running';
     } else if (state.status === 'paused') {
       nativeTooltip = 'BreakMark: Timer Paused';
-      nativeMenuStatus = `Timer Paused (${timeText})`;
+      nativeMenuStatus = `Timer Paused (${trayTimeText})`;
       nativeIconVariant = 'paused';
     } else if (state.status === 'stopped') {
       nativeTooltip = 'BreakMark: Ready to Focus';
       nativeMenuStatus = `Ready (${formatStatusDisplay(state.workDurationSec)})`;
       nativeIconVariant = 'stopped';
     } else if (state.status === 'afk') {
-      nativeTooltip = 'BreakMark: Away from Keyboard';
-      nativeMenuStatus = 'Away from keyboard (Paused)';
+      const afkMins = Math.floor(state.afkAwaySeconds / 60);
+      nativeTooltip = `BreakMark: Idle (${afkMins}m AFK)`;
+      nativeMenuStatus = `Idle (${afkMins}m)`;
       nativeIconVariant = 'paused';
     } else if (state.status === 'break') {
       nativeTooltip = 'BreakMark: Break in Progress';
@@ -72,14 +77,16 @@ function updateStatusDisplay() {
       nativeIconVariant = 'running';
     }
 
-    const timerMode =
-      state.status === 'break'
-        ? 2
-        : state.status === 'running' ||
-          state.status === 'afk' ||
-          (state.status === 'paused' && Boolean(state.pauseEndTimestamp))
-          ? 1
-          : 0;
+    let timerMode = 0;
+    if (state.status === 'break') {
+      timerMode = 2;
+    } else if (
+      state.status === 'running' ||
+      state.status === 'afk' ||
+      (state.status === 'paused' && Boolean(state.pauseEndTimestamp))
+    ) {
+      timerMode = state.status === 'running' && remaining > 65 ? 3 : 1;
+    }
     syncTimerMode(timerMode);
     syncTrayState({
       tooltip: nativeTooltip,
@@ -709,6 +716,14 @@ async function bootstrapApp() {
     document.documentElement.classList.add('is-tauri-root');
     document.documentElement.style.background = 'transparent';
     document.body.classList.add('is-tauri');
+
+    // Prune browser-simulation DOM elements unused in native Tauri mode
+    [
+      document.getElementById('desktopTaskbar'),
+      document.getElementById('trayContextMenu'),
+      document.getElementById('desktopToastCard'),
+      document.querySelector('#desktopCanvas > div.pointer-events-none'),
+    ].forEach((el) => el?.remove());
   }
 
   const { toggleHubWindow } = initHeader({
@@ -954,8 +969,12 @@ async function bootstrapApp() {
             const awayDurationSec = Math.max(awaySec, lastObservedOsIdle);
             resumeFromAfk(awayDurationSec);
           } else {
+            const prevAfkMins = Math.floor(lastObservedOsIdle / 60);
+            const nextAfkMins = Math.floor(awaySec / 60);
             lastObservedOsIdle = osIdle;
-            updateStatusDisplay();
+            if (nextAfkMins !== prevAfkMins || !document.body.classList.contains('is-window-hidden')) {
+              updateStatusDisplay();
+            }
           }
         }
       } finally {
@@ -1023,6 +1042,10 @@ async function bootstrapApp() {
           clearInterval(state.workTimerId);
           state.workTimerId = null;
         }
+        if (state.status !== 'break') {
+          suspendAudioContext();
+        }
+        updateStatusDisplay();
       } else {
         if (state.status === 'running' && !state.workTimerId) {
           state.workTimerId = setInterval(tickWorkClock, 250);
