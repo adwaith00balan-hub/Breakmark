@@ -1124,13 +1124,12 @@ body.is-window-hidden .penpot-prompt-glider {
 /* State 2: Imminent Break Warning (< 60s) - Danger Red Bloom, Border & Edge Glow */
 .penpot-hero-card.about-to-end {
   background: var(--bm-hero-danger-glow) !important;
-  box-shadow: var(--bm-timer-edge-glow-warning) !important;
-  animation: none !important;
+  animation: edgeGlowWarningPulse 3.6s ease-in-out infinite;
 }
 
 .penpot-hero-card.about-to-end::before {
   background: var(--bm-hero-danger-border) !important;
-  animation: none !important;
+  animation: borderDangerPulse 3.6s ease-in-out infinite;
 }
 
 .penpot-hero-card.about-to-end::after {
@@ -1140,8 +1139,35 @@ body.is-window-hidden .penpot-prompt-glider {
     rgba(97, 13, 13, 0.18) 55%, 
     transparent 80%
   ) !important;
-  animation: none !important;
-  opacity: 1 !important;
+  opacity: 1;
+  animation: flameBreathing 3.6s ease-in-out infinite;
+}
+
+@keyframes borderDangerPulse {
+  0% {
+    opacity: 0.30;
+    filter: drop-shadow(0 0 0px transparent);
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 10px rgba(254, 59, 59, 0.85)) drop-shadow(0 0 3px rgba(255, 220, 220, 0.9));
+  }
+  100% {
+    opacity: 0.30;
+    filter: drop-shadow(0 0 0px transparent);
+  }
+}
+
+@keyframes edgeGlowWarningPulse {
+  0% {
+    box-shadow: var(--bm-timer-edge-glow-warning);
+  }
+  50% {
+    box-shadow: inset 0 0 28px 2px var(--semantic-timer-edge-warning-color, rgba(254, 59, 59, 0.40)), inset 0 1px 1px 0 rgba(255, 240, 240, 0.30);
+  }
+  100% {
+    box-shadow: var(--bm-timer-edge-glow-warning);
+  }
 }
 
 /* Status Pill Badge: Height 24px, pill radius 9999px */

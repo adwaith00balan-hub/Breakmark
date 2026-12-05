@@ -512,7 +512,7 @@ export function initInterventions({
     if (onBreakComplete) onBreakComplete();
 
     if (outcome === 'complete' && toastMsg) {
-      showToast(toastMsg, toastIcon, toastType, { osNotify: true });
+      showToast(toastMsg, toastIcon, toastType);
     }
   }
 
@@ -710,7 +710,7 @@ export function initInterventions({
 
       if (tier === 1) {
         if (!isPreview) {
-          showToast("Time for a micro-break! Look 20ft away for 20 seconds.", "coffee", "default", { osNotify: true });
+          showToast("Time for a micro-break! Look 20ft away for 20 seconds.", "coffee", "default");
         }
         const tier1EndAt = Date.now() + 1850;
         const completeTier1 = async () => {
@@ -873,7 +873,7 @@ export function initInterventions({
 
     if (tier === 1) {
       if (!isPreview) {
-        showToast("Time for a micro-break! Look 20ft away for 20 seconds.", "coffee", "default", { osNotify: true });
+        showToast("Time for a micro-break! Look 20ft away for 20 seconds.", "coffee", "default");
       }
       // TIER 1: AMBIENT NUDGE (1.8s Realme-Style Center-Out Organic Edge Breath)
       elements.ambientEdgeOverlay.classList.remove('opacity-0');
