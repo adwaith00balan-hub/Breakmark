@@ -46,6 +46,7 @@ struct AppRuntimeState {
     overlay_seq: AtomicU64,
     active_overlay_label: Mutex<Option<String>>,
     toast_seq: AtomicU64,
+    tray_opened_at: Mutex<Option<std::time::Instant>>,
 }
 
 #[derive(Serialize)]
@@ -442,6 +443,9 @@ fn toggle_tray_popup(app: &AppHandle, click_pos: PhysicalPosition<f64>) {
             clamped_x as i32,
             clamped_y as i32,
         )));
+        if let Ok(mut guard) = app.state::<AppRuntimeState>().tray_opened_at.lock() {
+            *guard = Some(std::time::Instant::now());
+        }
         let _ = win.show();
         let _ = win.set_focus();
         let _ = app.emit_to(TRAY_POPUP_LABEL, "breakmark://tray-popup-opened", ());
@@ -896,6 +900,7 @@ pub fn run() {
             overlay_seq: AtomicU64::new(0),
             active_overlay_label: Mutex::new(None),
             toast_seq: AtomicU64::new(0),
+            tray_opened_at: Mutex::new(None),
         })
         .setup(|app| {
             #[cfg(target_os = "macos")]
@@ -1020,8 +1025,19 @@ pub fn run() {
                 }
             } else if window.label() == TRAY_POPUP_LABEL {
                 if let WindowEvent::Focused(false) = event {
-                    let _ = window.hide();
-                    let _ = window.destroy();
+                    let within_grace = window
+                        .app_handle()
+                        .state::<AppRuntimeState>()
+                        .tray_opened_at
+                        .lock()
+                        .ok()
+                        .and_then(|g| *g)
+                        .map(|t| t.elapsed() < std::time::Duration::from_millis(350))
+                        .unwrap_or(false);
+                    if !within_grace {
+                        let _ = window.hide();
+                        let _ = window.destroy();
+                    }
                 }
             } else if window.label() == TOAST_LABEL {
                 if let WindowEvent::CloseRequested { api, .. } = event {

@@ -45,9 +45,7 @@ function updateStatusDisplay() {
   if (isWindowHidden) {
     const tierNames = { 1: 'Ambient', 2: 'Popup', 3: 'Timed', 4: 'Strict' };
     const isImminent = state.status === 'running' && state.preBreakHeadsUp && remaining <= 60 && remaining > 0;
-    const trayTimeText = remaining > 60
-      ? formatStatusDisplay(Math.ceil(remaining / 60) * 60)
-      : timeText;
+    const trayTimeText = timeText;
     let nativeTooltip = 'BreakMark';
     let nativeMenuStatus = 'Ready to focus';
     let nativeIconVariant = 'stopped';
