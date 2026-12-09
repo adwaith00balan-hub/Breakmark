@@ -46,8 +46,9 @@
         <!-- Brand & App Identity (115 × 16px) -->
         <div class="flex items-center">
           <!-- Official BreakMark Title bar Vector Asset -->
-          <img src="/Logo Assets/Title bar.svg" onerror="if(!this.dataset.fallback){this.dataset.fallback=1;this.src='/assets/title-bar.svg';}" alt="BreakMark"
-            class="h-4 w-auto shrink-0 select-none pointer-events-none" height="16" width="116" />
+          <img src="/Logo Assets/Title bar.svg"
+            onerror="if(!this.dataset.fallback){this.dataset.fallback=1;this.src='/assets/title-bar.svg';}"
+            alt="BreakMark" class="h-4 w-auto shrink-0 select-none pointer-events-none" height="16" width="116" />
         </div>
 
         <!-- Window Controls (Minimize, Close) -->
@@ -551,8 +552,10 @@
             <!-- Auto-Pause Media on Strict Break (Option B: Strict Mode Only) -->
             <div class="flex items-center justify-between">
               <div class="pr-3">
-                <div class="text-[16px] font-normal text-white" style="font-family: Roboto, sans-serif;">Strict Mode: Auto-Pause Media</div>
-                <div class="text-[12px] text-[#999999] font-sans mt-0.5">Sends a Play/Pause signal to pause active players when Strict Mode locks screen</div>
+                <div class="text-[16px] font-normal text-white" style="font-family: Roboto, sans-serif;">Strict Mode:
+                  Auto-Pause Media</div>
+                <div class="text-[12px] text-[#999999] font-sans mt-0.5">Sends a Play/Pause signal to pause active
+                  players when Strict Mode locks screen</div>
               </div>
               <label class="relative inline-flex items-center cursor-pointer shrink-0">
                 <input id="togglePauseMedia" type="checkbox" aria-label="Auto-pause media players during strict breaks"
@@ -605,7 +608,9 @@
 
             <!-- Standalone Reset Action -->
             <div class="pt-4 flex items-center gap-3">
-              <button id="btnResetDefaults" type="button" class="penpot-btn-secondary" style="height: 38px; padding: 0 16px; width: fit-content;" title="Reset all settings to factory defaults">
+              <button id="btnResetDefaults" type="button" class="penpot-btn-secondary"
+                style="height: 38px; padding: 0 16px; width: fit-content;"
+                title="Reset all settings to factory defaults">
                 <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-[#d4d4d8]"></i>
                 <span>Reset to Defaults</span>
               </button>
@@ -617,11 +622,15 @@
             class="sticky bottom-0 -mx-6 px-6 pt-14 pb-4 flex items-center justify-between text-[12px] font-sans text-[var(--semantic-text-color-muted)] z-10 pointer-events-none"
             style="background: var(--bm-dock-scrim);">
             <div class="flex items-center gap-2 pointer-events-auto">
-              <button id="btnProjectSite" type="button" class="p-0 bg-transparent border-none text-inherit font-inherit cursor-pointer transition-colors duration-150 hover:text-[var(--semantic-text-color-primary)] active:scale-[0.98]" title="View BreakMark on GitHub">
+              <button id="btnProjectSite" type="button"
+                class="p-0 bg-transparent border-none text-inherit font-inherit cursor-pointer transition-colors duration-150 hover:text-[var(--semantic-text-color-primary)] active:scale-[0.98]"
+                title="View BreakMark on GitHub">
                 <span>BreakMark v1.0</span>
               </button>
               <span aria-hidden="true">·</span>
-              <button id="btnAuthorPortfolio" type="button" class="p-0 bg-transparent border-none text-inherit font-inherit cursor-pointer transition-colors duration-150 hover:text-[var(--semantic-text-color-primary)] active:scale-[0.98]" title="Designed by Adwaith (opens portfolio)">
+              <button id="btnAuthorPortfolio" type="button"
+                class="p-0 bg-transparent border-none text-inherit font-inherit cursor-pointer transition-colors duration-150 hover:text-[var(--semantic-text-color-primary)] active:scale-[0.98]"
+                title="Designed by Adwaith (opens portfolio)">
                 <span>By Adwaith</span>
               </button>
               <span aria-hidden="true">·</span>
@@ -667,17 +676,26 @@
 
   </div>
 
+  <!-- Centered In-App Reset Feedback (Fixed & Sticky Above MIT License Dock) -->
+  <div id="resetStatusFeedback" class="fixed left-1/2 -translate-x-1/2 bottom-[140px] px-3 py-1.5 rounded-full bg-[#1a1a1a]/95 border border-white/10 text-[12px] text-[#d4d4d8] font-sans opacity-0 transition-opacity duration-200 pointer-events-none select-none shadow-lg" style="z-index: 9999;" aria-live="polite">
+    Settings restored to defaults
+  </div>
+
   <!-- MODAL: RESET TO DEFAULTS CONFIRMATION -->
   <div id="modalResetConfirm" role="dialog" aria-modal="true" aria-labelledby="modalResetConfirmTitle"
     class="hidden fixed inset-0 z-50 flex items-center justify-center p-6 select-none">
-    <div class="bm-edit-phrase-card flex flex-col items-center text-center" style="max-width: 460px; width: fit-content; background: var(--bm-surface-base, #0d0d0d); border-radius: var(--primitive-radius-16, 16px); padding: 38px 32px 28px 32px;">
+    <div class="bm-edit-phrase-card flex flex-col items-center text-center"
+      style="max-width: 460px; width: fit-content; background: var(--bm-surface-base, #0d0d0d); border-radius: var(--primitive-radius-16, 16px); padding: 38px 32px 28px 32px;">
       <!-- Subtle Glass Specular Border Overlay (16px Semi-Rounded) -->
-      <div class="bm-modal-stroke-overlay" style="border-radius: inherit; opacity: 1; background: linear-gradient(180deg, rgba(255, 255, 255, 0.15) 0%, rgba(254, 182, 53, 0.18) 100%);"></div>
+      <div class="bm-modal-stroke-overlay"
+        style="border-radius: inherit; opacity: 1; background: linear-gradient(180deg, rgba(255, 255, 255, 0.15) 0%, rgba(254, 182, 53, 0.18) 100%);">
+      </div>
 
       <!-- Group 1: Directive & Body Text (Intra-Group Micro-Gap: 8px) -->
       <div class="flex flex-col items-center text-center gap-2">
         <!-- Title in Design System Modal Title Typography (Preserved User's Roboto 28px Light 300) -->
-        <h3 id="modalResetConfirmTitle" class="text-[24px] font-light text-white m-0 tracking-normal text-center" style="font-family: Roboto, sans-serif; line-height: 1.25;">
+        <h3 id="modalResetConfirmTitle" class="text-[24px] font-light text-white m-0 tracking-normal text-center"
+          style="font-family: Roboto, sans-serif; line-height: 1.25;">
           Are you sure?
         </h3>
 
@@ -689,11 +707,14 @@
 
       <!-- Group 2: Modal Actions Footer (Inter-Group Macro-Gap: 26px, Intra-Button Micro-Gap: 12px) -->
       <div class="flex items-center justify-center gap-3 w-full" style="margin-top: 8px;">
-        <button id="btnCancelReset" type="button" class="bm-btn-secondary-cancel" style="height: 36px; padding: 0 18px; font-size: 12px;">
+        <button id="btnCancelReset" type="button" class="bm-btn-secondary-cancel"
+          style="height: 36px; padding: 0 18px; font-size: 12px;">
           Cancel
         </button>
-        <button id="btnConfirmReset" type="button" class="penpot-btn-cta-stop" style="width: auto; height: 36px; padding: 0 18px; font-size: 12px; gap: 6px;">
-          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5" style="fill: none !important; stroke: #fe3b3b !important;"></i>
+        <button id="btnConfirmReset" type="button" class="penpot-btn-cta-stop"
+          style="width: auto; height: 36px; padding: 0 18px; font-size: 12px; gap: 6px;">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"
+            style="fill: none !important; stroke: #fe3b3b !important;"></i>
           <span>Reset</span>
         </button>
       </div>

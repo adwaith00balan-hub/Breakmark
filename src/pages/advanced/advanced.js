@@ -330,15 +330,20 @@ export function initAdvancedTab({ onAfkToggleChange, onResetDefaults } = {}) {
       }
       window.dispatchEvent(new CustomEvent('breakmark://close-to-tray-changed'));
 
+      closeResetModal();
       // Notify main orchestrator to re-hydrate Timer, Sounds, and live clock displays
       if (typeof onResetDefaults === 'function') {
         onResetDefaults();
       }
 
-      if (desktopTauri) {
-        showOsNotification('BreakMark', 'All settings have been restored to factory defaults.');
-      } else {
-        showToast('All settings have been restored to factory defaults.', 'rotate-ccw', 'default');
+      const feedbackEl = document.getElementById('resetStatusFeedback');
+      if (feedbackEl) {
+        feedbackEl.classList.remove('opacity-0');
+        feedbackEl.classList.add('opacity-100');
+        setTimeout(() => {
+          feedbackEl.classList.remove('opacity-100');
+          feedbackEl.classList.add('opacity-0');
+        }, 2000);
       }
     });
   }

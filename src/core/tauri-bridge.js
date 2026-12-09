@@ -69,6 +69,13 @@ export function isToastWindow() {
   return label === 'toast-popup' || label === 'toast';
 }
 
+export async function revealTrayPopup() {
+  if (!isTauri()) return;
+  try {
+    await invoke('reveal_tray_popup');
+  } catch (_) {}
+}
+
 export async function hideTrayPopup() {
   if (!isTauri()) return;
   try {

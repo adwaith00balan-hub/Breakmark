@@ -46,7 +46,9 @@ struct AppRuntimeState {
     overlay_seq: AtomicU64,
     active_overlay_label: Mutex<Option<String>>,
     toast_seq: AtomicU64,
+    tray_seq: AtomicU64,
     tray_opened_at: Mutex<Option<std::time::Instant>>,
+    tray_reveal_requested: AtomicBool,
 }
 
 #[derive(Serialize)]
@@ -282,11 +284,47 @@ fn update_tray_state(
     Ok(())
 }
 
+fn schedule_tray_popup_destroy(app: AppHandle) {
+    let seq = app
+        .state::<AppRuntimeState>()
+        .tray_seq
+        .fetch_add(1, Ordering::Relaxed)
+        + 1;
+    std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_secs(30));
+        if app.state::<AppRuntimeState>().tray_seq.load(Ordering::Relaxed) == seq {
+            if let Some(win) = app.get_webview_window(TRAY_POPUP_LABEL) {
+                if !win.is_visible().unwrap_or(false) {
+                    let _ = win.destroy();
+                }
+            }
+        }
+    });
+}
+
+#[tauri::command]
+fn reveal_tray_popup(app: AppHandle) {
+    if !app
+        .state::<AppRuntimeState>()
+        .tray_reveal_requested
+        .swap(false, Ordering::Relaxed)
+    {
+        return;
+    }
+    if let Ok(mut guard) = app.state::<AppRuntimeState>().tray_opened_at.lock() {
+        *guard = Some(std::time::Instant::now());
+    }
+    if let Some(win) = app.get_webview_window(TRAY_POPUP_LABEL) {
+        let _ = win.show();
+        let _ = win.set_focus();
+    }
+}
+
 #[tauri::command]
 fn hide_tray_popup(app: AppHandle) {
     if let Some(win) = app.get_webview_window(TRAY_POPUP_LABEL) {
         let _ = win.hide();
-        let _ = win.destroy();
+        schedule_tray_popup_destroy(app);
     }
 }
 
@@ -376,12 +414,43 @@ fn hide_desktop_toast(app: AppHandle) {
     }
 }
 
-fn toggle_tray_popup(app: &AppHandle, click_pos: PhysicalPosition<f64>) {
-    if let Some(win) = app.get_webview_window(TRAY_POPUP_LABEL) {
-        let _ = win.hide();
-        let _ = win.destroy();
+fn preload_tray_popup(app: &AppHandle) {
+    if app.get_webview_window(TRAY_POPUP_LABEL).is_some() {
         return;
     }
+    app.state::<AppRuntimeState>()
+        .tray_reveal_requested
+        .store(false, Ordering::Relaxed);
+    if WebviewWindowBuilder::new(
+        app,
+        TRAY_POPUP_LABEL,
+        WebviewUrl::App("index.html?window=tray".into()),
+    )
+    .title("BreakMark Tray")
+    .inner_size(384.0, 260.0)
+    .decorations(false)
+    .transparent(true)
+    .always_on_top(true)
+    .skip_taskbar(true)
+    .shadow(false)
+    .resizable(false)
+    .closable(false)
+    .visible(false)
+    .focusable(true)
+    .build()
+    .is_ok()
+    {
+        schedule_tray_popup_destroy(app.clone());
+    }
+}
+
+fn toggle_tray_popup(app: &AppHandle, click_pos: PhysicalPosition<f64>) {
+    app.state::<AppRuntimeState>()
+        .tray_seq
+        .fetch_add(1, Ordering::Relaxed);
+    app.state::<AppRuntimeState>()
+        .tray_reveal_requested
+        .store(true, Ordering::Relaxed);
 
     let monitors = collect_monitor_geoms(app);
     let matched = monitors
@@ -420,6 +489,25 @@ fn toggle_tray_popup(app: &AppHandle, click_pos: PhysicalPosition<f64>) {
         (mon_pos.y + mon_size.height as i32) as f64 - popup_h - (8.0 * safe_scale),
     );
 
+    if let Some(win) = app.get_webview_window(TRAY_POPUP_LABEL) {
+        if win.is_visible().unwrap_or(false) {
+            let _ = win.hide();
+            schedule_tray_popup_destroy(app.clone());
+            return;
+        }
+        let _ = win.set_position(Position::Physical(PhysicalPosition::new(
+            clamped_x as i32,
+            clamped_y as i32,
+        )));
+        if let Ok(mut guard) = app.state::<AppRuntimeState>().tray_opened_at.lock() {
+            *guard = Some(std::time::Instant::now());
+        }
+        let _ = win.show();
+        let _ = win.set_focus();
+        let _ = app.emit_to(TRAY_POPUP_LABEL, "breakmark://tray-popup-opened", ());
+        return;
+    }
+
     if let Ok(win) = WebviewWindowBuilder::new(
         app,
         TRAY_POPUP_LABEL,
@@ -443,12 +531,6 @@ fn toggle_tray_popup(app: &AppHandle, click_pos: PhysicalPosition<f64>) {
             clamped_x as i32,
             clamped_y as i32,
         )));
-        if let Ok(mut guard) = app.state::<AppRuntimeState>().tray_opened_at.lock() {
-            *guard = Some(std::time::Instant::now());
-        }
-        let _ = win.show();
-        let _ = win.set_focus();
-        let _ = app.emit_to(TRAY_POPUP_LABEL, "breakmark://tray-popup-opened", ());
     }
 }
 
@@ -900,7 +982,9 @@ pub fn run() {
             overlay_seq: AtomicU64::new(0),
             active_overlay_label: Mutex::new(None),
             toast_seq: AtomicU64::new(0),
+            tray_seq: AtomicU64::new(0),
             tray_opened_at: Mutex::new(None),
+            tray_reveal_requested: AtomicBool::new(false),
         })
         .setup(|app| {
             #[cfg(target_os = "macos")]
@@ -930,6 +1014,9 @@ pub fn run() {
                                 let _ = popup.destroy();
                             }
                             toggle_main_window(tray.app_handle());
+                        }
+                        TrayIconEvent::Enter { .. } => {
+                            preload_tray_popup(tray.app_handle());
                         }
                         TrayIconEvent::Click {
                             button: MouseButton::Right,
@@ -1042,7 +1129,7 @@ pub fn run() {
                         .unwrap_or(false);
                     if !within_grace {
                         let _ = window.hide();
-                        let _ = window.destroy();
+                        schedule_tray_popup_destroy(window.app_handle().clone());
                     }
                 }
             } else if window.label() == TOAST_LABEL {
@@ -1062,6 +1149,7 @@ pub fn run() {
             set_close_to_tray,
             set_timer_mode,
             reveal_main_window,
+            reveal_tray_popup,
             hide_tray_popup,
             show_os_notification,
             show_desktop_toast,

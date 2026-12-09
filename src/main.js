@@ -13,6 +13,7 @@ import {
   isTrayWindow,
   isToastWindow,
   hideTrayPopup,
+  revealTrayPopup,
   hideDesktopToast,
   emitToWindow,
   syncTrayState,
@@ -593,8 +594,11 @@ async function initTrayPopupMode() {
     await emitToWindow('main', 'breakmark://request-tray-status');
   });
 
-  // Request current status immediately on lazy creation so status pill populates on first open
+  // Request current status immediately on lazy creation, then reveal only after first frame paints
   await emitToWindow('main', 'breakmark://request-tray-status');
+  requestAnimationFrame(() => {
+    revealTrayPopup();
+  });
 }
 
 // Dedicated Custom Penpot Desktop Toast Notification Window Controller (?window=toast)

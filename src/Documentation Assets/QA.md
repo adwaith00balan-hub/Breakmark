@@ -106,6 +106,10 @@
 | **FIX-06** | Deleted dead developer simulation files and unused timer speed multipliers. | ✅ Fixed |
 | **FIX-07** | Fixed duplicate `"left"` wording in tooltips and tray menus (`"Break in 45m"`, `"Ready (45m)"`). | ✅ Fixed |
 | **FIX-08** | Cleaned up duplicates and outdated specs in [combined.md](combined.md). | ✅ Fixed |
+| **FIX-09** | Restored 3.6s red `< 60s` pulse (`edgeGlowWarningPulse`, `borderDangerPulse`, `.about-to-end::after`) when visible, paused under `body.is-window-hidden`. | ✅ Fixed |
+| **FIX-10** | Silenced low-priority in-app floating toasts in `src/core/toast.js`; only `nativeOnly` / `osNotify` fire Windows OS notifications. | ✅ Fixed |
+| **FIX-11** | Moved `#resetStatusFeedback` onto `<body>` (`z-index: 9999`, `bottom-[104px]`) as a fixed, unscrollable dark pill above the footer. | ✅ Fixed |
+| **FIX-12** | Added `preload_tray_popup` on tray hover (`TrayIconEvent::Enter`) with `tray_reveal_requested` guard, 30s auto-destroy buffer, and `is-tray-popup` early-hide in `index.html`. | ✅ Fixed |
 
 ---
 

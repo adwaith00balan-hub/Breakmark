@@ -1133,11 +1133,11 @@ body.is-window-hidden .penpot-prompt-glider {
 }
 
 .penpot-hero-card.about-to-end::after {
-  background: radial-gradient(ellipse 75% 65% at 50% 120%, 
-    rgba(255, 240, 240, 0.28) 0%, 
-    rgba(254, 59, 59, 0.32) 28%, 
-    rgba(97, 13, 13, 0.18) 55%, 
-    transparent 80%
+  background: radial-gradient(ellipse 90% 75% at 50% 120%, 
+    rgba(255, 235, 235, 0.45) 0%, 
+    rgba(254, 59, 59, 0.55) 28%, 
+    rgba(160, 18, 18, 0.35) 50%, 
+    transparent 85%
   ) !important;
   opacity: 1;
   animation: flameBreathing 3.6s ease-in-out infinite;
