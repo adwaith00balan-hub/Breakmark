@@ -478,15 +478,15 @@ fn toggle_tray_popup(app: &AppHandle, click_pos: PhysicalPosition<f64>) {
     );
 
     let target_y = if click_pos.y > (mon_pos.y as f64 + (mon_size.height as f64 / 2.0)) {
-        // Taskbar is at the bottom: place popup above taskbar
-        click_pos.y - popup_h - (6.0 * safe_scale)
+        // Taskbar is at the bottom: place popup snugly above the tray icon
+        click_pos.y - popup_h + (44.0 * safe_scale)
     } else {
         // Taskbar is at the top: place popup below taskbar
         click_pos.y + (6.0 * safe_scale)
     };
     let clamped_y = target_y.clamp(
         mon_pos.y as f64 + (8.0 * safe_scale),
-        (mon_pos.y + mon_size.height as i32) as f64 - popup_h - (8.0 * safe_scale),
+        (mon_pos.y + mon_size.height as i32) as f64 - popup_h,
     );
 
     if let Some(win) = app.get_webview_window(TRAY_POPUP_LABEL) {
