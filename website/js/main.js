@@ -511,7 +511,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const releaseModal = document.getElementById('bmReleaseModal');
   if (releaseModal) {
     const GITHUB_REPO = 'adwaith00balan-hub/BreakMark';
-    const RELEASES_FALLBACK_URL = `https://github.com/${GITHUB_REPO}/releases/latest`;
+    const RELEASES_FALLBACK_URL = `https://github.com/${GITHUB_REPO}/releases/latest/download/BreakMark_1.0.0_x64-setup.exe`;
     const RELEASES_API_URL = `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`;
 
     const osSwitcherEl = document.getElementById('bmModalOsSwitcher');
