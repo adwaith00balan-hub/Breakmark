@@ -530,7 +530,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const modalScrollBodyEl = document.getElementById('bmModalScrollBody');
 
     let currentModalOs = 'windows';
-    let releaseLookupStarted = false;
+    let releaseLookupPromise = null;
     let releaseVersionTag = 'v1.0.0';
 
     const selectLegalTab = (tabKey) => {
@@ -593,10 +593,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (downloadLinkEl) downloadLinkEl.setAttribute('href', spec.href);
     };
 
-    const resolveLatestReleaseAssets = async () => {
-      if (releaseLookupStarted) return;
-      releaseLookupStarted = true;
-      try {
+    const resolveLatestReleaseAssets = () => {
+      if (releaseLookupPromise) return releaseLookupPromise;
+      releaseLookupPromise = (async () => {
+        try {
         const res = await fetch(RELEASES_API_URL, {
           headers: { Accept: 'application/vnd.github+json' }
         });
@@ -635,6 +635,8 @@ document.addEventListener('DOMContentLoaded', () => {
       } catch {
         // Keep clean fallback link to GitHub Releases when offline or unpublished
       }
+      })();
+      return releaseLookupPromise;
     };
 
     const openReleaseModal = (mode = 'windows') => {
