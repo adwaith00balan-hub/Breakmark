@@ -510,7 +510,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Release Notes, Privacy Policy & MIT License Modal
   const releaseModal = document.getElementById('bmReleaseModal');
   if (releaseModal) {
-    const GITHUB_REPO = 'adwaith00balan-hub/Break-Reminder-App';
+    const GITHUB_REPO = 'adwaith00balan-hub/BreakMark';
     const RELEASES_FALLBACK_URL = `https://github.com/${GITHUB_REPO}/releases/latest`;
     const RELEASES_API_URL = `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`;
 
@@ -663,10 +663,34 @@ document.addEventListener('DOMContentLoaded', () => {
       document.body.style.overflow = '';
     };
 
+    const triggerDirectWindowsDownload = async () => {
+      await resolveLatestReleaseAssets();
+      const targetUrl = platformSpecs.windows.href || RELEASES_FALLBACK_URL;
+      const link = document.createElement('a');
+      link.href = targetUrl;
+      link.rel = 'noopener noreferrer';
+      if (/\.exe(\?|$)/i.test(targetUrl)) {
+        link.setAttribute('download', '');
+      } else {
+        link.target = '_blank';
+      }
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    };
+
+    // Pre-resolve latest .exe asset URL on load so Download clicks are instant
+    resolveLatestReleaseAssets();
+
     document.querySelectorAll('[data-open-release]').forEach((trigger) => {
       trigger.addEventListener('click', (e) => {
         e.preventDefault();
-        openReleaseModal(trigger.dataset.openRelease || 'windows');
+        const mode = trigger.dataset.openRelease || 'windows';
+        if (mode === 'privacy' || mode === 'license') {
+          openReleaseModal(mode);
+        } else {
+          triggerDirectWindowsDownload();
+        }
       });
     });
 

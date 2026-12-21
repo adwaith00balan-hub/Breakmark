@@ -75,7 +75,7 @@
 | **MAN-16** | `P0` | Tier 4 — Strict Lockout, Eye-Rest Nudge & 10s Exit | All monitors dim, `Alt+F4` is blocked. Pressing/holding `Esc` swaps the title to **white Eye icon + *"Rest your eyes"*** with **zero height jump**, turns the card red, and at `10s` unlocks all screens and pauses timer for `10m`. | ⏳ PENDING |
 
 ### E. Coffee Break (AFK) & Windows OS Notifications
-*All notifications below must appear as **standard Windows bottom-right notifications only** — zero floating in-app popups.*
+*All notifications below must appear as **standard Windows bottom-right notifications only** — zero floating in-app popups. They are **intentionally silent by default** in code (overriding Windows' default "Sound: ON" setting) to keep BreakMark calm and non-intrusive alongside its custom break chimes.*
 
 | ID | Priority | What to Test | Expected Experience | Status |
 | :--- | :---: | :--- | :--- | :---: |
