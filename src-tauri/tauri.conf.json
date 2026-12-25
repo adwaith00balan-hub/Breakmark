@@ -36,6 +36,7 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "createUpdaterArtifacts": true,
     "publisher": "Adwaith B",
     "copyright": "Copyright (c) 2026 Adwaith B",
     "license": "MIT",
@@ -65,6 +66,14 @@
     "macOS": {
       "minimumSystemVersion": "10.13",
       "hardenedRuntime": true
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDkzMjRDRUYxQjg2ODY2NzAKUldSd1ptaTQ4YzRrazUzNkVyUVNOUmVQWVBiai9UZTkrV0djWlZkQjRLb0R1a3ZwSE4vNzhaSEcK",
+      "endpoints": [
+        "https://github.com/adwaith00balan-hub/BreakMark/releases/latest/download/latest.json"
+      ]
     }
   }
 }

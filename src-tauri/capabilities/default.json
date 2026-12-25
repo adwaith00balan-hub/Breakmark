@@ -14,7 +14,9 @@
     "core:window:allow-start-dragging",
     "autostart:default",
     "opener:default",
-    "notification:default"
+    "notification:default",
+    "updater:default",
+    "process:default"
   ]
 }
 

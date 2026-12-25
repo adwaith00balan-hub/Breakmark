@@ -606,14 +606,21 @@
 
             <div class="penpot-settings-divider"></div>
 
-            <!-- Standalone Reset Action -->
-            <div class="pt-4 flex items-center gap-3">
+            <!-- Standalone Reset Action + Opt-in Update Check -->
+            <div class="pt-4 flex items-center gap-4">
               <button id="btnResetDefaults" type="button" class="penpot-btn-secondary"
                 style="height: 38px; padding: 0 16px; width: fit-content;"
                 title="Reset all settings to factory defaults">
                 <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-[#d4d4d8]"></i>
                 <span>Reset to Defaults</span>
               </button>
+              <label for="toggleCheckUpdates"
+                class="inline-flex items-center gap-2 cursor-pointer select-none text-[13px] text-[#a1a1aa] hover:text-white transition-colors"
+                title="Opt-in check against GitHub Releases for newer BreakMark versions (off by default)">
+                <input id="toggleCheckUpdates" type="checkbox"
+                  class="w-3.5 h-3.5 rounded-[4px] accent-[#feb635] cursor-pointer">
+                <span>Check for updates</span>
+              </label>
             </div>
           </div>
 
@@ -716,6 +723,37 @@
           <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"
             style="fill: none !important; stroke: #fe3b3b !important;"></i>
           <span>Reset</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: UPDATE AVAILABLE -->
+  <div id="modalUpdateAvailable" role="dialog" aria-modal="true" aria-labelledby="modalUpdateAvailableTitle"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-6 select-none">
+    <div class="bm-edit-phrase-card flex flex-col items-center text-center"
+      style="max-width: 460px; width: fit-content; background: var(--bm-surface-base, #0d0d0d); border-radius: var(--primitive-radius-16, 16px); padding: 38px 32px 28px 32px;">
+      <div class="bm-modal-stroke-overlay"
+        style="border-radius: inherit; opacity: 1; background: linear-gradient(180deg, rgba(255, 255, 255, 0.15) 0%, rgba(254, 182, 53, 0.18) 100%);">
+      </div>
+      <div class="flex flex-col items-center text-center gap-2">
+        <h3 id="modalUpdateAvailableTitle" class="text-[24px] font-light text-white m-0 tracking-normal text-center"
+          style="font-family: Roboto, sans-serif; line-height: 1.25;">
+          Update Available
+        </h3>
+        <p id="modalUpdateAvailableDesc"
+          class="text-[12px] text-[#999999] font-sans leading-relaxed m-0 text-center">
+          A newer version of BreakMark is ready to install.
+        </p>
+      </div>
+      <div class="flex items-center justify-center gap-3 w-full" style="margin-top: 8px;">
+        <button id="btnUpdateLater" type="button" class="bm-btn-secondary-cancel"
+          style="height: 36px; padding: 0 18px; font-size: 12px;">
+          Later
+        </button>
+        <button id="btnUpdateNow" type="button" class="penpot-btn-secondary"
+          style="width: auto; height: 36px; padding: 0 18px; font-size: 12px; gap: 6px; color: #feb635; border-color: rgba(254, 182, 53, 0.4);">
+          <span>Update Now</span>
         </button>
       </div>
     </div>

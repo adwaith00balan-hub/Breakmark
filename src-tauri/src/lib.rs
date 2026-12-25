@@ -973,6 +973,8 @@ pub fn run() {
             None,
         ))
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .manage(AppRuntimeState {
             close_to_tray: AtomicBool::new(true),
             initial_show_done: AtomicBool::new(false),
