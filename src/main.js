@@ -6,6 +6,7 @@ import { state, formatHeroCountdown, formatStatusDisplay } from './core/state.js
 import { initLocalIcons, setLucideIcon, renderIcons } from './core/icons.js';
 import { suspendAudioContext } from './core/audio.js';
 import { showToast } from './core/toast.js';
+import { initUpdaterModal, checkForAppUpdates } from './core/updater.js';
 import {
   isTauri,
   isOverlayWindow,
@@ -729,6 +730,11 @@ async function bootstrapApp() {
       document.getElementById('desktopToastCard'),
       document.querySelector('#desktopCanvas > div.pointer-events-none'),
     ].forEach((el) => el?.remove());
+
+    initUpdaterModal();
+    setTimeout(() => {
+      checkForAppUpdates();
+    }, 3000);
   }
 
   const { toggleHubWindow } = initHeader({

@@ -110,6 +110,7 @@
 | **FIX-10** | Silenced low-priority in-app floating toasts in `src/core/toast.js`; only `nativeOnly` / `osNotify` fire Windows OS notifications. | ✅ Fixed |
 | **FIX-11** | Moved `#resetStatusFeedback` onto `<body>` (`z-index: 9999`, `bottom-[104px]`) as a fixed, unscrollable dark pill above the footer. | ✅ Fixed |
 | **FIX-12** | Added `preload_tray_popup` on tray hover (`TrayIconEvent::Enter`) with `tray_reveal_requested` guard, 30s auto-destroy buffer, and `is-tray-popup` early-hide in `index.html`. | ✅ Fixed |
+| **FIX-13** | Configured `tauri-plugin-updater` + `tauri-plugin-process`, signing keys (GitHub Secrets + `tauri.conf.json` pubkey), `release.yml`, **Check for updates** checkbox (`#toggleCheckUpdates`, ON by default), and `#modalUpdateAvailable` JS `check()` / `downloadAndInstall()` / `relaunch()` flow in `src/core/updater.js`. | ✅ Fixed |
 
 ---
 

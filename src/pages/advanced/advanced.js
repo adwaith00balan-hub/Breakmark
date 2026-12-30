@@ -4,6 +4,7 @@
 import './advanced.css';
 import { state, saveSettings, resetToDefaults } from '../../core/state.js';
 import { showToast } from '../../core/toast.js';
+import { checkForAppUpdates } from '../../core/updater.js';
 import {
   isTauri,
   syncCloseToTray,
@@ -24,6 +25,7 @@ export function initAdvancedTab({ onAfkToggleChange, onResetDefaults } = {}) {
     togglePauseMedia: document.getElementById('togglePauseMedia'),
     toggleCloseToTray: document.getElementById('toggleCloseToTray'),
     toggleStartup: document.getElementById('toggleStartup'),
+    toggleCheckUpdates: document.getElementById('toggleCheckUpdates'),
     btnResetDefaults: document.getElementById('btnResetDefaults'),
     modalResetConfirm: document.getElementById('modalResetConfirm'),
     btnDismissResetModal: document.getElementById('btnDismissResetModal'),
@@ -57,6 +59,7 @@ export function initAdvancedTab({ onAfkToggleChange, onResetDefaults } = {}) {
   if (elements.togglePauseMedia) elements.togglePauseMedia.checked = !!state.pauseMediaOnBreak;
   if (elements.toggleCloseToTray) elements.toggleCloseToTray.checked = !!state.closeToTray;
   if (elements.toggleStartup) elements.toggleStartup.checked = !!state.startupLaunch;
+  if (elements.toggleCheckUpdates) elements.toggleCheckUpdates.checked = !!state.checkForUpdates;
   syncAfkSubpanelState();
 
   if (desktopTauri) {
@@ -156,6 +159,17 @@ export function initAdvancedTab({ onAfkToggleChange, onResetDefaults } = {}) {
         if (!ok) {
           showToast("Could not update OS startup registration.", "alert-triangle", "amber");
         }
+      }
+    });
+  }
+
+  if (elements.toggleCheckUpdates) {
+    elements.toggleCheckUpdates.addEventListener('change', (e) => {
+      const next = !!e.target.checked;
+      state.checkForUpdates = next;
+      saveSettings();
+      if (next) {
+        checkForAppUpdates();
       }
     });
   }
@@ -322,6 +336,7 @@ export function initAdvancedTab({ onAfkToggleChange, onResetDefaults } = {}) {
       if (elements.togglePauseMedia) elements.togglePauseMedia.checked = !!state.pauseMediaOnBreak;
       if (elements.toggleCloseToTray) elements.toggleCloseToTray.checked = !!state.closeToTray;
       if (elements.toggleStartup) elements.toggleStartup.checked = !!state.startupLaunch;
+      if (elements.toggleCheckUpdates) elements.toggleCheckUpdates.checked = !!state.checkForUpdates;
       syncAfkSubpanelState();
 
       if (desktopTauri) {

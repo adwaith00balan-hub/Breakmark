@@ -32,6 +32,7 @@ export const state = {
   pauseMediaOnBreak: false,
   closeToTray: true,
   startupLaunch: true,
+  checkForUpdates: true,
 
   // Break session runtime
   activeBreakTier: null,
@@ -90,6 +91,7 @@ export function loadSettings() {
     if (typeof saved.pauseMediaOnBreak === 'boolean') state.pauseMediaOnBreak = saved.pauseMediaOnBreak;
     if (typeof saved.closeToTray === 'boolean') state.closeToTray = saved.closeToTray;
     if (typeof saved.startupLaunch === 'boolean') state.startupLaunch = saved.startupLaunch;
+    if (typeof saved.checkForUpdates === 'boolean') state.checkForUpdates = saved.checkForUpdates;
   } catch (_) {
     // Ignore storage read/parse errors
   }
@@ -114,6 +116,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   pauseMediaOnBreak: false,
   closeToTray: true,
   startupLaunch: true,
+  checkForUpdates: true,
 });
 
 export function resetToDefaults() {
@@ -136,6 +139,7 @@ export function resetToDefaults() {
   state.pauseMediaOnBreak = DEFAULT_SETTINGS.pauseMediaOnBreak;
   state.closeToTray = DEFAULT_SETTINGS.closeToTray;
   state.startupLaunch = DEFAULT_SETTINGS.startupLaunch;
+  state.checkForUpdates = DEFAULT_SETTINGS.checkForUpdates;
   saveSettings();
 }
 
@@ -158,6 +162,7 @@ export function saveSettings() {
       pauseMediaOnBreak: state.pauseMediaOnBreak,
       closeToTray: state.closeToTray,
       startupLaunch: state.startupLaunch,
+      checkForUpdates: state.checkForUpdates,
     };
     localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(payload));
   } catch (_) {

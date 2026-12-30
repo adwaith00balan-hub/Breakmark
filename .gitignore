@@ -17,5 +17,8 @@ video/
 *.avi
 *.mkv
 
-# Framer Case Study (Local Portfolio Assets Only - Excluded from Git)
+# Framer Case Study & Showcase Video (Local Portfolio Assets Only - Excluded from Git)
 Framer Case Study/
+Product Showcase Video/
+*.key
+*.pem
