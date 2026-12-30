@@ -70,7 +70,7 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDkzMjRDRUYxQjg2ODY2NzAKUldSd1ptaTQ4YzRrazUzNkVyUVNOUmVQWVBiai9UZTkrV0djWlZkQjRLb0R1a3ZwSE4vNzhaSEcK",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEIxQkMzRjJBOEY4N0UzN0QKUldSOTQ0ZVBLais4c1NaNE95bEtxZSt1elhGNHFjYzhNYTc1bXNQcXBUZTI0bkx4MW5abkNKUlIK",
       "endpoints": [
         "https://github.com/adwaith00balan-hub/BreakMark/releases/latest/download/latest.json"
       ]
