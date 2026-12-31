@@ -6,6 +6,25 @@ import { initTierShowcase } from './tier-showcase.js';
 document.addEventListener('DOMContentLoaded', () => {
   initTierShowcase();
 
+  // Dark-Mode Cursor Spotlight Hover (Strictly Navbar & Footer Canopies Only)
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('.nav-canopy-shell, .footer-canopy-shell').forEach((shell) => {
+      const updateSpot = (e) => {
+        const rect = shell.getBoundingClientRect();
+        shell.style.setProperty('--spot-x', `${(e.clientX - rect.left).toFixed(1)}px`);
+        shell.style.setProperty('--spot-y', `${(e.clientY - rect.top).toFixed(1)}px`);
+      };
+      shell.addEventListener('pointerenter', (e) => {
+        updateSpot(e);
+        shell.style.setProperty('--spot-opacity', '1');
+      });
+      shell.addEventListener('pointermove', updateSpot, { passive: true });
+      shell.addEventListener('pointerleave', () => {
+        shell.style.setProperty('--spot-opacity', '0');
+      });
+    });
+  }
+
   // On-Appear Scroll Reveal (Idle Narrative & Closing Section)
   document.documentElement.classList.add('bm-anim-ready');
   const scrollReveals = Array.from(document.querySelectorAll('.bm-reveal'));

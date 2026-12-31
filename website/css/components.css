@@ -112,6 +112,83 @@
   pointer-events: none;
 }
 
+.canopy-spot-fill {
+  display: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-canopy-shell > :not(.canopy-spot-fill),
+  .footer-canopy-shell > :not(.canopy-spot-fill) {
+    position: relative;
+    z-index: 1;
+  }
+
+  .canopy-spot-fill {
+    display: block;
+    background: radial-gradient(
+      var(--spot-fill-r, 240px) circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      rgba(255, 228, 193, 0.05) 0%,
+      rgba(255, 159, 32, 0.024) 40%,
+      transparent 72%
+    );
+    opacity: var(--spot-opacity, 0);
+    transition: opacity 0.28s ease;
+  }
+
+  .footer-canopy-shell .canopy-spot-fill {
+    --spot-fill-r: 360px;
+  }
+
+  .nav-canopy-shell::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 0 1.5px 1.5px 1.5px;
+    background: radial-gradient(
+      240px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      rgba(255, 255, 255, 0.92) 0%,
+      rgba(255, 224, 182, 0.72) 24%,
+      rgba(255, 175, 58, 0.42) 52%,
+      transparent 78%
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: var(--spot-opacity, 0);
+    transition: opacity 0.28s ease;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .footer-canopy-shell::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.75px 1.75px 0 1.75px;
+    background: radial-gradient(
+      380px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      rgba(255, 255, 255, 0.90) 0%,
+      rgba(255, 224, 182, 0.70) 24%,
+      rgba(255, 175, 58, 0.42) 54%,
+      transparent 80%
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: var(--spot-opacity, 0);
+    transition: opacity 0.28s ease;
+    pointer-events: none;
+    z-index: 2;
+  }
+}
+
 /* --------------------------------------------------------------------------
    2. Specular Amber Action Buttons (Strictly 6px App DNA Radius)
    -------------------------------------------------------------------------- */
@@ -412,6 +489,19 @@
   transform: rotateY(0deg);
 }
 
+.card-stroke-glow-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 25;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: rotateY(0deg);
+}
+
 .flip-face-back {
   position: absolute;
   inset: 0;
@@ -450,43 +540,82 @@
     height: auto;
     transform-style: flat;
   }
-  .flip-face-back {
+  .flip-face-back,
+  .card-stroke-glow-svg {
     display: none;
   }
 }
 
-/* Authentic 520 × 669px BreakMark Timer Window Shell (Parent dissolves around Selector) */
+/* Authentic 520 × 669px BreakMark Timer Window Shell (Two-part physical tuck into Selector) */
 .live-app-window {
   position: relative;
   width: 520px;
   height: 669px;
-  background: #0d0d0d;
+  background: transparent;
   border-radius: 16px;
-  box-shadow:
-    0 36px 96px rgba(0, 0, 0, 0.94),
-    0 12px 40px rgba(254, 182, 53, 0.08);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  overflow: hidden;
+  overflow: visible;
   user-select: none;
   flex-shrink: 0;
   will-change: transform, opacity;
 }
 
-.live-app-window::before {
+.card-shell-frame {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: #0d0d0d;
+  border-radius: 16px;
+  box-shadow:
+    0 18px 54px rgba(0, 0, 0, 0.58),
+    0 0 46px rgba(255, 159, 32, 0.16),
+    0 0 110px rgba(179, 113, 26, 0.12);
+  pointer-events: none;
+  z-index: 0;
+  will-change: top, right, bottom, left, border-radius;
+}
+
+.card-shell-frame::before {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
   padding: 1.5px;
-  opacity: var(--live-window-stroke-alpha, 1);
   background: var(--bm-glass-card-border);
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   pointer-events: none;
-  z-index: 20;
+}
+
+/* Top & Bottom drawer pockets meet at the EXACT vertical center of #cardInnerSelectorBar (28.5px overlap each) */
+.card-tuck-slot {
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  border-radius: 0;
+}
+
+.card-tuck-slot--top {
+  padding-bottom: 28.5px;
+  margin-bottom: -28.5px;
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+}
+
+.card-tuck-slot--bottom {
+  padding-top: 28.5px;
+  margin-top: -28.5px;
+  border-bottom-left-radius: 16px;
+  border-bottom-right-radius: 16px;
+}
+
+.card-tuck-inner {
+  will-change: transform;
 }
 
 @media (min-width: 1024px) {
@@ -726,9 +855,10 @@
   background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.2) 30%, rgba(255, 255, 255, 0.2) 70%, transparent 100%);
 }
 
-/* Parent-Card Child Selector Bar (Retains clarity as parent window dissolves) */
+/* Parent-Card Child Selector Bar (Sits in front of the split line as top & bottom tuck behind it) */
 .transition-tier-focus {
   position: relative;
+  z-index: 15;
 }
 
 .dim-on-extract {
@@ -848,11 +978,10 @@ body.nav-is-hidden {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(13, 13, 13, 0.96) 0%, rgba(13, 13, 13, 0.85) 75%, rgba(13, 13, 13, 0) 100%);
+  background: transparent;
   pointer-events: none;
   z-index: 1;
-  opacity: 1;
-  transition: opacity 0.2s ease;
+  opacity: 0;
 }
 
 .tiers-sticky-bar.is-selector-hidden::before {
@@ -939,9 +1068,12 @@ body.nav-is-hidden {
 }
 
 .tier-visual-canvas--ambient {
+  width: 100%;
+  max-width: 100%;
   min-height: 230px;
   aspect-ratio: 16 / 9.2;
   padding: 0;
+  overflow: hidden;
 }
 
 @media (min-width: 1024px) {

@@ -7,6 +7,14 @@
   <title>BreakMark — Desktop Focus & Eye Relief Utility</title>
   <meta name="description"
     content="Simple timers to keep your eyes and posture in check. Built to help you take breaks without breaking your focus." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="BreakMark — Desktop Focus & Eye Relief Utility" />
+  <meta property="og:description"
+    content="Simple timers to keep your eyes and posture in check. Built to help you take breaks without breaking your focus." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="BreakMark — Desktop Focus & Eye Relief Utility" />
+  <meta name="twitter:description"
+    content="Simple timers to keep your eyes and posture in check. Built to help you take breaks without breaking your focus." />
   <link rel="icon" type="image/svg+xml" href="assets/Desktop.svg" />
 
   <!-- Tailwind CSS Engine -->
@@ -63,6 +71,7 @@
       <div class="nav-canopy-glow" aria-hidden="true"></div>
 
       <div class="nav-canopy-shell">
+        <div class="canopy-spot-fill" aria-hidden="true"></div>
         <!-- Unaltered Combined Official Brand Asset (Title bar.svg) -->
         <a href="#" class="md:justify-self-start flex items-center hover:opacity-90 transition-opacity shrink-0"
           aria-label="BreakMark Home">
@@ -81,7 +90,7 @@
 
         <!-- Right Action Button (Strictly 6px App DNA Radius) -->
         <div class="md:justify-self-end flex items-center gap-2.5">
-          <a href="https://github.com/adwaith00balan-hub/BreakMark/releases/latest/download/BreakMark_1.0.0_x64-setup.exe" target="_blank" rel="noopener noreferrer" class="btn-primary btn-primary-compact">
+          <a href="https://github.com/adwaith00balan-hub/BreakMark/releases/latest/download/BreakMark_1.0.0_x64-setup.exe" target="_blank" rel="noopener noreferrer" class="hidden md:inline-flex btn-primary btn-primary-compact">
             <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 88 88" fill="none" aria-hidden="true">
               <path
                 d="M0 12.402L37.337 7.218V41.76H0V12.402ZM41.76 6.51L88 0V41.76H41.76V6.51ZM0 46.24H37.337V80.782L0 75.598V46.24ZM41.76 46.24H88V88L41.76 81.49V46.24Z"
@@ -108,6 +117,15 @@
         <a href="#idle" class="text-white hover:text-brand py-1">Idle Detection</a>
         <a href="https://docs.google.com/forms/d/e/1FAIpQLSePGFrPf4VnalLS0U31Q-cFkSMSUaFuYY1ei-5PxU-Qxbpxbw/viewform"
           target="_blank" rel="noopener noreferrer" class="text-white hover:text-brand py-1">Feedback</a>
+        <a href="https://github.com/adwaith00balan-hub/BreakMark/releases/latest/download/BreakMark_1.0.0_x64-setup.exe"
+          target="_blank" rel="noopener noreferrer" class="btn-primary btn-primary-compact w-full mt-1">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 88 88" fill="none" aria-hidden="true">
+            <path
+              d="M0 12.402L37.337 7.218V41.76H0V12.402ZM41.76 6.51L88 0V41.76H41.76V6.51ZM0 46.24H37.337V80.782L0 75.598V46.24ZM41.76 46.24H88V88L41.76 81.49V46.24Z"
+              fill="currentColor" />
+          </svg>
+          <span>Download for Windows 10/11</span>
+        </a>
       </div>
     </div>
   </header>
@@ -116,14 +134,14 @@
   <!-- =========================================================================
        2. HERO SECTION & FULL-BLEED EDGE-TO-EDGE PRODUCTIVITY U-CURVE
        ========================================================================= -->
-  <section class="page-fluid pt-[132px] pb-[78px] relative z-10 overflow-x-clip">
+  <section class="page-fluid pt-[108px] md:pt-[132px] pb-12 md:pb-[78px] relative z-10 overflow-x-clip">
     <div class="hero-u-stage">
 
       <!-- Outward Screen-1 Timer Card Amber Glow Flowing Downward from U Trough -->
       <div class="u-glow-radiator" aria-hidden="true"></div>
 
       <!-- Single Continuous Edge-to-Edge Productivity U-Curve SVG (No Seams, Radial Screen 1 Spotlight + Halo) -->
-      <svg id="heroUSvg" class="hero-u-svg-layer" viewBox="0 0 1440 460" preserveAspectRatio="none" aria-hidden="true">
+      <svg id="heroUSvg" class="hidden md:block hero-u-svg-layer" viewBox="0 0 1440 460" preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <!-- Static Line Optical Stroke (App Screen 1 Timer Card Borders & Amber Stops: Zero Harsh Red) -->
           <linearGradient id="uCurveStrokeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -283,151 +301,167 @@
         <div id="transitionFlipCard" class="transition-flip-card">
           <div id="liveAppWindow" class="live-app-window flip-face-front">
 
-            <!-- 1. Native Window TitleBar (40px) -->
-            <div class="h-10 px-6 flex items-center justify-between shrink-0 dim-on-extract">
-              <img src="assets/Title bar.svg" alt="BreakMark" class="h-4 w-auto select-none pointer-events-none" />
-              <div class="flex items-center gap-3 text-white/60">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path d="M5 12h14" />
-                </svg>
-                <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <rect x="3" y="3" width="18" height="18" rx="2" />
-                </svg>
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path d="M18 6L6 18M6 6l12 12" />
-                </svg>
+            <!-- Shrinking Card Background & Border Frame (moves in lockstep with top/bottom tuck) -->
+            <div id="cardShellFrame" class="card-shell-frame" aria-hidden="true"></div>
+
+            <!-- TOP HALF DRAWER (Clips cleanly at vertical center of Intervention Tier bar) -->
+            <div class="card-tuck-slot card-tuck-slot--top">
+              <div id="cardTopHalf" class="card-tuck-inner">
+                <!-- 1. Native Window TitleBar (40px) -->
+                <div class="h-10 px-6 flex items-center justify-between shrink-0 dim-on-extract">
+                  <img src="assets/Title bar.svg" alt="BreakMark" class="h-4 w-auto select-none pointer-events-none" />
+                  <div class="flex items-center gap-3 text-white/60">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path d="M5 12h14" />
+                    </svg>
+                    <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <rect x="3" y="3" width="18" height="18" rx="2" />
+                    </svg>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path d="M18 6L6 18M6 6l12 12" />
+                    </svg>
+                  </div>
+                </div>
+
+                <!-- 2. 3-Tab Switcher Navigation (50px) -->
+                <div class="app-tab-nav shrink-0 dim-on-extract">
+                  <div class="app-tab-btn active">
+                    <svg class="w-[17px] h-[17px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <circle cx="12" cy="12" r="10" />
+                      <polyline points="12 6 12 12 16 14" />
+                    </svg>
+                    <span>Timer</span>
+                  </div>
+                  <div class="app-tab-btn">
+                    <svg class="w-[17px] h-[17px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                      <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                    </svg>
+                    <span>Sounds &amp; Alerts</span>
+                  </div>
+                  <div class="app-tab-btn">
+                    <svg class="w-[17px] h-[17px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <line x1="4" y1="21" x2="4" y2="14" />
+                      <line x1="4" y1="10" x2="4" y2="3" />
+                      <line x1="12" y1="21" x2="12" y2="12" />
+                      <line x1="12" y1="8" x2="12" y2="3" />
+                      <line x1="20" y1="21" x2="20" y2="16" />
+                      <line x1="20" y1="12" x2="20" y2="3" />
+                    </svg>
+                    <span>Advanced</span>
+                  </div>
+                  <div class="app-tab-glider"></div>
+                </div>
+
+                <!-- 3a. Top Timer Tab Body -->
+                <div class="px-4 sm:px-6 pt-6 flex flex-col justify-start">
+                  <!-- Hero Amber Countdown Card (472 × 132px) -->
+                  <div class="app-hero-card dim-on-extract mb-6">
+                    <div class="app-hero-clock">45 : 00</div>
+                    <div class="app-status-pill">Ready to focus</div>
+                  </div>
+
+                  <!-- INTERVENTION TIER Label -->
+                  <div class="app-section-label dim-on-extract">INTERVENTION TIER</div>
+                </div>
               </div>
             </div>
 
-            <!-- 2. 3-Tab Switcher Navigation (50px) -->
-            <div class="app-tab-nav shrink-0 dim-on-extract">
-              <div class="app-tab-btn active">
-                <svg class="w-[17px] h-[17px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <circle cx="12" cy="12" r="10" />
-                  <polyline points="12 6 12 12 16 14" />
-                </svg>
-                <span>Timer</span>
+            <!-- CENTER ANCHOR: INTERVENTION TIER SELECTOR BAR (Sits on top of the split line) -->
+            <div class="transition-tier-focus px-4 sm:px-6 shrink-0">
+              <div id="cardInnerSelectorBar" class="penpot-tier-container">
+                <div class="penpot-tier-glider" style="transform: translateX(0);"></div>
+                <div class="penpot-tier-item active">Ambient</div>
+                <div class="penpot-tier-item">Popup</div>
+                <div class="penpot-tier-item">Timed</div>
+                <div class="penpot-tier-item">Strict</div>
               </div>
-              <div class="app-tab-btn">
-                <svg class="w-[17px] h-[17px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-                </svg>
-                <span>Sounds &amp; Alerts</span>
-              </div>
-              <div class="app-tab-btn">
-                <svg class="w-[17px] h-[17px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <line x1="4" y1="21" x2="4" y2="14" />
-                  <line x1="4" y1="10" x2="4" y2="3" />
-                  <line x1="12" y1="21" x2="12" y2="12" />
-                  <line x1="12" y1="8" x2="12" y2="3" />
-                  <line x1="20" y1="21" x2="20" y2="16" />
-                  <line x1="20" y1="12" x2="20" y2="3" />
-                </svg>
-                <span>Advanced</span>
-              </div>
-              <div class="app-tab-glider"></div>
             </div>
 
-            <!-- 3. Timer Tab Body (472px Inner Column) -->
-            <div class="flex-1 px-4 sm:px-6 pt-6 pb-4 flex flex-col justify-start">
-
-              <!-- Hero Amber Countdown Card (472 × 132px) -->
-              <div class="app-hero-card dim-on-extract mb-6">
-                <div class="app-hero-clock">45 : 00</div>
-                <div class="app-status-pill">Ready to focus</div>
-              </div>
-
-              <!-- INTERVENTION TIER SECTION (Child Selector rises with Parent Card as Parent dissolves) -->
-              <div class="transition-tier-focus mb-6">
-                <div class="app-section-label dim-on-extract">INTERVENTION TIER</div>
-                <div id="cardInnerSelectorBar" class="penpot-tier-container">
-                  <div class="penpot-tier-glider" style="transform: translateX(0);"></div>
-                  <div class="penpot-tier-item active">Ambient</div>
-                  <div class="penpot-tier-item">Popup</div>
-                  <div class="penpot-tier-item">Timed</div>
-                  <div class="penpot-tier-item">Strict</div>
-                </div>
-              </div>
-
-              <!-- WORK DURATION ROW -->
-              <div class="mb-6 dim-on-extract">
-                <div class="app-section-label">WORK DURATION</div>
-                <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
-                  <div class="flex items-center gap-2 sm:gap-3">
-                    <div class="flex items-center gap-1.5">
-                      <div class="app-digit-well">00</div>
-                      <span class="text-[11px] text-white/40">hrs</span>
-                    </div>
-                    <span class="text-white/40 font-bold text-[12px]">:</span>
-                    <div class="flex items-center gap-1.5">
-                      <div class="app-digit-well">45</div>
-                      <span class="text-[11px] text-white/40">min</span>
+            <!-- BOTTOM HALF DRAWER (Clips cleanly at vertical center of Intervention Tier bar) -->
+            <div class="card-tuck-slot card-tuck-slot--bottom flex-1 flex flex-col justify-between">
+              <div id="cardBottomHalf" class="card-tuck-inner flex-1 flex flex-col justify-between">
+                <!-- 3b. Bottom Timer Tab Body -->
+                <div class="px-4 sm:px-6 pt-6 pb-4 flex flex-col justify-start">
+                  <!-- WORK DURATION ROW -->
+                  <div class="mb-6 dim-on-extract">
+                    <div class="app-section-label">WORK DURATION</div>
+                    <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
+                      <div class="flex items-center gap-2 sm:gap-3">
+                        <div class="flex items-center gap-1.5">
+                          <div class="app-digit-well">00</div>
+                          <span class="text-[11px] text-white/40">hrs</span>
+                        </div>
+                        <span class="text-white/40 font-bold text-[12px]">:</span>
+                        <div class="flex items-center gap-1.5">
+                          <div class="app-digit-well">45</div>
+                          <span class="text-[11px] text-white/40">min</span>
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-[5px] sm:gap-[6px]">
+                        <div class="app-preset-chip">15m</div>
+                        <div class="app-preset-chip">30m</div>
+                        <div class="app-preset-chip active">45m</div>
+                        <div class="app-preset-chip">60m</div>
+                      </div>
                     </div>
                   </div>
-                  <div class="flex items-center gap-[5px] sm:gap-[6px]">
-                    <div class="app-preset-chip">15m</div>
-                    <div class="app-preset-chip">30m</div>
-                    <div class="app-preset-chip active">45m</div>
-                    <div class="app-preset-chip">60m</div>
-                  </div>
-                </div>
-              </div>
 
-              <!-- BREAK DURATION ROW -->
-              <div class="dim-on-extract">
-                <div class="app-section-label">BREAK DURATION</div>
-                <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
-                  <div class="flex items-center gap-2 sm:gap-3">
-                    <div class="flex items-center gap-1.5">
-                      <div class="app-digit-well">03</div>
-                      <span class="text-[11px] text-white/40">min</span>
+                  <!-- BREAK DURATION ROW -->
+                  <div class="dim-on-extract">
+                    <div class="app-section-label">BREAK DURATION</div>
+                    <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
+                      <div class="flex items-center gap-2 sm:gap-3">
+                        <div class="flex items-center gap-1.5">
+                          <div class="app-digit-well">03</div>
+                          <span class="text-[11px] text-white/40">min</span>
+                        </div>
+                        <span class="text-white/40 font-bold text-[12px]">:</span>
+                        <div class="flex items-center gap-1.5">
+                          <div class="app-digit-well">00</div>
+                          <span class="text-[11px] text-white/40">sec</span>
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-[5px] sm:gap-[6px]">
+                        <div class="app-preset-chip">30s</div>
+                        <div class="app-preset-chip active">3m</div>
+                        <div class="app-preset-chip">5m</div>
+                        <div class="app-preset-chip">10m</div>
+                      </div>
                     </div>
-                    <span class="text-white/40 font-bold text-[12px]">:</span>
-                    <div class="flex items-center gap-1.5">
-                      <div class="app-digit-well">00</div>
-                      <span class="text-[11px] text-white/40">sec</span>
+                  </div>
+                </div>
+
+                <!-- 4. Fixed Footer Action Dock (76px) -->
+                <div class="dim-on-extract shrink-0">
+                  <div class="app-footer-separator"></div>
+                  <div class="h-[76px] px-4 sm:px-6 flex items-center justify-between gap-2">
+                    <div
+                      class="btn-secondary h-[44px] flex-1 sm:flex-none sm:w-[144px] px-2 sm:px-0 text-[11px] sm:text-[12px] pointer-events-none">
+                      <svg class="w-4 h-4 text-[#d4d4d8] shrink-0" fill="none" stroke="currentColor" stroke-width="2"
+                        viewBox="0 0 24 24">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
+                      <span class="truncate">Preview Break</span>
+                    </div>
+                    <div
+                      class="btn-secondary h-[44px] flex-1 sm:flex-none sm:w-[102px] px-2 sm:px-0 text-[11px] sm:text-[11.5px] pointer-events-none">
+                      <svg class="w-4 h-4 text-[#d4d4d8] shrink-0" fill="none" stroke="currentColor" stroke-width="2"
+                        viewBox="0 0 24 24">
+                        <rect x="6" y="4" width="4" height="16" />
+                        <rect x="14" y="4" width="4" height="16" />
+                      </svg>
+                      <span>Pause</span>
+                    </div>
+                    <div
+                      class="btn-primary h-[44px] flex-1 sm:flex-none sm:w-[138px] px-2 sm:px-0 text-[11px] sm:text-[12px] pointer-events-none">
+                      <svg class="w-3.5 h-3.5 fill-current shrink-0" viewBox="0 0 24 24">
+                        <polygon points="5 3 19 12 5 21 5 3" />
+                      </svg>
+                      <span class="truncate">Start Session</span>
                     </div>
                   </div>
-                  <div class="flex items-center gap-[5px] sm:gap-[6px]">
-                    <div class="app-preset-chip">30s</div>
-                    <div class="app-preset-chip active">3m</div>
-                    <div class="app-preset-chip">5m</div>
-                    <div class="app-preset-chip">10m</div>
-                  </div>
-                </div>
-              </div>
-
-            </div>
-
-            <!-- 4. Fixed Footer Action Dock (76px) -->
-            <div class="dim-on-extract shrink-0">
-              <div class="app-footer-separator"></div>
-              <div class="h-[76px] px-4 sm:px-6 flex items-center justify-between gap-2 bg-[#0d0d0d]">
-                <div
-                  class="btn-secondary h-[44px] flex-1 sm:flex-none sm:w-[144px] px-2 sm:px-0 text-[11px] sm:text-[12px] pointer-events-none">
-                  <svg class="w-4 h-4 text-[#d4d4d8] shrink-0" fill="none" stroke="currentColor" stroke-width="2"
-                    viewBox="0 0 24 24">
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                    <circle cx="12" cy="12" r="3" />
-                  </svg>
-                  <span class="truncate">Preview Break</span>
-                </div>
-                <div
-                  class="btn-secondary h-[44px] flex-1 sm:flex-none sm:w-[102px] px-2 sm:px-0 text-[11px] sm:text-[11.5px] pointer-events-none">
-                  <svg class="w-4 h-4 text-[#d4d4d8] shrink-0" fill="none" stroke="currentColor" stroke-width="2"
-                    viewBox="0 0 24 24">
-                    <rect x="6" y="4" width="4" height="16" />
-                    <rect x="14" y="4" width="4" height="16" />
-                  </svg>
-                  <span>Pause</span>
-                </div>
-                <div
-                  class="btn-primary h-[44px] flex-1 sm:flex-none sm:w-[138px] px-2 sm:px-0 text-[11px] sm:text-[12px] pointer-events-none">
-                  <svg class="w-3.5 h-3.5 fill-current shrink-0" viewBox="0 0 24 24">
-                    <polygon points="5 3 19 12 5 21 5 3" />
-                  </svg>
-                  <span class="truncate">Start Session</span>
                 </div>
               </div>
             </div>
@@ -439,6 +473,79 @@
             <img src="assets/Desktop.svg" alt=""
               class="w-20 h-20 opacity-90 drop-shadow-2xl select-none pointer-events-none" />
           </div>
+
+          <!-- Dedicated Scroll-Driven Counterclockwise Specular Stroke Glow (Sibling so bloom is never clipped) -->
+          <svg id="cardStrokeSvg" class="card-stroke-glow-svg" viewBox="0 0 520 669" aria-hidden="true">
+            <defs>
+              <radialGradient id="cardRadialRimGrad" gradientUnits="userSpaceOnUse" cx="504" cy="0.75" r="224">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1" />
+                <stop offset="18%" stop-color="#FFE4C1" stop-opacity="0.96" />
+                <stop offset="38%" stop-color="#FF9F20" stop-opacity="0.88" />
+                <stop offset="64%" stop-color="#B3711A" stop-opacity="0.48" />
+                <stop offset="86%" stop-color="#422D11" stop-opacity="0.16" />
+                <stop offset="100%" stop-color="#191919" stop-opacity="0" />
+              </radialGradient>
+
+              <radialGradient id="cardRadialMidGrad" gradientUnits="userSpaceOnUse" cx="504" cy="0.75" r="296">
+                <stop offset="0%" stop-color="#FFE4C1" stop-opacity="0.90" />
+                <stop offset="30%" stop-color="#FF9F20" stop-opacity="0.74" />
+                <stop offset="58%" stop-color="#B3711A" stop-opacity="0.38" />
+                <stop offset="85%" stop-color="#422D11" stop-opacity="0.12" />
+                <stop offset="100%" stop-color="#191919" stop-opacity="0" />
+              </radialGradient>
+
+              <radialGradient id="cardRadialHaloGrad" gradientUnits="userSpaceOnUse" cx="504" cy="0.75" r="240">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.26" />
+                <stop offset="22%" stop-color="#FFE4C1" stop-opacity="0.22" />
+                <stop offset="44%" stop-color="#FF9F20" stop-opacity="0.19" />
+                <stop offset="68%" stop-color="#B3711A" stop-opacity="0.10" />
+                <stop offset="100%" stop-color="#191919" stop-opacity="0" />
+              </radialGradient>
+
+              <filter id="cardBloomOuter" filterUnits="userSpaceOnUse" x="-340" y="-340" width="1200" height="1349">
+                <feGaussianBlur stdDeviation="26" />
+              </filter>
+              <filter id="cardBloomMid" filterUnits="userSpaceOnUse" x="-340" y="-340" width="1200" height="1349">
+                <feGaussianBlur stdDeviation="10" />
+              </filter>
+              <filter id="cardCoreBlur" filterUnits="userSpaceOnUse" x="-340" y="-340" width="1200" height="1349">
+                <feGaussianBlur stdDeviation="0.9" />
+              </filter>
+            </defs>
+
+            <circle id="cardRadialHalo" cx="504" cy="0.75" r="240" fill="url(#cardRadialHaloGrad)" filter="url(#cardBloomOuter)" opacity="0" />
+
+            <g id="cardRadialBloomGroup" opacity="0">
+              <path
+                id="cardStrokeMeasurePath"
+                class="card-stroke-path"
+                d="M 519.25 653 L 519.25 16 A 15.25 15.25 0 0 0 504 0.75 L 16 0.75 A 15.25 15.25 0 0 0 0.75 16 L 0.75 653 A 15.25 15.25 0 0 0 16 668.25 L 504 668.25 A 15.25 15.25 0 0 0 519.25 653 Z"
+                fill="none"
+                stroke="url(#cardRadialMidGrad)"
+                stroke-width="34"
+                opacity="0.66"
+                filter="url(#cardBloomOuter)"
+              />
+              <path
+                class="card-stroke-path"
+                d="M 519.25 653 L 519.25 16 A 15.25 15.25 0 0 0 504 0.75 L 16 0.75 A 15.25 15.25 0 0 0 0.75 16 L 0.75 653 A 15.25 15.25 0 0 0 16 668.25 L 504 668.25 A 15.25 15.25 0 0 0 519.25 653 Z"
+                fill="none"
+                stroke="url(#cardRadialRimGrad)"
+                stroke-width="13"
+                opacity="0.90"
+                filter="url(#cardBloomMid)"
+              />
+              <path
+                class="card-stroke-path"
+                d="M 519.25 653 L 519.25 16 A 15.25 15.25 0 0 0 504 0.75 L 16 0.75 A 15.25 15.25 0 0 0 0.75 16 L 0.75 653 A 15.25 15.25 0 0 0 16 668.25 L 504 668.25 A 15.25 15.25 0 0 0 519.25 653 Z"
+                fill="none"
+                stroke="url(#cardRadialRimGrad)"
+                stroke-width="3.2"
+                opacity="0.98"
+                filter="url(#cardCoreBlur)"
+              />
+            </g>
+          </svg>
         </div>
       </div>
 
@@ -449,7 +556,7 @@
   <!-- =========================================================================
        4. TIERS STAGE (STICKY TOP SELECTOR + FRAMELESS 30% LEFT + 70% STACKING GIFs)
        ========================================================================= -->
-  <section id="tiers" class="page-fluid tiers-section-overlap pt-4 pb-[144px] relative z-20">
+  <section id="tiers" class="page-fluid tiers-section-overlap pt-4 pb-16 lg:pb-[144px] relative z-20">
 
     <!-- Sticky Top Tier Selector Bar (Directly Handed Off from Timer Tab) -->
     <div class="tiers-sticky-bar">
@@ -863,7 +970,7 @@
   <!-- =========================================================================
        5. SMART IDLE DETECTION (50 / 50 SPLIT — REAL APP ASSET IN GLASS SHELL)
        ========================================================================= -->
-  <section id="idle" class="page-fluid py-[128px] relative border-t border-white/5">
+  <section id="idle" class="page-fluid py-16 lg:py-[128px] relative border-t border-white/5">
     <div class="site-container flex flex-col lg:flex-row items-center justify-between gap-12 lg:gap-16">
 
       <!-- Left Narrative (Finalized Copy, Roboto Regular) -->
@@ -950,7 +1057,7 @@
   <!-- =========================================================================
        6. CLOSING ACTION BLOCK (RE-CONVERSION)
        ========================================================================= -->
-  <section id="closing" class="page-fluid py-[140px] relative z-20 border-t border-white/5">
+  <section id="closing" class="page-fluid py-20 lg:py-[140px] relative z-20 border-t border-white/5">
     <div class="closing-ambient-glow" aria-hidden="true"></div>
 
     <div class="site-container flex flex-col items-center text-center">
@@ -960,9 +1067,9 @@
       </h2>
 
       <!-- Dual Action Cluster (Strictly 6px Radius) -->
-      <div class="bm-reveal flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto"
+      <div class="bm-reveal flex flex-col sm:flex-row items-center gap-4 w-auto"
         style="--bm-reveal-index: 1;">
-        <a href="https://github.com/adwaith00balan-hub/BreakMark/releases/latest/download/BreakMark_1.0.0_x64-setup.exe" target="_blank" rel="noopener noreferrer" class="btn-primary btn-primary-lg w-full sm:w-auto">
+        <a href="https://github.com/adwaith00balan-hub/BreakMark/releases/latest/download/BreakMark_1.0.0_x64-setup.exe" target="_blank" rel="noopener noreferrer" class="btn-primary btn-primary-lg w-[260px] sm:w-auto">
           <svg class="w-4 h-4 shrink-0" viewBox="0 0 88 88" fill="none" aria-hidden="true">
             <path
               d="M0 12.402L37.337 7.218V41.76H0V12.402ZM41.76 6.51L88 0V41.76H41.76V6.51ZM0 46.24H37.337V80.782L0 75.598V46.24ZM41.76 46.24H88V88L41.76 81.49V46.24Z"
@@ -971,7 +1078,7 @@
           <span>Download for Windows 10/11</span>
         </a>
         <a href="https://docs.google.com/forms/d/e/1FAIpQLSePGFrPf4VnalLS0U31Q-cFkSMSUaFuYY1ei-5PxU-Qxbpxbw/viewform"
-          target="_blank" rel="noopener noreferrer" class="btn-secondary h-[52px] px-8 text-[15.5px] w-full sm:w-auto">
+          target="_blank" rel="noopener noreferrer" class="btn-secondary h-[52px] px-8 text-[15.5px] w-[260px] sm:w-auto">
           <span>Give Feedback</span>
         </a>
       </div>
@@ -988,6 +1095,7 @@
       <div class="footer-canopy-glow" aria-hidden="true"></div>
 
       <div class="footer-canopy-shell">
+        <div class="canopy-spot-fill" aria-hidden="true"></div>
 
         <!-- Oversized Full-Width Exact NavBar Brand Asset (Title bar.svg) + Centered Tagline -->
         <div class="footer-watermark-block relative w-full mb-8 lg:mb-10">

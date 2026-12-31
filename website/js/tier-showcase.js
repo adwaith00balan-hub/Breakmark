@@ -16,13 +16,40 @@ function initTransitionTheater() {
   const flipCard = document.getElementById('transitionFlipCard');
   const flipBackFace = flipCard ? flipCard.querySelector('.flip-face-back') : null;
   const liveWindow = document.getElementById('liveAppWindow');
+  const cardShellFrame = document.getElementById('cardShellFrame');
+  const cardTopHalf = document.getElementById('cardTopHalf');
+  const cardBottomHalf = document.getElementById('cardBottomHalf');
   const cardInnerSelectorBar = document.getElementById('cardInnerSelectorBar');
   const dimElements = liveWindow ? liveWindow.querySelectorAll('.dim-on-extract') : [];
+  const cardStrokeSvg = document.getElementById('cardStrokeSvg');
+  const cardStrokeMeasure = document.getElementById('cardStrokeMeasurePath');
+  const cardStrokePaths = cardStrokeSvg ? cardStrokeSvg.querySelectorAll('.card-stroke-path') : [];
+  const cardRadialRimGrad = document.getElementById('cardRadialRimGrad');
+  const cardRadialMidGrad = document.getElementById('cardRadialMidGrad');
+  const cardRadialHaloGrad = document.getElementById('cardRadialHaloGrad');
+  const cardRadialHalo = document.getElementById('cardRadialHalo');
+  const cardRadialBloomGroup = document.getElementById('cardRadialBloomGroup');
   const tiersSection = document.getElementById('tiers');
   const websiteTierBar = document.querySelector('#tiers .tiers-sticky-bar');
   const websiteTierContainer = document.getElementById('websiteTierContainer');
 
   if (!track || !titleEl || !windowAnchor || !flipCard || !liveWindow) return;
+
+  const buildCCWBottomRightPath = (xL, yT, xR, yB, r) => {
+    const cr = Math.max(0, Math.min(r, (xR - xL) / 2, (yB - yT) / 2));
+    return [
+      `M ${xR.toFixed(2)} ${(yB - cr).toFixed(2)}`,
+      `L ${xR.toFixed(2)} ${(yT + cr).toFixed(2)}`,
+      `A ${cr.toFixed(2)} ${cr.toFixed(2)} 0 0 0 ${(xR - cr).toFixed(2)} ${yT.toFixed(2)}`,
+      `L ${(xL + cr).toFixed(2)} ${yT.toFixed(2)}`,
+      `A ${cr.toFixed(2)} ${cr.toFixed(2)} 0 0 0 ${xL.toFixed(2)} ${(yT + cr).toFixed(2)}`,
+      `L ${xL.toFixed(2)} ${(yB - cr).toFixed(2)}`,
+      `A ${cr.toFixed(2)} ${cr.toFixed(2)} 0 0 0 ${(xL + cr).toFixed(2)} ${yB.toFixed(2)}`,
+      `L ${(xR - cr).toFixed(2)} ${yB.toFixed(2)}`,
+      `A ${cr.toFixed(2)} ${cr.toFixed(2)} 0 0 0 ${xR.toFixed(2)} ${(yB - cr).toFixed(2)}`,
+      'Z'
+    ].join(' ');
+  };
 
   let rafPending = false;
   let navShiftAnimUntil = 0;
@@ -72,6 +99,28 @@ function initTransitionTheater() {
       liveWindow.style.backgroundColor = '';
       liveWindow.style.removeProperty('--live-window-stroke-alpha');
       liveWindow.style.boxShadow = '';
+      if (cardTopHalf) {
+        cardTopHalf.style.transform = '';
+        cardTopHalf.style.filter = '';
+        cardTopHalf.style.opacity = '';
+      }
+      if (cardBottomHalf) {
+        cardBottomHalf.style.transform = '';
+        cardBottomHalf.style.filter = '';
+        cardBottomHalf.style.opacity = '';
+      }
+      if (cardShellFrame) {
+        cardShellFrame.style.top = '';
+        cardShellFrame.style.right = '';
+        cardShellFrame.style.bottom = '';
+        cardShellFrame.style.left = '';
+        cardShellFrame.style.borderRadius = '';
+        cardShellFrame.style.boxShadow = '';
+      }
+      if (cardStrokeSvg) {
+        cardStrokeSvg.style.clipPath = '';
+        cardStrokeSvg.style.webkitClipPath = '';
+      }
       if (cardInnerSelectorBar) cardInnerSelectorBar.style.boxShadow = '';
       dimElements.forEach((el) => {
         el.style.opacity = '';
@@ -198,29 +247,145 @@ function initTransitionTheater() {
       if (flipBackFace) flipBackFace.style.visibility = 'visible';
     }
 
-    // Gradual dissolve of parent card chrome & sibling controls while Selector remains crisp (1.0)
-    const dissolveT = Math.min(1, Math.max(0, (p - 0.59) / 0.33));
-    const shellAlpha = 1 - Math.pow(dissolveT, 0.85);
-    liveWindow.style.backgroundColor = `rgba(13, 13, 13, ${shellAlpha.toFixed(3)})`;
-    liveWindow.style.setProperty('--live-window-stroke-alpha', shellAlpha.toFixed(3));
-    liveWindow.style.boxShadow = shellAlpha <= 0.01
-      ? 'none'
-      : `0 36px 96px rgba(0, 0, 0, ${(0.94 * shellAlpha).toFixed(3)}), 0 12px 40px rgba(254, 182, 53, ${(0.08 * shellAlpha).toFixed(3)})`;
+    // Two-part physical tuck behind #cardInnerSelectorBar (split at its exact vertical midline)
+    const dissolveT = Math.min(1, Math.max(0, (p - 0.59) / 0.37));
+    const easeTuck = dissolveT < 0.5
+      ? 2 * dissolveT * dissolveT
+      : 1 - Math.pow(-2 * dissolveT + 2, 2) / 2;
 
+    // Measure #cardInnerSelectorBar unscaled offsets relative to #liveAppWindow (520 x 669)
+    let barTop = 295;
+    let barLeft = 24;
+    let barW = 472;
+    let barH = 57;
     if (cardInnerSelectorBar) {
-      const extractShadowAlpha = 0.55 * (1 - shellAlpha);
-      cardInnerSelectorBar.style.boxShadow = extractShadowAlpha <= 0.01
-        ? ''
-        : `0 12px 32px rgba(0, 0, 0, ${extractShadowAlpha.toFixed(3)})`;
+      let y = 0;
+      let x = 0;
+      let node = cardInnerSelectorBar;
+      while (node && node !== liveWindow) {
+        y += node.offsetTop;
+        x += node.offsetLeft;
+        node = node.offsetParent;
+      }
+      if (node === liveWindow && cardInnerSelectorBar.offsetHeight > 0) {
+        barTop = y;
+        barLeft = x;
+        barW = cardInnerSelectorBar.offsetWidth || 472;
+        barH = cardInnerSelectorBar.offsetHeight || 57;
+      }
     }
 
-    const dimOpacityStr = shellAlpha.toFixed(3);
+    const barMidY = barTop + barH * 0.5;
+    const topShiftY = barMidY * easeTuck;
+    const bottomShiftY = -(669 - barMidY) * easeTuck;
+
+    // Physically slide top half DOWN and bottom half UP behind the Intervention Tier bar
+    // Deemphasize both halves by dimming brightness (1 -> 0.28) + gentle opacity dip (1 -> 0.50)
+    const halfBright = 1 - easeTuck * 0.72;
+    const halfOpacity = 1 - easeTuck * 0.50;
+    const halfFilterStr = easeTuck <= 0.001 ? '' : `brightness(${halfBright.toFixed(3)})`;
+    const halfOpacityStr = easeTuck <= 0.001 ? '' : halfOpacity.toFixed(3);
+    if (cardTopHalf) {
+      cardTopHalf.style.transform = easeTuck <= 0.001 ? '' : `translate3d(0, ${topShiftY.toFixed(1)}px, 0)`;
+      cardTopHalf.style.filter = halfFilterStr;
+      cardTopHalf.style.opacity = halfOpacityStr;
+    }
+    if (cardBottomHalf) {
+      cardBottomHalf.style.transform = easeTuck <= 0.001 ? '' : `translate3d(0, ${bottomShiftY.toFixed(1)}px, 0)`;
+      cardBottomHalf.style.filter = halfFilterStr;
+      cardBottomHalf.style.opacity = halfOpacityStr;
+    }
+
+    // Shrink the card background & border frame in exact lockstep down to the selector bar bounds
+    const frameTop = barTop * easeTuck;
+    const frameBottom = Math.max(0, (669 - (barTop + barH)) * easeTuck);
+    const frameLeft = barLeft * easeTuck;
+    const frameRight = Math.max(0, (520 - (barLeft + barW)) * easeTuck);
+    const frameRadius = 16 - 4 * easeTuck;
+
+    if (cardShellFrame) {
+      cardShellFrame.style.top = `${frameTop.toFixed(1)}px`;
+      cardShellFrame.style.right = `${frameRight.toFixed(1)}px`;
+      cardShellFrame.style.bottom = `${frameBottom.toFixed(1)}px`;
+      cardShellFrame.style.left = `${frameLeft.toFixed(1)}px`;
+      cardShellFrame.style.borderRadius = `${frameRadius.toFixed(1)}px`;
+      const shadowAlpha = 1 - easeTuck * 0.45;
+      cardShellFrame.style.boxShadow =
+        `0 18px 54px rgba(0, 0, 0, ${(0.58 * shadowAlpha).toFixed(3)}), 0 0 46px rgba(255, 159, 32, ${(0.18 * (1 - easeTuck)).toFixed(3)}), 0 0 110px rgba(179, 113, 26, ${(0.13 * (1 - easeTuck)).toFixed(3)})`;
+    }
+
+    // Ensure #cardStrokeSvg is 100% UNCLIPPED (overflow: visible) and reshape its CCW bottom-right path live
+    if (cardStrokeSvg) {
+      cardStrokeSvg.style.clipPath = '';
+      cardStrokeSvg.style.webkitClipPath = '';
+    }
+
+    if (cardStrokePaths.length) {
+      const livePathD = buildCCWBottomRightPath(
+        frameLeft + 0.75,
+        frameTop + 0.75,
+        520 - frameRight - 0.75,
+        669 - frameBottom - 0.75,
+        Math.max(0.75, frameRadius - 0.75)
+      );
+      cardStrokePaths.forEach((pEl) => pEl.setAttribute('d', livePathD));
+    }
+
+    // Scroll-driven counterclockwise specular stroke sweep starting at BOTTOM-RIGHT (p: 0.19 -> 0.96)
+    if (cardRadialBloomGroup && cardRadialHalo) {
+      if (reducedMotion || p < 0.19) {
+        cardRadialBloomGroup.setAttribute('opacity', '0');
+        cardRadialHalo.setAttribute('opacity', '0');
+      } else {
+        const sweepT = Math.min(1, Math.max(0, (p - 0.19) / 0.77));
+        if (cardStrokeMeasure && typeof cardStrokeMeasure.getTotalLength === 'function') {
+          const totalLen = cardStrokeMeasure.getTotalLength();
+          if (totalLen > 0) {
+            const pt = cardStrokeMeasure.getPointAtLength(sweepT * totalLen);
+            const cxStr = pt.x.toFixed(1);
+            const cyStr = pt.y.toFixed(1);
+
+            if (cardRadialRimGrad) {
+              cardRadialRimGrad.setAttribute('cx', cxStr);
+              cardRadialRimGrad.setAttribute('cy', cyStr);
+            }
+            if (cardRadialMidGrad) {
+              cardRadialMidGrad.setAttribute('cx', cxStr);
+              cardRadialMidGrad.setAttribute('cy', cyStr);
+            }
+            if (cardRadialHaloGrad) {
+              cardRadialHaloGrad.setAttribute('cx', cxStr);
+              cardRadialHaloGrad.setAttribute('cy', cyStr);
+            }
+            cardRadialHalo.setAttribute('cx', cxStr);
+            cardRadialHalo.setAttribute('cy', cyStr);
+          }
+        }
+
+        // Stay bright through entry, center, and tuck; fade cleanly in the final 22% as bar docks
+        const fadeIn = Math.min(1, sweepT / 0.10);
+        const fadeOut = Math.min(1, (1 - dissolveT) / 0.22);
+        const beamOpacity = Math.max(0, Math.min(fadeIn, fadeOut)) * 0.96;
+        cardRadialBloomGroup.setAttribute('opacity', beamOpacity.toFixed(3));
+        cardRadialHalo.setAttribute('opacity', (beamOpacity * 0.88).toFixed(3));
+      }
+    }
+
+    if (cardInnerSelectorBar) {
+      // Crisp dark elevation shadow + subtle warm drop glow that peaks during tuck and eases off on dock
+      const darkElevAlpha = 0.85 * easeTuck;
+      const tuckGlowPeak = Math.sin(Math.min(1, Math.max(0, dissolveT)) * Math.PI);
+      cardInnerSelectorBar.style.boxShadow = easeTuck <= 0.01
+        ? ''
+        : `0 16px 40px rgba(0, 0, 0, ${darkElevAlpha.toFixed(3)}), 0 0 18px rgba(255, 228, 193, ${(0.16 * tuckGlowPeak).toFixed(3)}), 0 0 42px rgba(255, 159, 32, ${(0.26 * tuckGlowPeak).toFixed(3)}), 0 0 88px rgba(179, 113, 26, ${(0.16 * tuckGlowPeak).toFixed(3)})`;
+    }
+
     dimElements.forEach((el) => {
-      el.style.opacity = dimOpacityStr;
+      el.style.opacity = '1';
     });
 
-    // Exact handoff into #websiteTierContainer when #tiers top reaches layout dock line (20px)
-    const enterOpacity = Math.min(1, enterT * 2.4);
+    // Card enters at 100% solid opacity immediately when rising from bottom
+    const enterOpacity = enterT <= 0.001 ? 0 : 1;
     const tiersLayoutTop = tiersSection ? tiersSection.getBoundingClientRect().top : 9999;
     const stickyDocked = tiersLayoutTop <= 21.5 || rawProgress >= 0.998;
 
